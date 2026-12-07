@@ -1,0 +1,436 @@
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
+  MessageCircle,
+  QrCode,
+  RefreshCw,
+  ShoppingBag,
+  Sparkles,
+} from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { createClientOrder, fetchActivePackages, getClientStatus } from '../lib/api';
+import type { ClientStatusResponse, CoinOrder, CoinPackage } from '../lib/types';
+import {
+  buildWhatsAppLink,
+  formatIDR,
+  formatJakartaDateTime,
+  formatWhatsAppDisplay,
+  normalizeWhatsApp,
+  openExternalWhatsApp,
+} from '../lib/wa';
+
+interface PusatCoinViewProps {
+  activeWa: string;
+  onChangeActiveWa: (normalizedWa: string) => void;
+  onBackToDashboard: () => void;
+}
+
+export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
+  activeWa,
+  onChangeActiveWa,
+  onBackToDashboard,
+}) => {
+  const [waInput, setWaInput] = useState(activeWa);
+  const [packages, setPackages] = useState<CoinPackage[]>([]);
+  const [statusData, setStatusData] = useState<ClientStatusResponse | null>(null);
+  const [createdOrder, setCreatedOrder] = useState<CoinOrder | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [submittingPkgId, setSubmittingPkgId] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const normalizedWa = normalizeWhatsApp(waInput);
+
+  const loadPusatData = useCallback(
+    async (forceRefresh = false) => {
+      setLoading(true);
+      setErrorMsg(null);
+      try {
+        const [pkgs, st] = await Promise.all([
+          fetchActivePackages(forceRefresh),
+          getClientStatus(activeWa),
+        ]);
+        setPackages(pkgs);
+        setStatusData(st);
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : 'Gagal memuat daftar paket coin.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [activeWa]
+  );
+
+  useEffect(() => {
+    setWaInput(activeWa);
+    loadPusatData(false);
+  }, [activeWa, loadPusatData]);
+
+  const handleConfirmWa = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!normalizedWa) {
+      setErrorMsg('Nomor HP/WA tidak valid. Wajib diawali 08 (contoh: 081234567890).');
+      return;
+    }
+    setErrorMsg(null);
+    onChangeActiveWa(normalizedWa);
+  };
+
+  const handleOrderPackage = async (pkg: CoinPackage) => {
+    const targetWa = normalizedWa || activeWa;
+    if (!targetWa) {
+      setErrorMsg('Masukkan Nomor HP/WA aktif terlebih dahulu (format 08...).');
+      return;
+    }
+    if (targetWa !== activeWa) {
+      onChangeActiveWa(targetWa);
+    }
+
+    if (pkg.package_type === 'NEGO') {
+      const adminWa = statusData?.payment_info.admin_wa || '081234567890';
+      const msg = `Halo Admin Server, saya ingin nego Paket 1 Tahun Unlimited Coin.\nNomor HP/WA Akun: ${targetWa}\nMohon informasi harga terbaiknya. Terima kasih.`;
+      openExternalWhatsApp(buildWhatsAppLink(adminWa, msg));
+      return;
+    }
+
+    if (submittingPkgId) return;
+    setSubmittingPkgId(pkg.id);
+    setErrorMsg(null);
+    try {
+      const res = await createClientOrder(targetWa, pkg.id);
+      setCreatedOrder({
+        ...res.order,
+        qr_code_url: res.order.qr_code_url || res.payment_info.qr_code_url,
+      });
+      await loadPusatData(false);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal membuat order pembelian coin.');
+    } finally {
+      setSubmittingPkgId(null);
+    }
+  };
+
+  const handleCopy = (label: string, value: string) => {
+    navigator.clipboard?.writeText(value).catch(() => {});
+    setCopiedKey(label);
+    setTimeout(() => setCopiedKey(null), 2000);
+  };
+
+  const handleDownloadQr = (dataUrl: string, orderCode: string) => {
+    if (!dataUrl) return;
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `qr-${orderCode}.webp`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  const payment = statusData?.payment_info;
+  const activeOrderQr = createdOrder?.qr_code_url || payment?.qr_code_url || '';
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+              Pusat Coin — Aktivasi Otomatis via Nomor WA
+            </h1>
+            <p className="mt-1 text-xs text-slate-500">
+              Tanpa input token manual. Setiap paket menampilkan QR Code sesuai nominal harga paket saat checkout.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => loadPusatData(true)}
+            disabled={loading}
+            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Segarkan Paket
+          </button>
+        </div>
+
+        <form
+          onSubmit={handleConfirmWa}
+          className="mt-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex-1">
+            <label htmlFor="pusat-wa" className="block text-xs font-bold text-slate-800">
+              1. Konfirmasi Nomor HP / WA Tujuan Aktivasi
+            </label>
+            <p className="text-xs text-slate-500">
+              Otomatis dinormalisasi ke format{' '}
+              <span className="font-mono font-semibold text-blue-700">
+                {normalizedWa || 'Format harus 08...'}
+              </span>
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              id="pusat-wa"
+              type="tel"
+              value={waInput}
+              onChange={(e) => setWaInput(e.target.value)}
+              placeholder="081234567890"
+              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none sm:w-52"
+            />
+            <button
+              type="submit"
+              className="min-h-[44px] rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap"
+            >
+              Konfirmasi Nomor
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {errorMsg && (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs font-medium text-red-900">
+          {errorMsg}
+        </div>
+      )}
+
+      {createdOrder && payment && (
+        <div className="rounded-2xl border border-blue-300 bg-white p-6 shadow-sm">
+          <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-semibold text-blue-700">Order Berhasil Dibuat (Berlaku 24 Jam)</p>
+              <h2 className="mt-0.5 font-mono text-xl font-bold text-slate-900">
+                {createdOrder.order_code}
+              </h2>
+              <p className="text-xs text-slate-500">
+                Akun HP/WA: <strong className="font-mono">{formatWhatsAppDisplay(createdOrder.no_wa)}</strong> · Paket:{' '}
+                <strong>{createdOrder.package_name}</strong> · Nominal:{' '}
+                <strong className="font-mono text-blue-700">{formatIDR(createdOrder.amount_idr)}</strong>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleCopy('order', createdOrder.order_code)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+            >
+              {copiedKey === 'order' ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />}
+              Salin Kode Order
+            </button>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <h3 className="text-xs font-bold text-slate-900">
+                2. Scan QR Code / Transfer ({formatIDR(createdOrder.amount_idr)})
+              </h3>
+              <div className="space-y-1.5 text-xs">
+                <p className="text-slate-600">
+                  Bank: <strong className="text-slate-900">{payment.bank_name}</strong>
+                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-slate-600">
+                    No. Rekening:{' '}
+                    <strong className="font-mono text-sm text-slate-900">{payment.bank_account_no}</strong>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('rek', payment.bank_account_no)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700"
+                  >
+                    {copiedKey === 'rek' ? <Check className="h-3 w-3 text-emerald-700" /> : <Copy className="h-3 w-3" />}
+                    Salin
+                  </button>
+                </div>
+                <p className="text-slate-600">
+                  Atas Nama: <strong className="text-slate-900">{payment.bank_account_name}</strong>
+                </p>
+              </div>
+
+              {activeOrderQr ? (
+                <div className="space-y-2 pt-2">
+                  <p className="text-[11px] font-semibold text-blue-700">
+                    QR Code Pembayaran {createdOrder.package_name} ({formatIDR(createdOrder.amount_idr)})
+                  </p>
+                  <img
+                    src={activeOrderQr}
+                    alt={`QR Code Pembayaran ${createdOrder.package_name}`}
+                    referrerPolicy="no-referrer"
+                    className="h-48 w-48 rounded-xl border border-slate-200 bg-white object-contain p-2"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadQr(activeOrderQr, createdOrder.order_code)}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Unduh QR Code
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white p-3 text-xs text-slate-500">
+                  <QrCode className="h-4 w-4 shrink-0" />
+                  Admin belum mengunggah QR Code untuk paket ini. Silakan transfer ke nomor rekening di atas.
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-col justify-between space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="space-y-2">
+                <h3 className="text-xs font-bold text-slate-900">
+                  3. Kirim Bukti Transfer ke WhatsApp Admin Server
+                </h3>
+                <p className="text-xs text-slate-600">
+                  Kirimkan bukti transfer beserta Kode Order{' '}
+                  <strong className="font-mono text-slate-900">{createdOrder.order_code}</strong> ke WhatsApp Admin:{' '}
+                  <strong className="font-mono text-blue-700">
+                    {formatWhatsAppDisplay(payment.admin_wa)}
+                  </strong>
+                </p>
+                <p className="text-xs text-slate-500">
+                  Setelah Admin menyetujui order di Panel Server, segarkan Dashboard Client Anda — coin atau masa Unlimited aktif otomatis pada nomor {formatWhatsAppDisplay(createdOrder.no_wa)}.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const msg = `Halo Admin Server, saya sudah melakukan pembayaran order coin:\nKode Order: ${createdOrder.order_code}\nNomor HP/WA Akun: ${createdOrder.no_wa}\nPaket: ${createdOrder.package_name}\nNominal: ${formatIDR(createdOrder.amount_idr)}\n\nBerikut saya lampirkan bukti transfernya. Terima kasih.`;
+                    openExternalWhatsApp(buildWhatsAppLink(payment.admin_wa, msg));
+                  }}
+                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Kirim Bukti Transfer via WhatsApp
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onBackToDashboard}
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Kembali ke Dashboard Client & Cek Saldo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {packages.map((pkg) => {
+          const isNego = pkg.package_type === 'NEGO';
+          const isBusy = submittingPkgId === pkg.id;
+          return (
+            <div
+              key={pkg.id}
+              className={`flex flex-col justify-between rounded-2xl border p-5 transition-colors ${
+                isNego ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200 bg-white'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                  <span className="font-semibold text-slate-700">
+                    {pkg.package_type === 'COIN'
+                      ? `${pkg.coin_amount.toLocaleString('id-ID')} Coin Reguler`
+                      : pkg.package_type === 'UNLIMITED'
+                      ? `${pkg.duration_months} Bulan Unlimited`
+                      : '1 Tahun Unlimited'}
+                  </span>
+                  {isNego ? (
+                    <Sparkles className="h-4 w-4 text-red-600" />
+                  ) : (
+                    <ShoppingBag className="h-4 w-4 text-blue-700" />
+                  )}
+                </div>
+
+                <h2 className="mt-2 text-base font-bold text-slate-900">{pkg.name}</h2>
+
+                <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-blue-700">
+                  {isNego ? 'Nego Admin Server' : formatIDR(pkg.price_idr)}
+                </p>
+
+                <p className="mt-2 text-xs leading-relaxed text-slate-600">{pkg.description}</p>
+
+                {!isNego && pkg.qr_code_url && (
+                  <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+                    <QrCode className="h-3.5 w-3.5" />
+                    QR Code nominal {formatIDR(pkg.price_idr)} tersedia
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                disabled={Boolean(submittingPkgId)}
+                onClick={() => handleOrderPackage(pkg)}
+                className={`mt-5 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white transition-colors disabled:opacity-60 ${
+                  isNego ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-700 hover:bg-blue-800'
+                }`}
+              >
+                {isNego ? (
+                  <>
+                    <MessageCircle className="h-4 w-4" />
+                    Hubungi WhatsApp Admin Server
+                  </>
+                ) : isBusy ? (
+                  'Membuat Order...'
+                ) : (
+                  'Pilih Paket & Buat Order'
+                )}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      {statusData && statusData.recent_orders.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <h2 className="mb-3 text-base font-bold text-slate-900">
+            5 Order Terakhir untuk {formatWhatsAppDisplay(activeWa)}
+          </h2>
+          <div className="divide-y divide-slate-100">
+            {statusData.recent_orders.map((ord) => (
+              <div
+                key={ord.id}
+                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-slate-900">{ord.order_code}</span>
+                    <span aria-hidden="true" className="text-slate-300">·</span>
+                    <span className="text-xs font-semibold text-blue-700">{ord.package_name}</span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Dibuat: {formatJakartaDateTime(ord.created_at)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs font-semibold text-slate-700">
+                    {ord.amount_idr > 0 ? formatIDR(ord.amount_idr) : 'Nego WA'}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 text-xs font-bold ${
+                      ord.status === 'APPROVED'
+                        ? 'text-emerald-700'
+                        : ord.status === 'PENDING'
+                        ? 'text-amber-700'
+                        : ord.status === 'REJECTED'
+                        ? 'text-red-700'
+                        : 'text-slate-500'
+                    }`}
+                  >
+                    {ord.status === 'APPROVED' && <CheckCircle2 className="h-3.5 w-3.5" />}
+                    {ord.status}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+dev-dist/
+.vite/
+*.tsbuildinfo
+coverage/
+android/app/build/
+.capacitor/
+.DS_Store
+*.log
+.env*
+!.env.example

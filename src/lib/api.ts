@@ -1,0 +1,743 @@
+import { APP_SIGNATURE, isSupabaseConfigured, supabase } from './supabaseClient';
+import type {
+  ActionType,
+  AdminClientRow,
+  AdminCustomerDetailResponse,
+  AdminCustomersResponse,
+  AdminDashboardResponse,
+  AdminOverviewResponse,
+  AdminSession,
+  ClientStatusResponse,
+  CoinLog,
+  CoinOrder,
+  CoinPackage,
+  CustomerFilterType,
+  DashboardMetricKey,
+  OrderChartBucket,
+  OrderStatus,
+} from './types';
+
+const PACKAGES_CACHE_KEY = 'cs_packages_cache_v2';
+const PACKAGES_CACHE_TTL_MS = 5 * 60 * 1000;
+const DASHBOARD_CACHE_KEY = 'cs_dashboard_cache_v2';
+const DASHBOARD_CACHE_TTL_MS = 2 * 60 * 1000;
+
+interface CachedEntry<T> {
+  data: T;
+  expiresAt: number;
+}
+
+function readLocalCache<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedEntry<T>;
+    if (!parsed || typeof parsed.expiresAt !== 'number' || Date.now() > parsed.expiresAt) {
+      localStorage.removeItem(key);
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalCache<T>(key: string, data: T, ttlMs: number): void {
+  try {
+    const payload: CachedEntry<T> = {
+      data,
+      expiresAt: Date.now() + ttlMs,
+    };
+    localStorage.setItem(key, JSON.stringify(payload));
+  } catch {
+    // Abaikan jika WebView memblokir localStorage
+  }
+}
+
+export function invalidatePackagesCache(): void {
+  try {
+    localStorage.removeItem(PACKAGES_CACHE_KEY);
+  } catch {
+    // Abaikan
+  }
+}
+
+export function invalidateDashboardCache(): void {
+  try {
+    sessionStorage.removeItem(DASHBOARD_CACHE_KEY);
+  } catch {
+    // Abaikan
+  }
+}
+
+function readDashboardCache(): AdminDashboardResponse | null {
+  try {
+    const raw = sessionStorage.getItem(DASHBOARD_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedEntry<AdminDashboardResponse>;
+    if (!parsed || typeof parsed.expiresAt !== 'number' || Date.now() > parsed.expiresAt) {
+      sessionStorage.removeItem(DASHBOARD_CACHE_KEY);
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeDashboardCache(data: AdminDashboardResponse): void {
+  try {
+    const payload: CachedEntry<AdminDashboardResponse> = {
+      data,
+      expiresAt: Date.now() + DASHBOARD_CACHE_TTL_MS,
+    };
+    sessionStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Abaikan jika WebView memblokir sessionStorage
+  }
+}
+
+export async function callRpc<T>(
+  fnName: string,
+  params: Record<string, unknown> = {},
+  adminToken?: string
+): Promise<T> {
+  if (isSupabaseConfigured && supabase) {
+    const rpcParams = adminToken ? { ...params, p_admin_token: adminToken } : params;
+    const { data, error } = await supabase.rpc(fnName, rpcParams);
+    if (error) {
+      throw new Error(error.message || 'Gagal berkomunikasi dengan server Supabase.');
+    }
+    return data as T;
+  }
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (adminToken) {
+    headers['Authorization'] = `Bearer ${adminToken}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`/api/rpc/${encodeURIComponent(fnName)}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(params),
+    });
+  } catch {
+    throw new Error('OFFLINE_NETWORK: Koneksi ke server terputus. Periksa jaringan internet Anda.');
+  }
+
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(payload?.error || `Permintaan gagal (${response.status})`);
+  }
+  return payload as T;
+}
+
+export async function fetchActivePackages(forceRefresh = false): Promise<CoinPackage[]> {
+  if (!forceRefresh) {
+    const cached = readLocalCache<CoinPackage[]>(PACKAGES_CACHE_KEY);
+    if (cached && cached.length > 0) {
+      return cached;
+    }
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('coin_packages')
+      .select(
+        'id, name, package_type, coin_amount, duration_months, price_idr, description, qr_code_url, is_active, sort_order'
+      )
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+    const pkgs = (data || []) as CoinPackage[];
+    writeLocalCache(PACKAGES_CACHE_KEY, pkgs, PACKAGES_CACHE_TTL_MS);
+    return pkgs;
+  }
+
+  const pkgs = await callRpc<CoinPackage[]>('rpc_public_get_packages');
+  writeLocalCache(PACKAGES_CACHE_KEY, pkgs, PACKAGES_CACHE_TTL_MS);
+  return pkgs;
+}
+
+export async function getClientStatus(
+  noWa: string,
+  overrideSignature?: string
+): Promise<ClientStatusResponse> {
+  return callRpc<ClientStatusResponse>('rpc_client_get_status', {
+    p_no_wa: noWa,
+    p_app_signature: overrideSignature ?? APP_SIGNATURE,
+  });
+}
+
+export async function consumeClientCoins(
+  noWa: string,
+  actionType: ActionType,
+  refCode = '',
+  overrideSignature?: string
+): Promise<Record<string, unknown>> {
+  return callRpc('rpc_client_consume_coins', {
+    p_no_wa: noWa,
+    p_action_type: actionType,
+    p_ref_code: refCode,
+    p_app_signature: overrideSignature ?? APP_SIGNATURE,
+  });
+}
+
+export async function createClientOrder(
+  noWa: string,
+  packageId: string,
+  overrideSignature?: string
+): Promise<{ order: CoinOrder; payment_info: ClientStatusResponse['payment_info'] }> {
+  return callRpc('rpc_client_create_order', {
+    p_no_wa: noWa,
+    p_package_id: packageId,
+    p_app_signature: overrideSignature ?? APP_SIGNATURE,
+  });
+}
+
+export async function getClientLogs(
+  noWa: string,
+  limit = 20,
+  offset = 0,
+  overrideSignature?: string
+): Promise<CoinLog[]> {
+  return callRpc<CoinLog[]>('rpc_client_get_logs', {
+    p_no_wa: noWa,
+    p_limit: limit,
+    p_offset: offset,
+    p_app_signature: overrideSignature ?? APP_SIGNATURE,
+  });
+}
+
+export async function adminLogin(username: string, password: string): Promise<AdminSession> {
+  return callRpc<AdminSession>('rpc_admin_login', {
+    p_username: username,
+    p_password: password,
+  });
+}
+
+export async function adminGetOverview(token: string): Promise<AdminOverviewResponse> {
+  return callRpc<AdminOverviewResponse>('rpc_admin_get_overview', {}, token);
+}
+
+function getJakartaYmdParts(date = new Date()): { ymd: string; ym: string } {
+  const formatted = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+  return {
+    ymd: formatted,
+    ym: formatted.slice(0, 7),
+  };
+}
+
+function buildOrderChartBuckets(orders: CoinOrder[]): {
+  weekly_orders: OrderChartBucket[];
+  monthly_orders: OrderChartBucket[];
+} {
+  const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const { ymd: todayJakarta } = getJakartaYmdParts();
+  const [ty, tm, td] = todayJakarta.split('-').map(Number);
+  const todayUtcDate = new Date(Date.UTC(ty, tm - 1, td));
+  const dow = todayUtcDate.getUTCDay();
+  const diffToMonday = dow === 0 ? 6 : dow - 1;
+  const curWeekStart = new Date(todayUtcDate.getTime() - diffToMonday * 86400000);
+
+  const fmtDdMon = (d: Date) =>
+    `${String(d.getUTCDate()).padStart(2, '0')} ${MONTH_NAMES[d.getUTCMonth()]}`;
+
+  const weekly_orders: OrderChartBucket[] = [];
+  for (let i = 7; i >= 0; i--) {
+    const wStart = new Date(curWeekStart.getTime() - i * 7 * 86400000);
+    const wEnd = new Date(wStart.getTime() + 6 * 86400000);
+    const wStartStr = wStart.toISOString().slice(0, 10);
+    const wEndExclStr = new Date(wStart.getTime() + 7 * 86400000).toISOString().slice(0, 10);
+
+    const matching = orders.filter((o) => {
+      const ordYmd = getJakartaYmdParts(new Date(o.created_at)).ymd;
+      return ordYmd >= wStartStr && ordYmd < wEndExclStr;
+    });
+
+    weekly_orders.push({
+      key: wStartStr,
+      label: fmtDdMon(wStart),
+      range_label: `${fmtDdMon(wStart)} - ${fmtDdMon(wEnd)}`,
+      total: matching.length,
+      approved: matching.filter((o) => o.status === 'APPROVED').length,
+      pending: matching.filter((o) => o.status === 'PENDING').length,
+      other: matching.filter((o) => o.status === 'REJECTED' || o.status === 'EXPIRED').length,
+      revenue_idr: matching
+        .filter((o) => o.status === 'APPROVED')
+        .reduce((acc, o) => acc + (Number(o.amount_idr) || 0), 0),
+    });
+  }
+
+  const monthly_orders: OrderChartBucket[] = [];
+  for (let i = 5; i >= 0; i--) {
+    const mDate = new Date(Date.UTC(ty, tm - 1 - i, 1));
+    const mKey = `${mDate.getUTCFullYear()}-${String(mDate.getUTCMonth() + 1).padStart(2, '0')}`;
+    const matching = orders.filter(
+      (o) => getJakartaYmdParts(new Date(o.created_at)).ym === mKey
+    );
+    const shortYear = String(mDate.getUTCFullYear()).slice(-2);
+    monthly_orders.push({
+      key: mKey,
+      label: `${MONTH_NAMES[mDate.getUTCMonth()]} ${shortYear}`,
+      range_label: `${MONTH_NAMES[mDate.getUTCMonth()]} ${mDate.getUTCFullYear()}`,
+      total: matching.length,
+      approved: matching.filter((o) => o.status === 'APPROVED').length,
+      pending: matching.filter((o) => o.status === 'PENDING').length,
+      other: matching.filter((o) => o.status === 'REJECTED' || o.status === 'EXPIRED').length,
+      revenue_idr: matching
+        .filter((o) => o.status === 'APPROVED')
+        .reduce((acc, o) => acc + (Number(o.amount_idr) || 0), 0),
+    });
+  }
+
+  return { weekly_orders, monthly_orders };
+}
+
+async function buildDashboardFromLegacyRpcs(token: string): Promise<AdminDashboardResponse> {
+  // Optimasi egress: tarik maks 1 batch (30 client terbaru & 50 order terbaru) dalam paralel
+  const [custRes, ordRes] = await Promise.all([
+    adminGetCustomers(token, '', 'ALL', 30, 0),
+    adminGetOrders(token, 'ALL', 50, 0),
+  ]);
+
+  const allClients = custRes.customers;
+  const custStats = custRes.stats;
+  const allOrders = ordRes.orders;
+  const pendingCount = ordRes.pending_count;
+
+  const nowMs = Date.now();
+  const blockedOrStoppedCount = allClients.filter((c) => c.is_blocked || c.stop_next_day).length;
+  const activeCustomersCount = Math.max(
+    0,
+    (custStats?.total_customers ?? allClients.length) - blockedOrStoppedCount
+  );
+  const activeUnlimitedCount =
+    custStats?.active_unlimited ??
+    allClients.filter((c) => c.unlimited_until && new Date(c.unlimited_until).getTime() > nowMs)
+      .length;
+  const lowCoinCount =
+    custStats?.low_coin_count ??
+    allClients.filter((c) => {
+      const isUnl = c.unlimited_until && new Date(c.unlimited_until).getTime() > nowMs;
+      return !isUnl && c.coin_free + c.coin_reguler + c.coin_cadangan <= 15;
+    }).length;
+
+  const approvedOrders = allOrders.filter((o) => o.status === 'APPROVED');
+  const approvedRevenueIdr = approvedOrders.reduce(
+    (acc, o) => acc + (Number(o.amount_idr) || 0),
+    0
+  );
+  const { weekly_orders, monthly_orders } = buildOrderChartBuckets(allOrders);
+
+  return {
+    stats: {
+      total_customers: custStats?.total_customers ?? allClients.length,
+      active_customers: activeCustomersCount,
+      active_unlimited: activeUnlimitedCount,
+      low_coin_count: lowCoinCount,
+      blocked_or_stopped_count: blockedOrStoppedCount,
+      pending_orders_count: pendingCount,
+      approved_orders_count: approvedOrders.length,
+      approved_revenue_idr: approvedRevenueIdr,
+      total_server_units:
+        custStats?.total_server_units ??
+        allClients.reduce((acc, c) => acc + (c.server_purchase_units || 0), 0),
+    },
+    weekly_orders,
+    monthly_orders,
+    clients: allClients,
+    recent_orders: allOrders,
+  };
+}
+
+function isMissingRpcError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : '';
+  return (
+    msg.includes('schema cache') ||
+    msg.includes('Could not find the function') ||
+    msg.includes('PGRST202') ||
+    msg.includes('42883') ||
+    msg.includes('RPC tidak dikenal')
+  );
+}
+
+export async function adminGetDashboard(
+  token: string,
+  forceRefresh = false
+): Promise<AdminDashboardResponse> {
+  if (!forceRefresh) {
+    const cached = readDashboardCache();
+    if (cached) return cached;
+  }
+
+  let result: AdminDashboardResponse;
+  try {
+    result = await callRpc<AdminDashboardResponse>(
+      'rpc_admin_get_dashboard',
+      { p_include_lists: false },
+      token
+    );
+  } catch (err) {
+    if (!isMissingRpcError(err)) throw err;
+    try {
+      result = await callRpc<AdminDashboardResponse>('rpc_admin_get_dashboard', {}, token);
+    } catch (err2) {
+      if (!isMissingRpcError(err2)) throw err2;
+      result = await buildDashboardFromLegacyRpcs(token);
+    }
+  }
+
+  writeDashboardCache(result);
+  return result;
+}
+
+export async function adminGetDashboardMetricItems(
+  token: string,
+  metric: DashboardMetricKey,
+  preloadedClients: AdminClientRow[] = [],
+  preloadedOrders: CoinOrder[] = []
+): Promise<{ clients: AdminClientRow[]; orders: CoinOrder[] }> {
+  if (metric === 'pending_orders' || metric === 'approved_orders') {
+    if (preloadedOrders.length > 0) {
+      return { clients: [], orders: preloadedOrders };
+    }
+    const status: OrderStatus = metric === 'pending_orders' ? 'PENDING' : 'APPROVED';
+    const res = await adminGetOrders(token, status, 30, 0);
+    return { clients: [], orders: res.orders };
+  }
+
+  if (preloadedClients.length > 0) {
+    return { clients: preloadedClients, orders: [] };
+  }
+
+  let filter: CustomerFilterType = 'ALL';
+  if (metric === 'active_customers') filter = 'ACTIVE';
+  else if (metric === 'active_unlimited') filter = 'UNLIMITED';
+  else if (metric === 'low_coin') filter = 'LOW_COIN';
+
+  const res = await adminGetCustomers(token, '', filter, 30, 0);
+  return { clients: res.customers, orders: [] };
+}
+
+export async function adminGetOrders(
+  token: string,
+  status: OrderStatus | 'ALL' = 'ALL',
+  limit = 20,
+  offset = 0
+): Promise<{ pending_count: number; orders: CoinOrder[] }> {
+  return callRpc(
+    'rpc_admin_get_orders',
+    {
+      p_status: status,
+      p_limit: limit,
+      p_offset: offset,
+    },
+    token
+  );
+}
+
+export async function adminApproveOrder(
+  token: string,
+  orderId: string
+): Promise<{ success: boolean; order_code: string; no_wa: string; settled_cadangan: number }> {
+  invalidateDashboardCache();
+  return callRpc('rpc_admin_approve_order', { p_order_id: orderId }, token);
+}
+
+export async function adminRejectOrder(
+  token: string,
+  orderId: string,
+  notes = ''
+): Promise<{ success: boolean }> {
+  invalidateDashboardCache();
+  return callRpc('rpc_admin_reject_order', { p_order_id: orderId, p_notes: notes }, token);
+}
+
+export async function adminExpireStaleOrders(
+  token: string
+): Promise<{ success: boolean; expired_count: number }> {
+  invalidateDashboardCache();
+  return callRpc('rpc_admin_expire_stale_orders', {}, token);
+}
+
+export async function adminToggleKillSwitch(
+  token: string,
+  maintenanceMode: boolean,
+  blockUnauthorizedClient: boolean
+): Promise<{ success: boolean; maintenance_mode: boolean; block_unauthorized_client: boolean }> {
+  return callRpc(
+    'rpc_admin_toggle_kill_switch',
+    {
+      p_maintenance_mode: maintenanceMode,
+      p_block_unauthorized_client: blockUnauthorizedClient,
+    },
+    token
+  );
+}
+
+export async function adminSetClientAccess(
+  token: string,
+  noWa: string,
+  isBlocked: boolean,
+  reason = ''
+): Promise<{ success: boolean; no_wa: string; is_blocked: boolean }> {
+  invalidateDashboardCache();
+  return callRpc(
+    'rpc_admin_set_client_access',
+    {
+      p_no_wa: noWa,
+      p_is_blocked: isBlocked,
+      p_block_reason: reason,
+    },
+    token
+  );
+}
+
+export async function adminUpdateSettings(
+  token: string,
+  settings: {
+    server_code?: string;
+    admin_wa: string;
+    bank_name: string;
+    bank_account_no: string;
+    bank_account_name: string;
+    qr_code_url: string;
+    default_free_coins: number;
+    default_cadangan_coins: number;
+    maintenance_mode: boolean;
+    block_unauthorized_client: boolean;
+    client_app_signature: string;
+  }
+): Promise<{ success: boolean }> {
+  invalidatePackagesCache();
+  return callRpc(
+    'rpc_admin_update_settings',
+    {
+      p_server_code: settings.server_code || 'SRV-CSH-2026-MAIN',
+      p_admin_wa: settings.admin_wa,
+      p_bank_name: settings.bank_name,
+      p_bank_account_no: settings.bank_account_no,
+      p_bank_account_name: settings.bank_account_name,
+      p_qr_code_url: settings.qr_code_url,
+      p_default_free_coins: settings.default_free_coins,
+      p_default_cadangan_coins: settings.default_cadangan_coins,
+      p_maintenance_mode: settings.maintenance_mode,
+      p_block_unauthorized_client: settings.block_unauthorized_client,
+      p_client_app_signature: settings.client_app_signature,
+    },
+    token
+  );
+}
+
+export async function adminManagePackage(
+  token: string,
+  pkg: CoinPackage
+): Promise<{ success: boolean; id: string }> {
+  invalidatePackagesCache();
+  return callRpc(
+    'rpc_admin_manage_package',
+    {
+      p_id: pkg.id,
+      p_name: pkg.name,
+      p_package_type: pkg.package_type,
+      p_coin_amount: pkg.coin_amount,
+      p_duration_months: pkg.duration_months,
+      p_price_idr: pkg.price_idr,
+      p_description: pkg.description,
+      p_qr_code_url: pkg.qr_code_url || '',
+      p_is_active: pkg.is_active,
+      p_sort_order: pkg.sort_order,
+    },
+    token
+  );
+}
+
+export async function adminChangeCredentials(
+  token: string,
+  oldPassword: string,
+  newUsername: string,
+  newPassword: string
+): Promise<{ success: boolean; username: string }> {
+  return callRpc(
+    'rpc_admin_change_credentials',
+    {
+      p_old_password: oldPassword,
+      p_new_username: newUsername,
+      p_new_password: newPassword,
+    },
+    token
+  );
+}
+
+export async function adminToggleClientBlock(
+  token: string,
+  noWa: string,
+  isBlocked: boolean,
+  reason = ''
+): Promise<{ success: boolean; no_wa: string; is_blocked: boolean }> {
+  invalidateDashboardCache();
+  return callRpc(
+    'rpc_admin_toggle_client_block',
+    {
+      p_no_wa: noWa,
+      p_is_blocked: isBlocked,
+      p_block_reason: reason,
+    },
+    token
+  );
+}
+
+export async function adminGetCustomers(
+  token: string,
+  search = '',
+  filter: CustomerFilterType = 'ALL',
+  limit = 20,
+  offset = 0
+): Promise<AdminCustomersResponse> {
+  return callRpc<AdminCustomersResponse>(
+    'rpc_admin_get_customers',
+    {
+      p_search: search,
+      p_filter: filter,
+      p_limit: limit,
+      p_offset: offset,
+    },
+    token
+  );
+}
+
+export async function adminUpsertCustomer(
+  token: string,
+  noWa: string,
+  customerName: string,
+  customerNotes: string
+): Promise<{ success: boolean; no_wa: string }> {
+  invalidateDashboardCache();
+  return callRpc(
+    'rpc_admin_upsert_customer',
+    {
+      p_no_wa: noWa,
+      p_customer_name: customerName,
+      p_customer_notes: customerNotes,
+    },
+    token
+  );
+}
+
+export async function adminAdjustCustomerCoins(
+  token: string,
+  noWa: string,
+  bucket: 'FREE' | 'REGULER' | 'CADANGAN',
+  delta: number,
+  reason = ''
+): Promise<{ success: boolean; total_coins: number }> {
+  invalidateDashboardCache();
+  return callRpc(
+    'rpc_admin_adjust_customer_coins',
+    {
+      p_no_wa: noWa,
+      p_bucket: bucket,
+      p_delta: delta,
+      p_reason: reason,
+    },
+    token
+  );
+}
+
+export async function adminSetCustomerUnlimited(
+  token: string,
+  noWa: string,
+  months: number,
+  clear = false
+): Promise<{ success: boolean; unlimited_until: string | null }> {
+  invalidateDashboardCache();
+  return callRpc(
+    'rpc_admin_set_customer_unlimited',
+    {
+      p_no_wa: noWa,
+      p_months: months,
+      p_clear: clear,
+    },
+    token
+  );
+}
+
+export async function adminGetCustomerDetail(
+  token: string,
+  noWa: string
+): Promise<AdminCustomerDetailResponse> {
+  return callRpc<AdminCustomerDetailResponse>(
+    'rpc_admin_get_customer_detail',
+    { p_no_wa: noWa },
+    token
+  );
+}
+
+export async function compressQrImageToDataUrl(file: File): Promise<{
+  dataUrl: string;
+  sizeKb: number;
+}> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('File harus berupa gambar (PNG, JPG, atau WebP).');
+  }
+
+  const bitmap = await createImageBitmap(file);
+  const maxDim = 640;
+  let width = bitmap.width;
+  let height = bitmap.height;
+
+  if (width > maxDim || height > maxDim) {
+    const ratio = Math.min(maxDim / width, maxDim / height);
+    width = Math.round(width * ratio);
+    height = Math.round(height * ratio);
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Gagal memproses kanvas gambar.');
+  }
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+
+  const qualities = [0.85, 0.72, 0.58, 0.45];
+  for (const q of qualities) {
+    const dataUrl = canvas.toDataURL('image/webp', q);
+    const approxBytes = Math.ceil((dataUrl.length * 3) / 4);
+    if (approxBytes <= 300 * 1024) {
+      return {
+        dataUrl,
+        sizeKb: Math.round(approxBytes / 1024),
+      };
+    }
+  }
+
+  const fallbackJpeg = canvas.toDataURL('image/jpeg', 0.45);
+  const fallbackBytes = Math.ceil((fallbackJpeg.length * 3) / 4);
+  if (fallbackBytes > 300 * 1024) {
+    throw new Error('Ukuran gambar QR melebihi batas maksimal 300 KB setelah kompresi.');
+  }
+
+  return {
+    dataUrl: fallbackJpeg,
+    sizeKb: Math.round(fallbackBytes / 1024),
+  };
+}

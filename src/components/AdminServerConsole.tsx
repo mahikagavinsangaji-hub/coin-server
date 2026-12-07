@@ -1,0 +1,1424 @@
+import {
+  AlertTriangle,
+  Bell,
+  BellRing,
+  CheckCircle2,
+  Clock,
+  KeyRound,
+  Package,
+  Plus,
+  QrCode,
+  RefreshCw,
+  ShieldAlert,
+  Upload,
+  Volume2,
+  VolumeX,
+  X,
+  XCircle,
+} from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  adminApproveOrder,
+  adminChangeCredentials,
+  adminExpireStaleOrders,
+  adminGetOrders,
+  adminGetOverview,
+  adminManagePackage,
+  adminRejectOrder,
+  adminUpdateSettings,
+  compressQrImageToDataUrl,
+} from '../lib/api';
+import {
+  dispatchApkAndBrowserOrderNotification,
+  getNotificationPermissionState,
+  playOrderAlertSound,
+  requestOrderNotificationPermission,
+  vibrateOrderAlert,
+  type NotificationPermissionState,
+} from '../lib/notifications';
+import type {
+  AdminOverviewResponse,
+  AdminSession,
+  CoinOrder,
+  CoinPackage,
+  OrderStatus,
+  PackageType,
+  ServerSettings,
+} from '../lib/types';
+import { formatIDR, formatJakartaDateTime, formatWhatsAppDisplay } from '../lib/wa';
+import { AdminConnectionsView } from './AdminConnectionsView';
+import { AdminCustomersView } from './AdminCustomersView';
+import { AdminDashboardView } from './AdminDashboardView';
+
+export type AdminTab =
+  | 'dashboard'
+  | 'orders'
+  | 'connections'
+  | 'customers'
+  | 'packages'
+  | 'settings';
+
+interface AdminServerConsoleProps {
+  session: AdminSession;
+  initialTab?: AdminTab;
+  onTabChange?: (tab: AdminTab) => void;
+  onPendingCountChange?: (count: number) => void;
+  onSessionExpired: () => void;
+}
+
+const TAB_HEADERS: Record<AdminTab, { title: string; subtitle: string }> = {
+  dashboard: {
+    title: 'Dashboard Eksekutif',
+    subtitle: 'Ringkasan pelanggan aktif, saldo coin menipis, order masuk, dan grafik performa',
+  },
+  orders: {
+    title: 'Order Pembelian Coin',
+    subtitle: 'Verifikasi transfer client dan setujui aktivasi coin atau paket unlimited',
+  },
+  connections: {
+    title: 'Koneksi Client & Endpoint',
+    subtitle: 'Konfigurasi Server ID, integrasi APK/Web client, dan kontrol akses',
+  },
+  customers: {
+    title: 'Manajemen Pelanggan',
+    subtitle: 'Kelola saldo coin, masa aktif unlimited, catatan, dan status blokir client',
+  },
+  packages: {
+    title: 'Paket & QR Code Pembayaran',
+    subtitle: 'Atur katalog paket coin serta QRIS khusus untuk setiap nominal paket',
+  },
+  settings: {
+    title: 'Pengaturan Server & Keamanan',
+    subtitle: 'Rekening transfer, kuota default, saklar maintenance, dan kredensial operator',
+  },
+};
+
+export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
+  session,
+  initialTab = 'dashboard',
+  onTabChange,
+  onPendingCountChange,
+  onSessionExpired,
+}) => {
+  const [activeTab, setActiveTab] = useState<AdminTab>(initialTab);
+  const [dashboardRefreshTick, setDashboardRefreshTick] = useState(0);
+  const [overview, setOverview] = useState<AdminOverviewResponse | null>(null);
+  const [orders, setOrders] = useState<CoinOrder[]>([]);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [statusFilter, setStatusFilter] = useState<OrderStatus | 'ALL'>('ALL');
+  const [ordersOffset, setOrdersOffset] = useState(0);
+  const [hasMoreOrders, setHasMoreOrders] = useState(false);
+
+  const [loading, setLoading] = useState(true);
+  const [processingOrderId, setProcessingOrderId] = useState<string | null>(null);
+  const [expiringOrders, setExpiringOrders] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const [settingsForm, setSettingsForm] = useState<ServerSettings | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [qrSizeNote, setQrSizeNote] = useState<string>('');
+
+  const [oldPassword, setOldPassword] = useState('');
+  const [newUsername, setNewUsername] = useState(session.username);
+  const [newPassword, setNewPassword] = useState('');
+  const [savingCreds, setSavingCreds] = useState(false);
+
+  const [editingPkg, setEditingPkg] = useState<CoinPackage | null>(null);
+  const [pkgQrNote, setPkgQrNote] = useState<string>('');
+  const [savingPkg, setSavingPkg] = useState(false);
+
+  const [popupOrder, setPopupOrder] = useState<CoinOrder | null>(null);
+  const [notifPerm, setNotifPerm] = useState<NotificationPermissionState>(
+    getNotificationPermissionState
+  );
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('cs_admin_sound_enabled') !== '0';
+    } catch {
+      return true;
+    }
+  });
+
+  const pollTimerRef = useRef<number | null>(null);
+  const knownPendingIdsRef = useRef<Set<string> | null>(null);
+  const soundEnabledRef = useRef(soundEnabled);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+    try {
+      localStorage.setItem('cs_admin_sound_enabled', soundEnabled ? '1' : '0');
+    } catch {
+      // Abaikan pada WebView terbatas
+    }
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    onPendingCountChange?.(pendingCount);
+    document.title =
+      pendingCount > 0
+        ? `(${pendingCount}) Order Masuk · CoinServerHub`
+        : 'CoinServerHub — Coin Server & Aplikasi Client';
+    return () => {
+      document.title = 'CoinServerHub — Coin Server & Aplikasi Client';
+    };
+  }, [pendingCount, onPendingCountChange]);
+
+  useEffect(() => {
+    if (!popupOrder) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPopupOrder(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [popupOrder]);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
+
+  const switchTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    onTabChange?.(tab);
+  };
+
+  const handleAuthError = useCallback(
+    (err: unknown) => {
+      const msg = err instanceof Error ? err.message : 'Terjadi kesalahan server.';
+      if (msg.includes('UNAUTHORIZED_ADMIN_SESSION')) {
+        onSessionExpired();
+        return;
+      }
+      setFeedback({ type: 'error', text: msg });
+    },
+    [onSessionExpired]
+  );
+
+  const processIncomingPendingOrders = useCallback(
+    (candidateOrders: CoinOrder[], totalPending: number, filterUsed: OrderStatus | 'ALL') => {
+      const pendingList = candidateOrders.filter((o) => o.status === 'PENDING');
+      // Jika filter aktif bukan ALL/PENDING, jangan hapus cache ID yang sudah diketahui kecuali pending = 0
+      if (totalPending === 0) {
+        knownPendingIdsRef.current = new Set();
+        setPopupOrder((prev) => (prev ? null : prev));
+        return;
+      }
+      if (filterUsed !== 'ALL' && filterUsed !== 'PENDING') {
+        return;
+      }
+
+      if (knownPendingIdsRef.current === null) {
+        knownPendingIdsRef.current = new Set(pendingList.map((o) => o.id));
+        if (pendingList.length > 0) {
+          const newest = pendingList[0];
+          setPopupOrder(newest);
+          if (soundEnabledRef.current) playOrderAlertSound();
+          vibrateOrderAlert();
+          dispatchApkAndBrowserOrderNotification(newest, totalPending);
+        }
+        return;
+      }
+
+      const newlyArrived = pendingList.filter((o) => !knownPendingIdsRef.current!.has(o.id));
+      knownPendingIdsRef.current = new Set(pendingList.map((o) => o.id));
+
+      if (newlyArrived.length > 0) {
+        const newest = newlyArrived[0];
+        setPopupOrder(newest);
+        if (soundEnabledRef.current) playOrderAlertSound();
+        vibrateOrderAlert();
+        dispatchApkAndBrowserOrderNotification(newest, totalPending);
+      }
+    },
+    []
+  );
+
+  const loadData = useCallback(
+    async (filter = statusFilter, resetOffset = true) => {
+      setLoading(true);
+      try {
+        const [ov, ordRes] = await Promise.all([
+          adminGetOverview(session.token),
+          adminGetOrders(session.token, filter, 20, resetOffset ? 0 : ordersOffset),
+        ]);
+        setOverview(ov);
+        setSettingsForm((prev) => prev ?? ov.settings);
+        setPendingCount(ordRes.pending_count);
+        if (resetOffset) {
+          setOrders(ordRes.orders);
+          setOrdersOffset(ordRes.orders.length);
+        } else {
+          setOrders((prev) => [...prev, ...ordRes.orders]);
+          setOrdersOffset((prev) => prev + ordRes.orders.length);
+        }
+        setHasMoreOrders(ordRes.orders.length === 20);
+
+        if (resetOffset) {
+          setDashboardRefreshTick((t) => t + 1);
+          if (ordRes.pending_count > 0 && filter !== 'ALL' && filter !== 'PENDING') {
+            const pendRes = await adminGetOrders(session.token, 'PENDING', 10, 0);
+            processIncomingPendingOrders(pendRes.orders, pendRes.pending_count, 'PENDING');
+          } else {
+            processIncomingPendingOrders(ordRes.orders, ordRes.pending_count, filter);
+          }
+        }
+      } catch (err) {
+        handleAuthError(err);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [session.token, statusFilter, ordersOffset, handleAuthError, processIncomingPendingOrders]
+  );
+
+  useEffect(() => {
+    if (activeTab === 'dashboard') {
+      return;
+    }
+    if (activeTab === 'orders' || !overview) {
+      loadData(statusFilter, true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, statusFilter]);
+
+  useEffect(() => {
+    const pollPendingOnly = async () => {
+      if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+      try {
+        if (activeTab === 'orders' && ordersOffset <= 20) {
+          const res = await adminGetOrders(session.token, statusFilter, 20, 0);
+          setPendingCount(res.pending_count);
+          setOrders(res.orders);
+          setHasMoreOrders(res.orders.length === 20);
+          if (res.pending_count > 0 && statusFilter !== 'ALL' && statusFilter !== 'PENDING') {
+            const prevKnownCount = knownPendingIdsRef.current?.size ?? 0;
+            if (knownPendingIdsRef.current === null || res.pending_count > prevKnownCount) {
+              const pendRes = await adminGetOrders(session.token, 'PENDING', 5, 0);
+              processIncomingPendingOrders(pendRes.orders, pendRes.pending_count, 'PENDING');
+            }
+          } else {
+            processIncomingPendingOrders(res.orders, res.pending_count, statusFilter);
+          }
+        } else {
+          // Hemat egress: tarik maks 5 order PENDING saja untuk notifikasi masuk
+          const pendRes = await adminGetOrders(session.token, 'PENDING', 5, 0);
+          setPendingCount(pendRes.pending_count);
+          processIncomingPendingOrders(pendRes.orders, pendRes.pending_count, 'PENDING');
+        }
+      } catch (err) {
+        handleAuthError(err);
+      }
+    };
+
+    const startPolling = () => {
+      if (pollTimerRef.current !== null) window.clearInterval(pollTimerRef.current);
+      pollTimerRef.current = window.setInterval(pollPendingOnly, 90000);
+    };
+
+    const stopPolling = () => {
+      if (pollTimerRef.current !== null) {
+        window.clearInterval(pollTimerRef.current);
+        pollTimerRef.current = null;
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        startPolling();
+      } else {
+        stopPolling();
+      }
+    };
+
+    startPolling();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      stopPolling();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [session.token, statusFilter, activeTab, ordersOffset, handleAuthError, processIncomingPendingOrders]);
+
+  const handleEnableApkNotifications = async () => {
+    const nextPerm = await requestOrderNotificationPermission();
+    setNotifPerm(nextPerm);
+    if (soundEnabled) playOrderAlertSound();
+    vibrateOrderAlert();
+
+    if (nextPerm === 'granted') {
+      setFeedback({
+        type: 'success',
+        text: 'Notifikasi APK/Browser aktif. Setiap order coin masuk akan memunculkan notifikasi dan pop-up otomatis.',
+      });
+    } else if (nextPerm === 'denied') {
+      setFeedback({
+        type: 'error',
+        text: 'Izin notifikasi sistem ditolak browser/perangkat, namun pop-up aplikasi tetap muncul otomatis saat ada order masuk.',
+      });
+    } else {
+      setFeedback({
+        type: 'success',
+        text: 'Pop-up notifikasi dalam aplikasi dan suara peringatan sudah aktif.',
+      });
+    }
+
+    if (pendingCount > 0) {
+      const pendingFromList = orders.find((o) => o.status === 'PENDING');
+      if (pendingFromList) {
+        setPopupOrder(pendingFromList);
+        dispatchApkAndBrowserOrderNotification(pendingFromList, pendingCount);
+      } else {
+        try {
+          const pendRes = await adminGetOrders(session.token, 'PENDING', 1, 0);
+          if (pendRes.orders[0]) {
+            setPopupOrder(pendRes.orders[0]);
+            dispatchApkAndBrowserOrderNotification(pendRes.orders[0], pendRes.pending_count);
+          }
+        } catch {
+          // Abaikan
+        }
+      }
+    }
+  };
+
+  const handleApproveOrder = async (orderId: string) => {
+    if (processingOrderId) return;
+    setProcessingOrderId(orderId);
+    setFeedback(null);
+    try {
+      const res = await adminApproveOrder(session.token, orderId);
+      const settleNote =
+        res.settled_cadangan > 0
+          ? ` (Otomatis melunasi ${res.settled_cadangan} Coin Cadangan terpakai)`
+          : '';
+      setFeedback({
+        type: 'success',
+        text: `Order ${res.order_code} untuk ${formatWhatsAppDisplay(res.no_wa)} disetujui.${settleNote}`,
+      });
+      setPopupOrder((prev) => (prev?.id === orderId ? null : prev));
+      await loadData(statusFilter, true);
+    } catch (err) {
+      handleAuthError(err);
+    } finally {
+      setProcessingOrderId(null);
+    }
+  };
+
+  const handleRejectOrder = async (orderId: string) => {
+    if (processingOrderId) return;
+    setProcessingOrderId(orderId);
+    setFeedback(null);
+    try {
+      await adminRejectOrder(session.token, orderId, 'Ditolak oleh Admin Server');
+      setFeedback({ type: 'success', text: 'Order berhasil ditolak.' });
+      setPopupOrder((prev) => (prev?.id === orderId ? null : prev));
+      await loadData(statusFilter, true);
+    } catch (err) {
+      handleAuthError(err);
+    } finally {
+      setProcessingOrderId(null);
+    }
+  };
+
+  const handleExpireStaleOrders = async () => {
+    if (expiringOrders) return;
+    setExpiringOrders(true);
+    setFeedback(null);
+    try {
+      const res = await adminExpireStaleOrders(session.token);
+      setFeedback({
+        type: 'success',
+        text:
+          res.expired_count > 0
+            ? `${res.expired_count} order pending melebihi 24 jam berhasil ditandai EXPIRED.`
+            : 'Tidak ada order pending yang kedaluwarsa (>24 jam).',
+      });
+      await loadData(statusFilter, true);
+    } catch (err) {
+      handleAuthError(err);
+    } finally {
+      setExpiringOrders(false);
+    }
+  };
+
+  const handleQrUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !settingsForm) return;
+    setFeedback(null);
+    try {
+      const { dataUrl, sizeKb } = await compressQrImageToDataUrl(file);
+      setSettingsForm({ ...settingsForm, qr_code_url: dataUrl });
+      setQrSizeNote(`QR global dikompresi otomatis ke ${sizeKb} KB (maks 300 KB).`);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Gagal memproses gambar QR Code.',
+      });
+    }
+  };
+
+  const handlePackageQrUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editingPkg) return;
+    setFeedback(null);
+    try {
+      const { dataUrl, sizeKb } = await compressQrImageToDataUrl(file);
+      setEditingPkg({ ...editingPkg, qr_code_url: dataUrl });
+      setPkgQrNote(`QR khusus paket dikompresi otomatis ke ${sizeKb} KB (maks 300 KB).`);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Gagal memproses gambar QR Code paket.',
+      });
+    }
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settingsForm || savingSettings) return;
+    setSavingSettings(true);
+    setFeedback(null);
+    try {
+      await adminUpdateSettings(session.token, settingsForm);
+      setFeedback({ type: 'success', text: 'Pengaturan server dan keamanan berhasil disimpan.' });
+      await loadData(statusFilter, true);
+    } catch (err) {
+      handleAuthError(err);
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const handleSaveCredentials = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (savingCreds) return;
+    setSavingCreds(true);
+    setFeedback(null);
+    try {
+      const res = await adminChangeCredentials(session.token, oldPassword, newUsername, newPassword);
+      setOldPassword('');
+      setNewPassword('');
+      setFeedback({
+        type: 'success',
+        text: `Kredensial admin diperbarui (username: ${res.username}).`,
+      });
+    } catch (err) {
+      handleAuthError(err);
+    } finally {
+      setSavingCreds(false);
+    }
+  };
+
+  const handleSavePackage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPkg || savingPkg) return;
+    setSavingPkg(true);
+    setFeedback(null);
+    try {
+      await adminManagePackage(session.token, editingPkg);
+      setEditingPkg(null);
+      setPkgQrNote('');
+      setFeedback({ type: 'success', text: 'Paket coin & QR Code pembayaran berhasil disimpan.' });
+      await loadData(statusFilter, true);
+    } catch (err) {
+      handleAuthError(err);
+    } finally {
+      setSavingPkg(false);
+    }
+  };
+
+  const openNewPackage = () => {
+    setPkgQrNote('');
+    setEditingPkg({
+      id: `pkg-${Date.now()}`,
+      name: '',
+      package_type: 'COIN',
+      coin_amount: 500,
+      duration_months: 0,
+      price_idr: 40000,
+      description: '',
+      qr_code_url: '',
+      is_active: true,
+      sort_order: (overview?.packages.length || 6) + 1,
+    });
+  };
+
+  const headerMeta = TAB_HEADERS[activeTab];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="font-display text-xl font-bold tracking-tight text-slate-900">
+            {headerMeta.title}
+          </h1>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span>{headerMeta.subtitle}</span>
+            <span aria-hidden="true">·</span>
+            <span>WIB (Asia/Jakarta)</span>
+          </div>
+        </div>
+        {activeTab !== 'dashboard' && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleEnableApkNotifications}
+              className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                notifPerm === 'granted'
+                  ? 'border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <Bell className="h-3.5 w-3.5" />
+              {notifPerm === 'granted' ? 'Notif APK Aktif' : 'Aktifkan Notif APK'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((prev) => !prev)}
+              aria-label={soundEnabled ? 'Matikan suara notifikasi' : 'Nyalakan suara notifikasi'}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-3.5 w-3.5 text-blue-700" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5 text-slate-400" />
+              )}
+              <span>{soundEnabled ? 'Suara ON' : 'Suara OFF'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => loadData(statusFilter, true)}
+              disabled={loading}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Segarkan
+            </button>
+          </div>
+        )}
+      </div>
+
+      {pendingCount > 0 && activeTab !== 'orders' && (
+        <div
+          role="status"
+          className="flex flex-col gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-600 text-white">
+              <BellRing className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-red-950">
+                Ada {pendingCount} Order Pembelian Coin Menunggu Persetujuan
+              </h2>
+              <p className="text-xs text-red-800">
+                Periksa bukti transfer WhatsApp client lalu klik Setujui agar coin atau paket unlimited aktif otomatis.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              switchTab('orders');
+              setStatusFilter('PENDING');
+            }}
+            className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 whitespace-nowrap shrink-0"
+          >
+            Tinjau Order Pending
+          </button>
+        </div>
+      )}
+
+      {feedback && (
+        <div
+          role="alert"
+          className={`rounded-xl border p-3.5 text-xs font-medium ${
+            feedback.type === 'success'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              : 'border-red-200 bg-red-50 text-red-900'
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
+
+      {/* TAB 0: DASHBOARD EKSEKUTIF */}
+      {activeTab === 'dashboard' && (
+        <AdminDashboardView
+          token={session.token}
+          refreshTrigger={dashboardRefreshTick}
+          processingOrderId={processingOrderId}
+          onApproveOrder={handleApproveOrder}
+          onRejectOrder={handleRejectOrder}
+          onPendingCountSync={(cnt) => setPendingCount(cnt)}
+          onOpenTab={(tab, filterPending) => {
+            switchTab(tab);
+            if (filterPending) setStatusFilter('PENDING');
+          }}
+          onAuthError={handleAuthError}
+        />
+      )}
+
+      {/* TAB 1: ORDERS */}
+      {activeTab === 'orders' && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-base font-bold text-slate-900">Daftar Order Pembelian Coin</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExpireStaleOrders}
+                disabled={expiringOrders}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 whitespace-nowrap shrink-0"
+              >
+                <Clock className="h-3.5 w-3.5 text-amber-600" />
+                {expiringOrders ? 'Memeriksa...' : 'Bersihkan Order >24 Jam'}
+              </button>
+              <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+                {(['ALL', 'PENDING', 'APPROVED', 'REJECTED', 'EXPIRED'] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={`min-h-[36px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      statusFilter === st
+                        ? 'bg-blue-700 text-white'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {st === 'ALL' ? 'Semua' : st}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {orders.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
+              Belum ada order untuk filter ini.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {orders.map((ord) => {
+                const isPending = ord.status === 'PENDING';
+                const isBusy = processingOrderId === ord.id;
+                return (
+                  <div
+                    key={ord.id}
+                    className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-sm font-bold text-slate-900">
+                          {ord.order_code}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-300">·</span>
+                        <span className="text-sm font-semibold text-blue-700">
+                          {ord.package_name}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-300">·</span>
+                        <span className="font-mono text-xs font-semibold tabular-nums text-slate-700">
+                          {ord.amount_idr > 0 ? formatIDR(ord.amount_idr) : 'Nego WA'}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                        <span className="font-mono text-slate-700">
+                          HP/WA: {formatWhatsAppDisplay(ord.no_wa)}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>Dibuat: {formatJakartaDateTime(ord.created_at)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span
+                          className={`inline-flex items-center gap-1 font-semibold ${
+                            ord.status === 'APPROVED'
+                              ? 'text-emerald-700'
+                              : ord.status === 'PENDING'
+                              ? 'text-amber-700'
+                              : ord.status === 'REJECTED'
+                              ? 'text-red-700'
+                              : 'text-slate-500'
+                          }`}
+                        >
+                          {ord.status === 'APPROVED' && <CheckCircle2 className="h-3.5 w-3.5" />}
+                          {ord.status === 'PENDING' && <Clock className="h-3.5 w-3.5" />}
+                          {ord.status === 'REJECTED' && <XCircle className="h-3.5 w-3.5" />}
+                          {ord.status === 'EXPIRED' && <AlertTriangle className="h-3.5 w-3.5" />}
+                          {ord.status}
+                        </span>
+                      </div>
+                    </div>
+
+                    {isPending && (
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleApproveOrder(ord.id)}
+                          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {isBusy ? 'Memproses...' : 'Setujui (Approve)'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleRejectOrder(ord.id)}
+                          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-red-300 bg-white px-4 py-2 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                          Tolak
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {hasMoreOrders && (
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                onClick={() => loadData(statusFilter, false)}
+                disabled={loading}
+                className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                {loading ? 'Memuat...' : 'Muat 20 Order Berikutnya'}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 2: KONEKSI CLIENT (SERVER <-> CLIENT CONNECTOR) */}
+      {activeTab === 'connections' && overview && (
+        <AdminConnectionsView
+          token={session.token}
+          settings={overview.settings}
+          clients={overview.clients}
+          onRefresh={() => loadData(statusFilter, true)}
+          onAuthError={handleAuthError}
+        />
+      )}
+
+      {/* TAB 3: PELANGGAN PROFESIONAL */}
+      {activeTab === 'customers' && (
+        <AdminCustomersView token={session.token} onAuthError={handleAuthError} />
+      )}
+
+      {/* TAB 3: PACKAGES + PER-PACKAGE QR CODE */}
+      {activeTab === 'packages' && (
+        <div className="space-y-4">
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Kelola Paket & QR Code Pembayaran Per Paket
+              </h2>
+              <p className="text-xs text-slate-500">
+                Unggah QR Code nominal berbeda untuk setiap paket. Saat client memilih paket, QR Code khusus paket tersebut akan muncul otomatis.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openNewPackage}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 whitespace-nowrap shrink-0"
+            >
+              <Plus className="h-4 w-4" />
+              Tambah Paket
+            </button>
+          </div>
+
+          {editingPkg && (
+            <form
+              onSubmit={handleSavePackage}
+              className="space-y-4 rounded-2xl border border-blue-200 bg-blue-50/40 p-5"
+            >
+              <h3 className="text-sm font-bold text-slate-900">
+                Form Paket Coin & QR Pembayaran ({editingPkg.name || 'Paket Baru'})
+              </h3>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">Nama Paket</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingPkg.name}
+                    onChange={(e) => setEditingPkg({ ...editingPkg, name: e.target.value })}
+                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">Tipe Paket</label>
+                  <select
+                    value={editingPkg.package_type}
+                    onChange={(e) =>
+                      setEditingPkg({ ...editingPkg, package_type: e.target.value as PackageType })
+                    }
+                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
+                  >
+                    <option value="COIN">COIN (Reguler)</option>
+                    <option value="UNLIMITED">UNLIMITED (Bulanan)</option>
+                    <option value="NEGO">NEGO (WhatsApp Admin)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">Harga (Rp)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={editingPkg.price_idr}
+                    onChange={(e) =>
+                      setEditingPkg({ ...editingPkg, price_idr: Number(e.target.value) })
+                    }
+                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">Jumlah Coin</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={editingPkg.coin_amount}
+                    onChange={(e) =>
+                      setEditingPkg({ ...editingPkg, coin_amount: Number(e.target.value) })
+                    }
+                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">Durasi (Bulan)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={editingPkg.duration_months}
+                    onChange={(e) =>
+                      setEditingPkg({ ...editingPkg, duration_months: Number(e.target.value) })
+                    }
+                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono"
+                  />
+                </div>
+                <div className="flex items-end pb-2">
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-800">
+                    <input
+                      type="checkbox"
+                      checked={editingPkg.is_active}
+                      onChange={(e) => setEditingPkg({ ...editingPkg, is_active: e.target.checked })}
+                      className="h-4 w-4 rounded border-slate-300 text-blue-700"
+                    />
+                    Aktifkan Paket di Pusat Coin
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Deskripsi</label>
+                <input
+                  type="text"
+                  value={editingPkg.description}
+                  onChange={(e) => setEditingPkg({ ...editingPkg, description: e.target.value })}
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
+                />
+              </div>
+
+              {/* Upload QR Code Khusus Paket Ini */}
+              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-xs font-bold text-slate-900">
+                      QR Code Pembayaran Khusus Paket Ini (Nominal {formatIDR(editingPkg.price_idr)})
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Otomatis dikompresi maks 300 KB. Jika kosong, sistem memakai QR Code global dari Pengaturan Server.
+                    </p>
+                  </div>
+                  <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 whitespace-nowrap shrink-0">
+                    <Upload className="h-3.5 w-3.5" />
+                    Unggah QR Paket
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePackageQrUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {pkgQrNote && <p className="text-xs font-medium text-emerald-700">{pkgQrNote}</p>}
+
+                {editingPkg.qr_code_url && (
+                  <div className="flex items-center gap-4">
+                    <img
+                      src={editingPkg.qr_code_url}
+                      alt={`QR ${editingPkg.name}`}
+                      referrerPolicy="no-referrer"
+                      className="h-24 w-24 rounded-lg border border-slate-200 bg-white object-contain p-1"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingPkg({ ...editingPkg, qr_code_url: '' });
+                        setPkgQrNote('');
+                      }}
+                      className="text-xs font-semibold text-red-700 hover:underline"
+                    >
+                      Hapus QR Paket Ini
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="submit"
+                  disabled={savingPkg}
+                  className="min-h-[42px] rounded-xl bg-blue-700 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                >
+                  {savingPkg ? 'Menyimpan...' : 'Simpan Paket & QR'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingPkg(null);
+                    setPkgQrNote('');
+                  }}
+                  className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
+                >
+                  Batal
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {overview?.packages.map((pkg) => (
+              <div
+                key={pkg.id}
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-slate-900">{pkg.name}</h3>
+                    <span
+                      className={`text-xs font-semibold ${
+                        pkg.is_active ? 'text-emerald-700' : 'text-slate-400'
+                      }`}
+                    >
+                      {pkg.is_active ? 'Aktif' : 'Nonaktif'}
+                    </span>
+                  </div>
+                  <p className="mt-2 font-mono text-lg font-bold text-blue-700">
+                    {pkg.package_type === 'NEGO' ? 'Nego via WA Admin' : formatIDR(pkg.price_idr)}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-600">{pkg.description}</p>
+
+                  <div className="mt-3 flex items-center gap-2 text-xs">
+                    {pkg.qr_code_url ? (
+                      <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-800">
+                        <img
+                          src={pkg.qr_code_url}
+                          alt={`QR ${pkg.name}`}
+                          referrerPolicy="no-referrer"
+                          className="h-7 w-7 rounded bg-white object-contain"
+                        />
+                        <span className="font-semibold">QR Khusus Paket Terpasang</span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1.5 text-slate-500">
+                        <QrCode className="h-3.5 w-3.5" />
+                        <span>{pkg.package_type === 'NEGO' ? 'Nego WhatsApp' : 'Pakai QR Global / Rekening'}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPkgQrNote('');
+                    setEditingPkg({ ...pkg, qr_code_url: pkg.qr_code_url || '' });
+                  }}
+                  className="mt-4 min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Edit Paket & Unggah QR
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: SETTINGS & SECURITY */}
+      {activeTab === 'settings' && settingsForm && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <form
+            onSubmit={handleSaveSettings}
+            className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6"
+          >
+            <h2 className="text-base font-bold text-slate-900">
+              Pembayaran, Kuota & Kill-Switch Keamanan
+            </h2>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Kode Server (Server ID Penghubung Client)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={settingsForm.server_code}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, server_code: e.target.value })}
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  No. WhatsApp Admin Server (08...)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={settingsForm.admin_wa}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, admin_wa: e.target.value })}
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Nama Bank</label>
+                <input
+                  type="text"
+                  required
+                  value={settingsForm.bank_name}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, bank_name: e.target.value })}
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Nomor Rekening
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={settingsForm.bank_account_no}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, bank_account_no: e.target.value })
+                  }
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Atas Nama Rekening
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={settingsForm.bank_account_name}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, bank_account_name: e.target.value })
+                  }
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Default Coin Free / Bulan
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={settingsForm.default_free_coins}
+                  onChange={(e) =>
+                    setSettingsForm({
+                      ...settingsForm,
+                      default_free_coins: Number(e.target.value),
+                    })
+                  }
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Default Coin Cadangan / 3 Bulan
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={settingsForm.default_cadangan_coins}
+                  onChange={(e) =>
+                    setSettingsForm({
+                      ...settingsForm,
+                      default_cadangan_coins: Number(e.target.value),
+                    })
+                  }
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-900">QR Code Cadangan Global (Maks 300 KB)</p>
+                  <p className="text-xs text-slate-500">
+                    Dipakai jika paket tidak memiliki QR Code khusus.
+                  </p>
+                </div>
+                <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 whitespace-nowrap">
+                  <Upload className="h-3.5 w-3.5" />
+                  Unggah QR
+                  <input type="file" accept="image/*" onChange={handleQrUpload} className="hidden" />
+                </label>
+              </div>
+              {qrSizeNote && <p className="text-xs font-medium text-emerald-700">{qrSizeNote}</p>}
+              {settingsForm.qr_code_url && (
+                <div className="flex items-center gap-4">
+                  <img
+                    src={settingsForm.qr_code_url}
+                    alt="Preview QR Global"
+                    referrerPolicy="no-referrer"
+                    className="h-24 w-24 rounded-lg border border-slate-200 bg-white object-contain p-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSettingsForm({ ...settingsForm, qr_code_url: '' });
+                      setQrSizeNote('');
+                    }}
+                    className="text-xs font-semibold text-red-700 hover:underline"
+                  >
+                    Hapus QR Global
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-3 rounded-xl border border-red-200 bg-red-50/50 p-4">
+              <div className="flex items-center gap-2 text-xs font-bold text-red-900">
+                <ShieldAlert className="h-4 w-4" />
+                Saklar Keamanan & Perlindungan Kode (Kill-Switch)
+              </div>
+
+              <label className="flex cursor-pointer items-start gap-3 text-xs text-slate-800">
+                <input
+                  type="checkbox"
+                  checked={settingsForm.maintenance_mode}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, maintenance_mode: e.target.checked })
+                  }
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-red-600"
+                />
+                <span>
+                  <strong className="block text-slate-900">Aktifkan Maintenance Mode (Global Kill-Switch)</strong>
+                  Menghentikan seluruh transaksi & order client secara instan dari sisi server.
+                </span>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-3 text-xs text-slate-800">
+                <input
+                  type="checkbox"
+                  checked={settingsForm.block_unauthorized_client}
+                  onChange={(e) =>
+                    setSettingsForm({
+                      ...settingsForm,
+                      block_unauthorized_client: e.target.checked,
+                    })
+                  }
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-red-600"
+                />
+                <span>
+                  <strong className="block text-slate-900">Blokir Client Tidak Terotorisasi (Cek Signature)</strong>
+                  Tolak akses jika aplikasi APK/Web dimodifikasi atau tidak mengirim signature yang cocok.
+                </span>
+              </label>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Signature Integritas Resmi Client
+                </label>
+                <input
+                  type="text"
+                  value={settingsForm.client_app_signature}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, client_app_signature: e.target.value })
+                  }
+                  className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-mono"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={savingSettings}
+              className="min-h-[46px] w-full rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+            >
+              {savingSettings ? 'Menyimpan...' : 'Simpan Pengaturan Server'}
+            </button>
+          </form>
+
+          <form
+            onSubmit={handleSaveCredentials}
+            className="h-fit space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
+                <KeyRound className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-slate-900">Ubah Username & Password Admin</h2>
+                <p className="text-xs text-slate-500">
+                  Wajib memverifikasi password lama sebelum menyimpan hash baru.
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Password Lama</label>
+              <input
+                type="password"
+                required
+                value={oldPassword}
+                onChange={(e) => setOldPassword(e.target.value)}
+                className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Username Baru</label>
+              <input
+                type="text"
+                required
+                minLength={3}
+                value={newUsername}
+                onChange={(e) => setNewUsername(e.target.value)}
+                className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Password Baru (minimal 6 karakter)
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={savingCreds}
+              className="min-h-[44px] w-full rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            >
+              {savingCreds ? 'Memperbarui...' : 'Perbarui Kredensial Admin'}
+            </button>
+          </form>
+        </div>
+      )}
+      {/* POP-UP NOTIFIKASI ORDER MASUK (WEB & ANDROID APK) */}
+      <AnimatePresence>
+        {popupOrder && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="popup-order-title"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-4 backdrop-blur-xs sm:items-center"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.97 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            >
+              <div className="flex items-center justify-between gap-3 bg-red-600 px-5 py-4 text-white">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                    <BellRing className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 id="popup-order-title" className="text-sm font-bold">
+                      Order Coin Baru Masuk
+                    </h2>
+                    <p className="text-xs text-red-100">
+                      {pendingCount > 1
+                        ? `${pendingCount} order pending menunggu persetujuan`
+                        : 'Segera verifikasi pembayaran client'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPopupOrder(null)}
+                  aria-label="Tutup pop-up notifikasi"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-red-100 transition-colors hover:bg-white/15 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="space-y-4 p-5">
+                <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500">Kode Order</span>
+                    <span className="font-mono font-bold text-slate-900">
+                      {popupOrder.order_code}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500">Paket Dipilih</span>
+                    <span className="font-semibold text-blue-700">{popupOrder.package_name}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500">Nominal</span>
+                    <span className="font-mono font-bold tabular-nums text-slate-900">
+                      {popupOrder.amount_idr > 0 ? formatIDR(popupOrder.amount_idr) : 'Nego via WA'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500">No. HP / WA Client</span>
+                    <span className="font-mono font-semibold text-slate-900">
+                      {formatWhatsAppDisplay(popupOrder.no_wa)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500">Waktu Masuk</span>
+                    <span className="text-slate-700">
+                      {formatJakartaDateTime(popupOrder.created_at)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <button
+                    type="button"
+                    disabled={processingOrderId === popupOrder.id}
+                    onClick={() => handleApproveOrder(popupOrder.id)}
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-60"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    {processingOrderId === popupOrder.id ? 'Memproses...' : 'Setujui Sekarang'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPopupOrder(null);
+                      switchTab('orders');
+                      setStatusFilter('PENDING');
+                    }}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                  >
+                    Tinjau Order
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};

@@ -1,0 +1,6 @@
+{
+  "name": "CoinServer Hub",
+  "description": "Sistem terpusat Coin Server dan Client dengan integrasi Supabase, keamanan berlapis, optimasi egress, serta kesiapan Web dan APK Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
