@@ -101,10 +101,7 @@ CREATE TABLE IF NOT EXISTS public.admin_credentials (
 -- Kredensial default: username = 'admin', password = 'admin123' (di-hash bcrypt)
 INSERT INTO public.admin_credentials (id, username, password_hash)
 VALUES (1, 'admin', crypt('admin123', gen_salt('bf', 10)))
-ON CONFLICT (id) DO UPDATE
-SET username = EXCLUDED.username,
-    password_hash = EXCLUDED.password_hash,
-    updated_at = now();
+ON CONFLICT (id) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS public.admin_sessions (
   token_hash TEXT PRIMARY KEY,
@@ -280,10 +277,7 @@ DECLARE
 BEGIN
   SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;
 
-  IF v_settings.maintenance_mode THEN
-    RAISE EXCEPTION 'SERVER_MAINTENANCE: Sistem sedang dalam mode pemeliharaan oleh Admin Server.';
-  END IF;
-
+  -- Catatan: Ketika maintenance_mode aktif, transaksi client TIDAK dihentikan melainkan dibebaskan (0 coin)
   IF v_settings.block_unauthorized_client AND coalesce(p_app_signature, '') <> v_settings.client_app_signature THEN
     RAISE EXCEPTION 'UNAUTHORIZED_CLIENT_BUILD: Aplikasi tidak terotorisasi atau signature integritas tidak valid.';
   END IF;
@@ -451,8 +445,10 @@ BEGIN
       'used_coin_accumulator', v_client.used_coin_accumulator,
       'server_purchase_units', v_client.server_purchase_units,
       'free_reset_month', v_client.free_reset_month,
-      'cadangan_reset_at', v_client.cadangan_reset_at
+      'cadangan_reset_at', v_client.cadangan_reset_at,
+      'maintenance_mode', v_settings.maintenance_mode
     ),
+    'maintenance_mode', v_settings.maintenance_mode,
     'payment_info', jsonb_build_object(
       'admin_wa', v_settings.admin_wa,
       'bank_name', v_settings.bank_name,
@@ -460,7 +456,8 @@ BEGIN
       'bank_account_name', v_settings.bank_account_name,
       'qr_code_url', v_settings.qr_code_url,
       'default_free_coins', v_settings.default_free_coins,
-      'default_cadangan_coins', v_settings.default_cadangan_coins
+      'default_cadangan_coins', v_settings.default_cadangan_coins,
+      'config_updated_at', v_settings.updated_at
     ),
     'recent_orders', v_orders,
     'server_time_jakarta', to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')
@@ -482,6 +479,7 @@ AS $$
 DECLARE
   v_wa TEXT := public.fn_normalize_wa(p_no_wa);
   v_cost INT;
+  v_settings public.server_settings%ROWTYPE;
   v_client public.clients%ROWTYPE;
   v_today DATE := public.fn_jakarta_date();
   v_is_unlimited BOOLEAN;
@@ -506,10 +504,27 @@ BEGIN
   END IF;
 
   PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);
+  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;
   v_client := public.fn_refresh_client_cycles(v_wa);
 
   v_is_unlimited := (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now());
   v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;
+
+  -- Jika Maintenance Mode aktif: transaksi client dibebaskan (0 coin) tanpa mengganggu operasional client
+  IF v_settings.maintenance_mode THEN
+    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)
+    VALUES (v_wa, 'MAINTENANCE_FREE_' || p_action_type, 0, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));
+
+    RETURN jsonb_build_object(
+      'success', TRUE,
+      'cost', 0,
+      'maintenance_free', TRUE,
+      'is_unlimited', v_is_unlimited,
+      'total_coins', v_total,
+      'added_server_units', 0,
+      'server_purchase_units', v_client.server_purchase_units
+    );
+  END IF;
 
   IF v_client.stop_next_day AND v_client.stop_triggered_date IS NOT NULL AND v_today > v_client.stop_triggered_date AND NOT v_is_unlimited AND v_total < v_cost THEN
     RAISE EXCEPTION 'NEXT_DAY_STOPPED: Transaksi dihentikan mulai hari berikutnya karena saldo coin habis. Silakan beli paket coin.';
@@ -969,7 +984,12 @@ BEGIN
     'success', TRUE,
     'order_code', v_order.order_code,
     'no_wa', v_order.no_wa,
-    'settled_cadangan', v_settle
+    'settled_cadangan', v_settle,
+    'package_name', v_order.package_name,
+    'package_type', v_order.package_type,
+    'coin_amount', v_order.coin_amount,
+    'duration_months', v_order.duration_months,
+    'total_coins', v_total
   );
 END;
 $$;
@@ -1091,7 +1111,7 @@ BEGIN
       updated_at = now()
   WHERE id = 1;
 
-  RETURN jsonb_build_object('success', TRUE);
+  RETURN jsonb_build_object('success', TRUE, 'synced_at', now());
 END;
 $$;
 
@@ -1132,7 +1152,9 @@ BEGIN
       is_active = EXCLUDED.is_active,
       sort_order = EXCLUDED.sort_order;
 
-  RETURN jsonb_build_object('success', TRUE, 'id', p_id);
+  UPDATE public.server_settings SET updated_at = now() WHERE id = 1;
+
+  RETURN jsonb_build_object('success', TRUE, 'id', p_id, 'synced_at', now());
 END;
 $$;
 
@@ -1258,6 +1280,35 @@ BEGIN
       customer_notes = trim(coalesce(p_customer_notes, '')),
       updated_at = now()
   WHERE no_wa = v_wa;
+
+  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.rpc_admin_delete_customer(
+  p_admin_token TEXT,
+  p_no_wa TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_wa TEXT := public.fn_normalize_wa(p_no_wa);
+  v_deleted INT := 0;
+BEGIN
+  PERFORM public.fn_verify_admin_token(p_admin_token);
+  IF v_wa IS NULL THEN
+    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';
+  END IF;
+
+  DELETE FROM public.clients WHERE no_wa = v_wa;
+  GET DIAGNOSTICS v_deleted = ROW_COUNT;
+
+  IF v_deleted = 0 THEN
+    RAISE EXCEPTION 'CUSTOMER_NOT_FOUND: Data pelanggan tidak ditemukan.';
+  END IF;
 
   RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);
 END;
@@ -1457,38 +1508,46 @@ BEGIN
   SELECT coalesce(jsonb_agg(row_to_json(w) ORDER BY w.week_start ASC), '[]'::jsonb) INTO v_weekly
   FROM (
     SELECT
-      to_char(gs.week_start, 'YYYY-"W"IW') AS key,
-      to_char(gs.week_start, 'DD Mon') AS label,
-      to_char(gs.week_start, 'DD Mon') || ' - ' || to_char(gs.week_start + 6, 'DD Mon') AS range_label,
-      gs.week_start,
+      to_char(gs.week_start::date, 'YYYY-"W"IW') AS key,
+      to_char(gs.week_start::date, 'DD Mon') AS label,
+      to_char(gs.week_start::date, 'DD Mon') || ' - ' || to_char((gs.week_start::date + 6), 'DD Mon') AS range_label,
+      gs.week_start::date AS week_start,
       count(o.id)::int AS total,
       count(o.id) FILTER (WHERE o.status = 'APPROVED')::int AS approved,
       count(o.id) FILTER (WHERE o.status = 'PENDING')::int AS pending,
       count(o.id) FILTER (WHERE o.status IN ('REJECTED', 'EXPIRED'))::int AS other,
       coalesce(sum(o.amount_idr) FILTER (WHERE o.status = 'APPROVED'), 0)::bigint AS revenue_idr
-    FROM generate_series(v_cur_week_start - interval '7 weeks', v_cur_week_start, interval '1 week') AS gs(week_start)
+    FROM generate_series(
+      (v_cur_week_start - interval '7 weeks')::timestamp,
+      v_cur_week_start::timestamp,
+      interval '1 week'
+    ) AS gs(week_start)
     LEFT JOIN public.coin_orders o
       ON (o.created_at AT TIME ZONE 'Asia/Jakarta')::date >= gs.week_start::date
      AND (o.created_at AT TIME ZONE 'Asia/Jakarta')::date < (gs.week_start::date + 7)
-    GROUP BY gs.week_start
+    GROUP BY gs.week_start::date
   ) w;
 
   SELECT coalesce(jsonb_agg(row_to_json(m) ORDER BY m.month_start ASC), '[]'::jsonb) INTO v_monthly
   FROM (
     SELECT
-      to_char(gs.month_start, 'YYYY-MM') AS key,
-      to_char(gs.month_start, 'Mon YY') AS label,
-      to_char(gs.month_start, 'Month YYYY') AS range_label,
-      gs.month_start,
+      to_char(gs.month_start::date, 'YYYY-MM') AS key,
+      to_char(gs.month_start::date, 'Mon YY') AS label,
+      trim(to_char(gs.month_start::date, 'Month')) || ' ' || to_char(gs.month_start::date, 'YYYY') AS range_label,
+      gs.month_start::date AS month_start,
       count(o.id)::int AS total,
       count(o.id) FILTER (WHERE o.status = 'APPROVED')::int AS approved,
       count(o.id) FILTER (WHERE o.status = 'PENDING')::int AS pending,
       count(o.id) FILTER (WHERE o.status IN ('REJECTED', 'EXPIRED'))::int AS other,
       coalesce(sum(o.amount_idr) FILTER (WHERE o.status = 'APPROVED'), 0)::bigint AS revenue_idr
-    FROM generate_series(v_cur_month_start - interval '5 months', v_cur_month_start, interval '1 month') AS gs(month_start)
+    FROM generate_series(
+      (v_cur_month_start - interval '5 months')::timestamp,
+      v_cur_month_start::timestamp,
+      interval '1 month'
+    ) AS gs(month_start)
     LEFT JOIN public.coin_orders o
       ON date_trunc('month', o.created_at AT TIME ZONE 'Asia/Jakarta')::date = gs.month_start::date
-    GROUP BY gs.month_start
+    GROUP BY gs.month_start::date
   ) m;
 
   IF coalesce(p_include_lists, FALSE) THEN
@@ -1521,5 +1580,15 @@ BEGIN
   );
 END;
 $$;
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.coin_packages;
+  END IF;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+  WHEN OTHERS THEN NULL;
+END $$;
 
 NOTIFY pgrst, 'reload schema';

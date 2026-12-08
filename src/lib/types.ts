@@ -39,6 +39,7 @@ export interface PaymentInfo {
   qr_code_url: string;
   default_free_coins: number;
   default_cadangan_coins: number;
+  config_updated_at?: string;
 }
 
 export interface ClientBalanceState {
@@ -59,6 +60,7 @@ export interface ClientBalanceState {
   server_purchase_units: number;
   free_reset_month: string;
   cadangan_reset_at: string;
+  maintenance_mode?: boolean;
 }
 
 export interface CoinOrder {
@@ -94,6 +96,43 @@ export interface ClientStatusResponse {
   payment_info: PaymentInfo;
   recent_orders: CoinOrder[];
   server_time_jakarta: string;
+  maintenance_mode?: boolean;
+}
+
+export interface ClientCloudSyncSnapshot {
+  packages: CoinPackage[];
+  payment_info: PaymentInfo | null;
+  maintenance_mode: boolean;
+  config_updated_at: string;
+  synced_at: string;
+}
+
+export type ClientSyncEventType = 'ORDER_APPROVED' | 'BALANCE_UPDATED' | 'CONFIG_UPDATED';
+
+export interface ClientSyncEventPayload {
+  reason: string;
+  event: ClientSyncEventType;
+  no_wa?: string;
+  order_code?: string;
+  package_name?: string;
+  package_type?: PackageType;
+  coin_amount?: number;
+  duration_months?: number;
+  settled_cadangan?: number;
+  total_coins?: number;
+  synced_at: string;
+}
+
+export interface AdminApproveOrderResult {
+  success: boolean;
+  order_code: string;
+  no_wa: string;
+  settled_cadangan: number;
+  package_name?: string;
+  package_type?: PackageType;
+  coin_amount?: number;
+  duration_months?: number;
+  total_coins?: number;
 }
 
 export interface AdminClientRow {

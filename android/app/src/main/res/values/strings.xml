@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mahika Tech</string>
+    <string name="title_activity_main">Mahika Tech</string>
+    <string name="package_name">com.mahikatech.serverkoin</string>
+    <string name="custom_url_scheme">com.mahikatech.serverkoin</string>
+</resources>

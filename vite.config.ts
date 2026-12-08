@@ -26,10 +26,10 @@ export default defineConfig(({ mode }) => {
         ],
         manifest: {
           id: '/',
-          name: 'Coin Server — Mahika Tech',
-          short_name: 'CoinServer',
+          name: 'Mahika Tech (Server Koin)',
+          short_name: 'Mahika Tech',
           description:
-            'Sistem terpusat Coin Server dan Client dengan keamanan berlapis serta kesiapan Web dan APK Android oleh Mahika Tech.',
+            'Sistem terpusat Mahika Tech (Server Koin) dan Client dengan keamanan berlapis serta kesiapan Web dan APK Android.',
           theme_color: '#1d4ed8',
           background_color: '#f8fafc',
           display: 'standalone',

@@ -474,9 +474,7 @@ function expireStaleOrders(filterWa?: string) {
 }
 
 function checkClientIntegrity(noWa: string | null, appSig: string | undefined) {
-  if (serverSettings.maintenance_mode) {
-    throw new Error('SERVER_MAINTENANCE: Sistem sedang dalam mode pemeliharaan oleh Admin Server.');
-  }
+  // Catatan: Ketika maintenance_mode aktif, transaksi client TIDAK diblokir melainkan dibebaskan (0 coin)
   if (serverSettings.block_unauthorized_client && (appSig || '') !== serverSettings.client_app_signature) {
     throw new Error(
       'UNAUTHORIZED_CLIENT_BUILD: Aplikasi tidak terotorisasi atau integritas konfigurasi tidak valid.'
@@ -565,6 +563,37 @@ function refreshClientCycles(noWa: string): ClientRecord {
 }
 
 // ============================================================================
+// REAL-TIME CLIENT SYNC SSE BROADCASTER (SANDBOX / CUSTOM SERVER)
+// ============================================================================
+interface ClientSyncEventBody {
+  reason: string;
+  event: 'ORDER_APPROVED' | 'BALANCE_UPDATED' | 'CONFIG_UPDATED';
+  no_wa?: string;
+  order_code?: string;
+  package_name?: string;
+  package_type?: 'COIN' | 'UNLIMITED' | 'NEGO';
+  coin_amount?: number;
+  duration_months?: number;
+  settled_cadangan?: number;
+  total_coins?: number;
+  synced_at: string;
+}
+
+const clientSyncSubscribers = new Set<express.Response>();
+
+function emitClientSyncEvent(payload: ClientSyncEventBody): void {
+  if (clientSyncSubscribers.size === 0) return;
+  const serialized = `event: client-sync\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const res of clientSyncSubscribers) {
+    try {
+      res.write(serialized);
+    } catch {
+      clientSyncSubscribers.delete(res);
+    }
+  }
+}
+
+// ============================================================================
 // EXPRESS APP & VITE SETUP
 // ============================================================================
 async function startServer() {
@@ -573,6 +602,29 @@ async function startServer() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, mode: 'sandbox', server_time_jakarta: getJakartaParts().full });
+  });
+
+  app.get('/api/events/client-sync', (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+    res.write(': connected\n\n');
+
+    clientSyncSubscribers.add(res);
+    const keepalive = setInterval(() => {
+      try {
+        res.write(': ping\n\n');
+      } catch {
+        clearInterval(keepalive);
+        clientSyncSubscribers.delete(res);
+      }
+    }, 25000);
+
+    req.on('close', () => {
+      clearInterval(keepalive);
+      clientSyncSubscribers.delete(res);
+    });
   });
 
   app.post('/api/rpc/:fnName', (req, res) => {
@@ -623,7 +675,9 @@ async function startServer() {
               server_purchase_units: c.server_purchase_units,
               free_reset_month: c.free_reset_month,
               cadangan_reset_at: c.cadangan_reset_at,
+              maintenance_mode: serverSettings.maintenance_mode,
             },
+            maintenance_mode: serverSettings.maintenance_mode,
             payment_info: {
               admin_wa: serverSettings.admin_wa,
               bank_name: serverSettings.bank_name,
@@ -632,6 +686,7 @@ async function startServer() {
               qr_code_url: serverSettings.qr_code_url,
               default_free_coins: serverSettings.default_free_coins,
               default_cadangan_coins: serverSettings.default_cadangan_coins,
+              config_updated_at: serverSettings.updated_at,
             },
             recent_orders: recentOrders,
             server_time_jakarta: full,
@@ -650,6 +705,21 @@ async function startServer() {
           const { ymd } = getJakartaParts();
           const isUnl = Boolean(c.unlimited_until && new Date(c.unlimited_until).getTime() > Date.now());
           const totalBefore = c.coin_free + c.coin_reguler + c.coin_cadangan;
+
+          // Jika Maintenance Mode aktif: transaksi client dibebaskan tanpa mengganggu operasional client
+          if (serverSettings.maintenance_mode) {
+            c.updated_at = new Date().toISOString();
+            insertLog(wa, `MAINTENANCE_FREE_${action}`, 0, totalBefore, body.p_ref_code || action);
+            return res.json({
+              success: true,
+              cost: 0,
+              maintenance_free: true,
+              is_unlimited: isUnl,
+              total_coins: totalBefore,
+              added_server_units: 0,
+              server_purchase_units: c.server_purchase_units,
+            });
+          }
 
           if (c.stop_next_day && c.stop_triggered_date && ymd > c.stop_triggered_date && !isUnl && totalBefore < cost) {
             throw new Error(
@@ -987,6 +1057,7 @@ async function startServer() {
 
           const c = refreshClientCycles(order.no_wa);
           let settle = 0;
+          let total = c.coin_free + c.coin_reguler + c.coin_cadangan;
 
           if (order.package_type === 'COIN') {
             c.coin_reguler += order.coin_amount;
@@ -1000,7 +1071,7 @@ async function startServer() {
             c.stop_triggered_date = null;
             c.updated_at = new Date().toISOString();
 
-            const total = c.coin_free + c.coin_reguler + c.coin_cadangan;
+            total = c.coin_free + c.coin_reguler + c.coin_cadangan;
             insertLog(order.no_wa, 'TOPUP_REGULER', order.coin_amount, total, order.order_code);
             if (settle > 0) {
               insertLog(order.no_wa, 'PELUNASAN_CADANGAN', -settle, total, order.order_code);
@@ -1010,7 +1081,7 @@ async function startServer() {
             c.stop_next_day = false;
             c.stop_triggered_date = null;
             c.updated_at = new Date().toISOString();
-            const total = c.coin_free + c.coin_reguler + c.coin_cadangan;
+            total = c.coin_free + c.coin_reguler + c.coin_cadangan;
             insertLog(order.no_wa, 'AKTIVASI_UNLIMITED', 0, total, order.order_code);
           }
 
@@ -1018,11 +1089,30 @@ async function startServer() {
           order.processed_at = new Date().toISOString();
           order.processed_by = adminUser;
 
+          emitClientSyncEvent({
+            reason: 'order-approved',
+            event: 'ORDER_APPROVED',
+            no_wa: order.no_wa,
+            order_code: order.order_code,
+            package_name: order.package_name,
+            package_type: order.package_type,
+            coin_amount: order.coin_amount,
+            duration_months: order.duration_months,
+            settled_cadangan: settle,
+            total_coins: total,
+            synced_at: order.processed_at,
+          });
+
           return res.json({
             success: true,
             order_code: order.order_code,
             no_wa: order.no_wa,
             settled_cadangan: settle,
+            package_name: order.package_name,
+            package_type: order.package_type,
+            coin_amount: order.coin_amount,
+            duration_months: order.duration_months,
+            total_coins: total,
           });
         }
 
@@ -1050,6 +1140,11 @@ async function startServer() {
           serverSettings.maintenance_mode = Boolean(body.p_maintenance_mode);
           serverSettings.block_unauthorized_client = Boolean(body.p_block_unauthorized_client);
           serverSettings.updated_at = new Date().toISOString();
+          emitClientSyncEvent({
+            reason: 'kill-switch-updated',
+            event: 'CONFIG_UPDATED',
+            synced_at: serverSettings.updated_at,
+          });
           return res.json({
             success: true,
             maintenance_mode: serverSettings.maintenance_mode,
@@ -1079,7 +1174,12 @@ async function startServer() {
           serverSettings.block_unauthorized_client = Boolean(body.p_block_unauthorized_client);
           serverSettings.client_app_signature = String(body.p_client_app_signature || '').trim();
           serverSettings.updated_at = new Date().toISOString();
-          return res.json({ success: true });
+          emitClientSyncEvent({
+            reason: 'payment-settings-updated',
+            event: 'CONFIG_UPDATED',
+            synced_at: serverSettings.updated_at,
+          });
+          return res.json({ success: true, synced_at: serverSettings.updated_at });
         }
 
         case 'rpc_admin_manage_package': {
@@ -1107,7 +1207,13 @@ async function startServer() {
           } else {
             coinPackages.push(nextPkg);
           }
-          return res.json({ success: true, id });
+          serverSettings.updated_at = new Date().toISOString();
+          emitClientSyncEvent({
+            reason: 'packages-updated',
+            event: 'CONFIG_UPDATED',
+            synced_at: serverSettings.updated_at,
+          });
+          return res.json({ success: true, id, synced_at: serverSettings.updated_at });
         }
 
         case 'rpc_admin_set_client_access':
@@ -1119,6 +1225,12 @@ async function startServer() {
           c.is_blocked = Boolean(body.p_is_blocked);
           c.block_reason = String(body.p_block_reason || '');
           c.updated_at = new Date().toISOString();
+          emitClientSyncEvent({
+            reason: 'client-access-updated',
+            event: 'BALANCE_UPDATED',
+            no_wa: wa,
+            synced_at: c.updated_at,
+          });
           return res.json({ success: true, no_wa: wa, is_blocked: c.is_blocked });
         }
 
@@ -1183,6 +1295,29 @@ async function startServer() {
           return res.json({ success: true, no_wa: wa });
         }
 
+        case 'rpc_admin_delete_customer': {
+          verifyAdminBearer(req.headers.authorization);
+          const wa = normalizeWa(body.p_no_wa);
+          if (!wa) throw new Error('INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08 (10-14 digit).');
+          if (!clientsMap.has(wa)) {
+            throw new Error('CUSTOMER_NOT_FOUND: Data pelanggan tidak ditemukan.');
+          }
+          clientsMap.delete(wa);
+          for (let i = ordersList.length - 1; i >= 0; i--) {
+            if (ordersList[i].no_wa === wa) ordersList.splice(i, 1);
+          }
+          for (let i = logsList.length - 1; i >= 0; i--) {
+            if (logsList[i].no_wa === wa) logsList.splice(i, 1);
+          }
+          emitClientSyncEvent({
+            reason: 'customer-deleted',
+            event: 'BALANCE_UPDATED',
+            no_wa: wa,
+            synced_at: new Date().toISOString(),
+          });
+          return res.json({ success: true, no_wa: wa });
+        }
+
         case 'rpc_admin_adjust_customer_coins': {
           const adminUser = verifyAdminBearer(req.headers.authorization);
           const wa = normalizeWa(body.p_no_wa);
@@ -1206,6 +1341,13 @@ async function startServer() {
           c.updated_at = new Date().toISOString();
 
           insertLog(wa, `ADMIN_ADJUST_${bucket}`, delta, total, reason || `BY-${adminUser}`);
+          emitClientSyncEvent({
+            reason: 'coins-adjusted',
+            event: 'BALANCE_UPDATED',
+            no_wa: wa,
+            total_coins: total,
+            synced_at: c.updated_at,
+          });
           return res.json({ success: true, total_coins: total });
         }
 
@@ -1233,6 +1375,13 @@ async function startServer() {
             total,
             clear ? `BY-${adminUser}` : `${months}BLN-${adminUser}`
           );
+          emitClientSyncEvent({
+            reason: 'unlimited-updated',
+            event: 'BALANCE_UPDATED',
+            no_wa: wa,
+            total_coins: total,
+            synced_at: c.updated_at,
+          });
           return res.json({ success: true, unlimited_until: c.unlimited_until });
         }
 

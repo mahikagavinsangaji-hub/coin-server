@@ -1,0 +1,529 @@
+import { a as __toESM } from "./IU03mCrw.js";
+import { n as Check, t as Copy } from "./fYLDUFlG.js";
+import { a as normalizeWhatsApp, i as formatWhatsAppDisplay, n as formatIDR, o as openExternalWhatsApp, r as formatJakartaDateTime, s as CircleCheck, t as buildWhatsAppLink } from "./C0tnw9Uv.js";
+import { C as fetchActivePackages, D as subscribeClientCloudSync, E as readClientCloudSnapshot, F as RefreshCw, N as ShoppingBag, R as Download, S as createClientOrder, T as getClientStatus, V as createLucideIcon } from "./BtMyWCJs.js";
+import { n as MessageCircle, r as ExternalLink, t as QrCode } from "./BOYm3gLI.js";
+import { r as require_react, t as require_jsx_runtime } from "./C-nO3EKH.js";
+import { i as recordTrackedPendingOrder, n as buildNoticeFromSyncPayload, r as detectNewlyApprovedOrder, t as PurchaseApprovedToast } from "./Ecri1p8k.js";
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Sparkles = createLucideIcon("sparkles", [
+	["path", {
+		d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+		key: "1s2grr"
+	}],
+	["path", {
+		d: "M20 2v4",
+		key: "1rf3ol"
+	}],
+	["path", {
+		d: "M22 4h-4",
+		key: "gwowj6"
+	}],
+	["circle", {
+		cx: "4",
+		cy: "20",
+		r: "2",
+		key: "6kqj1y"
+	}]
+]);
+// src/components/PusatCoinView.tsx
+var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
+var import_jsx_runtime = require_jsx_runtime();
+var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard }) => {
+	const [waInput, setWaInput] = (0, import_react.useState)(activeWa);
+	const [packages, setPackages] = (0, import_react.useState)([]);
+	const [statusData, setStatusData] = (0, import_react.useState)(null);
+	const [createdOrder, setCreatedOrder] = (0, import_react.useState)(null);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [submittingPkgId, setSubmittingPkgId] = (0, import_react.useState)(null);
+	const [copiedKey, setCopiedKey] = (0, import_react.useState)(null);
+	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
+	const [approvedNotice, setApprovedNotice] = (0, import_react.useState)(null);
+	const [syncedAt, setSyncedAt] = (0, import_react.useState)(() => readClientCloudSnapshot()?.synced_at || "");
+	const normalizedWa = normalizeWhatsApp(waInput);
+	const loadPusatData = (0, import_react.useCallback)(async (forceRefresh = false, silent = false, targetWa = activeWa) => {
+		if (!silent) setLoading(true);
+		setErrorMsg(null);
+		try {
+			if (!targetWa) {
+				const pkgs = await fetchActivePackages(forceRefresh);
+				setPackages(pkgs);
+				setStatusData(null);
+				const snap = readClientCloudSnapshot();
+				if (snap?.synced_at) setSyncedAt(snap.synced_at);
+				return;
+			}
+			const [pkgs, st] = await Promise.all([fetchActivePackages(forceRefresh), getClientStatus(targetWa)]);
+			setPackages(pkgs);
+			setStatusData(st);
+			const newlyApproved = detectNewlyApprovedOrder(targetWa, st.recent_orders, st.client.total_coins);
+			if (newlyApproved) {
+				setApprovedNotice(newlyApproved);
+				setCreatedOrder((prev) => prev && prev.order_code === newlyApproved.order_code ? {
+					...prev,
+					status: "APPROVED"
+				} : prev);
+			}
+			const snap = readClientCloudSnapshot();
+			if (snap?.synced_at) setSyncedAt(snap.synced_at);
+		} catch (err) {
+			const snap = readClientCloudSnapshot();
+			if (snap && snap.packages.length > 0) {
+				setPackages(snap.packages);
+				setSyncedAt(snap.synced_at);
+			}
+			if (!silent) setErrorMsg(err instanceof Error ? err.message : "Gagal memuat daftar paket coin.");
+		} finally {
+			if (!silent) setLoading(false);
+		}
+	}, [activeWa]);
+	(0, import_react.useEffect)(() => {
+		setWaInput(activeWa);
+		loadPusatData(false);
+	}, [activeWa, loadPusatData]);
+	(0, import_react.useEffect)(() => {
+		const unsub = subscribeClientCloudSync((payload) => {
+			if (payload.no_wa && payload.no_wa !== activeWa) return;
+			const notice = buildNoticeFromSyncPayload(activeWa, payload);
+			if (notice) {
+				setApprovedNotice(notice);
+				setCreatedOrder((prev) => prev && prev.order_code === notice.order_code ? {
+					...prev,
+					status: "APPROVED"
+				} : prev);
+			}
+			loadPusatData(payload.event === "CONFIG_UPDATED", true);
+		});
+		const onFocus = () => {
+			loadPusatData(true, true);
+		};
+		window.addEventListener("focus", onFocus);
+		return () => {
+			unsub();
+			window.removeEventListener("focus", onFocus);
+		};
+	}, [activeWa, loadPusatData]);
+	const hasPendingOrder = Boolean(createdOrder?.status === "PENDING" || statusData?.recent_orders?.some((ord) => ord.status === "PENDING"));
+	(0, import_react.useEffect)(() => {
+		if (!hasPendingOrder || !activeWa) return;
+		const intervalId = window.setInterval(() => {
+			if (document.visibilityState === "visible") loadPusatData(false, true);
+		}, 8e3);
+		return () => window.clearInterval(intervalId);
+	}, [
+		hasPendingOrder,
+		activeWa,
+		loadPusatData
+	]);
+	const handleConfirmWa = (e) => {
+		e.preventDefault();
+		if (!normalizedWa) {
+			setErrorMsg("Nomor HP/WA tidak valid. Wajib diawali 08 (contoh: 081234567890).");
+			return;
+		}
+		setErrorMsg(null);
+		if (normalizedWa !== activeWa) onChangeActiveWa(normalizedWa);
+		else loadPusatData(true);
+	};
+	const handleRefreshPackages = () => {
+		setErrorMsg(null);
+		setWaInput("");
+		setCreatedOrder(null);
+		setStatusData(null);
+		setApprovedNotice(null);
+		onChangeActiveWa("");
+		loadPusatData(true, false, "");
+	};
+	const handleOrderPackage = async (pkg) => {
+		const targetWa = normalizedWa || activeWa;
+		if (!targetWa) {
+			setErrorMsg("Masukkan Nomor HP/WA aktif terlebih dahulu (format 08...) sebelum memilih paket.");
+			return;
+		}
+		if (targetWa !== activeWa) onChangeActiveWa(targetWa);
+		if (pkg.package_type === "NEGO") {
+			const adminWa = statusData?.payment_info.admin_wa || "081234567890";
+			const msg = `Halo Admin Server, saya ingin nego Paket 1 Tahun Unlimited Coin.\nNomor HP/WA Akun: ${targetWa}\nMohon informasi harga terbaiknya. Terima kasih.`;
+			openExternalWhatsApp(buildWhatsAppLink(adminWa, msg));
+			return;
+		}
+		const existingPendingSamePkg = statusData?.recent_orders?.find((ord) => ord.status === "PENDING" && ord.package_id === pkg.id && ord.no_wa === targetWa);
+		if (existingPendingSamePkg) {
+			setErrorMsg(`Pembelian ganda dicegah: sudah ada order PENDING (${existingPendingSamePkg.order_code}) untuk ${pkg.name} pada nomor ${formatWhatsAppDisplay(targetWa)}.`);
+			return;
+		}
+		if (submittingPkgId) return;
+		setSubmittingPkgId(pkg.id);
+		setErrorMsg(null);
+		try {
+			const res = await createClientOrder(targetWa, pkg.id);
+			recordTrackedPendingOrder(targetWa, res.order.order_code);
+			setCreatedOrder({
+				...res.order,
+				qr_code_url: res.order.qr_code_url || res.payment_info.qr_code_url
+			});
+			await loadPusatData(false, true, targetWa);
+		} catch (err) {
+			setErrorMsg(err instanceof Error ? err.message : "Gagal membuat order pembelian coin.");
+		} finally {
+			setSubmittingPkgId(null);
+		}
+	};
+	const handleCopy = (label, value) => {
+		navigator.clipboard?.writeText(value).catch(() => {});
+		setCopiedKey(label);
+		setTimeout(() => setCopiedKey(null), 2e3);
+	};
+	const handleDownloadQr = (dataUrl, orderCode) => {
+		if (!dataUrl) return;
+		const a = document.createElement("a");
+		a.href = dataUrl;
+		a.download = `qr-${orderCode}.webp`;
+		document.body.appendChild(a);
+		a.click();
+		document.body.removeChild(a);
+	};
+	const payment = statusData?.payment_info;
+	const activeOrderQr = createdOrder?.qr_code_url || payment?.qr_code_url || "";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-6",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-2xl border border-slate-200 bg-white p-5 sm:p-6",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						className: "text-xl font-bold tracking-tight text-slate-900",
+						children: "Pusat Coin — Aktivasi Otomatis via Nomor WA"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "mt-1 text-xs text-slate-500",
+						children: ["Tanpa input token manual. Setiap paket menampilkan QR Code sesuai nominal harga paket saat checkout dan tersinkron otomatis dengan cloud server.", syncedAt ? ` · Sinkron Cloud: ${formatJakartaDateTime(syncedAt)}` : ""]
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: handleRefreshPackages,
+						disabled: loading,
+						className: "inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${loading ? "animate-spin" : ""}` }), "Segarkan Paket"]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: handleConfirmWa,
+					className: "mt-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							htmlFor: "pusat-wa",
+							className: "block text-xs font-bold text-slate-800",
+							children: "1. Konfirmasi Nomor HP / WA Tujuan Aktivasi"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-xs text-slate-500",
+							children: [
+								"Otomatis dinormalisasi ke format",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-mono font-semibold text-blue-700",
+									children: normalizedWa || "Format harus 08..."
+								})
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col gap-2 sm:flex-row sm:items-center",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							id: "pusat-wa",
+							type: "tel",
+							value: waInput,
+							onChange: (e) => setWaInput(e.target.value),
+							placeholder: "081234567890",
+							className: "min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none sm:w-52"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "submit",
+							className: "min-h-[44px] rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap",
+							children: "Konfirmasi Nomor"
+						})]
+					})]
+				})]
+			}),
+			errorMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				role: "alert",
+				className: "rounded-xl border border-red-200 bg-red-50 p-4 text-xs font-medium text-red-900",
+				children: errorMsg
+			}),
+			createdOrder && payment && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-2xl border border-blue-300 bg-white p-6 shadow-sm",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs font-semibold text-blue-700",
+							children: "Order Berhasil Dibuat (Berlaku 24 Jam)"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "mt-0.5 font-mono text-xl font-bold text-slate-900",
+							children: createdOrder.order_code
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-xs text-slate-500",
+							children: [
+								"Akun HP/WA: ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "font-mono",
+									children: formatWhatsAppDisplay(createdOrder.no_wa)
+								}),
+								" · Paket:",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: createdOrder.package_name }),
+								" · Nominal:",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "font-mono text-blue-700",
+									children: formatIDR(createdOrder.amount_idr)
+								})
+							]
+						})
+					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => handleCopy("order", createdOrder.order_code),
+						className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0",
+						children: [copiedKey === "order" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3.5 w-3.5 text-emerald-700" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3.5 w-3.5" }), "Salin Kode Order"]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "mt-5 grid grid-cols-1 gap-6 md:grid-cols-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+								className: "text-xs font-bold text-slate-900",
+								children: [
+									"2. Scan QR Code / Transfer (",
+									formatIDR(createdOrder.amount_idr),
+									")"
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1.5 text-xs",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-slate-600",
+										children: ["Bank: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											className: "text-slate-900",
+											children: payment.bank_name
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-slate-600",
+											children: [
+												"No. Rekening:",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+													className: "font-mono text-sm text-slate-900",
+													children: payment.bank_account_no
+												})
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => handleCopy("rek", payment.bank_account_no),
+											className: "inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700",
+											children: [copiedKey === "rek" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3 text-emerald-700" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3 w-3" }), "Salin"]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-slate-600",
+										children: ["Atas Nama: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											className: "text-slate-900",
+											children: payment.bank_account_name
+										})]
+									})
+								]
+							}),
+							activeOrderQr ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-2 pt-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-[11px] font-semibold text-blue-700",
+										children: [
+											"QR Code Pembayaran ",
+											createdOrder.package_name,
+											" (",
+											formatIDR(createdOrder.amount_idr),
+											")"
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										src: activeOrderQr,
+										alt: `QR Code Pembayaran ${createdOrder.package_name}`,
+										referrerPolicy: "no-referrer",
+										className: "h-48 w-48 rounded-xl border border-slate-200 bg-white object-contain p-2"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => handleDownloadQr(activeOrderQr, createdOrder.order_code),
+										className: "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "h-3.5 w-3.5" }), "Unduh QR Code"]
+									})
+								]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white p-3 text-xs text-slate-500",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-4 w-4 shrink-0" }), "Admin belum mengunggah QR Code untuk paket ini. Silakan transfer ke nomor rekening di atas."]
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col justify-between space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "text-xs font-bold text-slate-900",
+									children: "3. Kirim Bukti Transfer ke WhatsApp Admin Server"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-xs text-slate-600",
+									children: [
+										"Kirimkan bukti transfer beserta Kode Order",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											className: "font-mono text-slate-900",
+											children: createdOrder.order_code
+										}),
+										" ke WhatsApp Admin:",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											className: "font-mono text-blue-700",
+											children: formatWhatsAppDisplay(payment.admin_wa)
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-xs text-slate-500",
+									children: [
+										"Setelah Admin menyetujui order di Panel Server, segarkan Dashboard Client Anda — coin atau masa Unlimited aktif otomatis pada nomor ",
+										formatWhatsAppDisplay(createdOrder.no_wa),
+										"."
+									]
+								})
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									const msg = `Halo Admin Server, saya sudah melakukan pembayaran order coin:\nKode Order: ${createdOrder.order_code}\nNomor HP/WA Akun: ${createdOrder.no_wa}\nPaket: ${createdOrder.package_name}\nNominal: ${formatIDR(createdOrder.amount_idr)}\n\nBerikut saya lampirkan bukti transfernya. Terima kasih.`;
+									openExternalWhatsApp(buildWhatsAppLink(payment.admin_wa, msg));
+								},
+								className: "flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageCircle, { className: "h-4 w-4" }),
+									"Kirim Bukti Transfer via WhatsApp",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "h-3.5 w-3.5" })
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: onBackToDashboard,
+								className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100",
+								children: "Kembali ke Dashboard Client & Cek Saldo"
+							})]
+						})]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3",
+				children: packages.map((pkg) => {
+					const isNego = pkg.package_type === "NEGO";
+					const isBusy = submittingPkgId === pkg.id;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: `flex flex-col justify-between rounded-2xl border p-5 transition-colors ${isNego ? "border-blue-300 bg-blue-50/40" : "border-slate-200 bg-white"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-2 text-xs text-slate-500",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-semibold text-slate-700",
+									children: pkg.package_type === "COIN" ? `${pkg.coin_amount.toLocaleString("id-ID")} Coin Reguler` : pkg.package_type === "UNLIMITED" ? `${pkg.duration_months} Bulan Unlimited` : "1 Tahun Unlimited"
+								}), isNego ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-4 w-4 text-red-600" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShoppingBag, { className: "h-4 w-4 text-blue-700" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								className: "mt-2 text-base font-bold text-slate-900",
+								children: pkg.name
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 font-mono text-2xl font-bold tabular-nums text-blue-700",
+								children: isNego ? "Nego Admin Server" : formatIDR(pkg.price_idr)
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 text-xs leading-relaxed text-slate-600",
+								children: pkg.description
+							}),
+							!isNego && pkg.qr_code_url && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-3.5 w-3.5" }),
+									"QR Code nominal ",
+									formatIDR(pkg.price_idr),
+									" tersedia"
+								]
+							})
+						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							disabled: Boolean(submittingPkgId),
+							onClick: () => handleOrderPackage(pkg),
+							className: `mt-5 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white transition-colors disabled:opacity-60 ${isNego ? "bg-red-600 hover:bg-red-700" : "bg-blue-700 hover:bg-blue-800"}`,
+							children: isNego ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageCircle, { className: "h-4 w-4" }), "Hubungi WhatsApp Admin Server"] }) : isBusy ? "Membuat Order..." : "Pilih Paket & Buat Order"
+						})]
+					}, pkg.id);
+				})
+			}),
+			statusData && statusData.recent_orders.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-2xl border border-slate-200 bg-white p-5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+					className: "mb-3 text-base font-bold text-slate-900",
+					children: ["5 Order Terakhir untuk ", formatWhatsAppDisplay(activeWa)]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "divide-y divide-slate-100",
+					children: statusData.recent_orders.map((ord) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center gap-2",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-mono text-xs font-bold text-slate-900",
+									children: ord.order_code
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									className: "text-slate-300",
+									children: "·"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs font-semibold text-blue-700",
+									children: ord.package_name
+								})
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "mt-0.5 text-xs text-slate-500",
+							children: ["Dibuat: ", formatJakartaDateTime(ord.created_at)]
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-mono text-xs font-semibold text-slate-700",
+								children: ord.amount_idr > 0 ? formatIDR(ord.amount_idr) : "Nego WA"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: `inline-flex items-center gap-1 text-xs font-bold ${ord.status === "APPROVED" ? "text-emerald-700" : ord.status === "PENDING" ? "text-amber-700" : ord.status === "REJECTED" ? "text-red-700" : "text-slate-500"}`,
+								children: [ord.status === "APPROVED" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3.5 w-3.5" }), ord.status]
+							})]
+						})]
+					}, ord.id))
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PurchaseApprovedToast, {
+				notice: approvedNotice,
+				onClose: () => setApprovedNotice(null)
+			})
+		]
+	});
+};
+export { PusatCoinView };

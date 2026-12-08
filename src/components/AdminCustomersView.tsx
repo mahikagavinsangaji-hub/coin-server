@@ -1,7 +1,10 @@
 import {
+  AlertTriangle,
   Ban,
+  Check,
   CheckCircle2,
   Coins,
+  Copy,
   Download,
   ExternalLink,
   Infinity as InfinityIcon,
@@ -9,13 +12,16 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Send,
   SlidersHorizontal,
+  Trash2,
   UserPlus,
   X,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   adminAdjustCustomerCoins,
+  adminDeleteCustomer,
   adminGetCustomerDetail,
   adminGetCustomers,
   adminSetCustomerUnlimited,
@@ -76,6 +82,20 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
   const [adjustReason, setAdjustReason] = useState('');
   const [unlimitedMonths, setUnlimitedMonths] = useState<number>(1);
   const [busyAction, setBusyAction] = useState(false);
+
+  // Delete Customer Confirmation Modal
+  const [deleteTarget, setDeleteTarget] = useState<AdminClientRow | null>(null);
+  const [deletingCustomer, setDeletingCustomer] = useState(false);
+
+  // WhatsApp Message Template Modal
+  type WaTemplateId = 'lengkapi_data' | 'info_saldo' | 'pengingat_coin' | 'custom';
+  const [waTarget, setWaTarget] = useState<AdminClientRow | null>(null);
+  const [waTemplateId, setWaTemplateId] = useState<WaTemplateId>('lengkapi_data');
+  const [waFieldName, setWaFieldName] = useState('');
+  const [waFieldCity, setWaFieldCity] = useState('');
+  const [waFieldNeed, setWaFieldNeed] = useState('');
+  const [waMessage, setWaMessage] = useState('');
+  const [waCopied, setWaCopied] = useState(false);
 
   const loadCustomers = useCallback(
     async (reset = true) => {
@@ -232,6 +252,150 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
     }
   };
 
+  const composeWaMessage = (
+    customer: AdminClientRow,
+    templateId: 'lengkapi_data' | 'info_saldo' | 'pengingat_coin' | 'custom',
+    fieldName: string,
+    fieldCity: string,
+    fieldNeed: string
+  ): string => {
+    const waDisplay = formatWhatsAppDisplay(customer.no_wa);
+    const displayName = fieldName.trim() || customer.customer_name || 'Bapak/Ibu';
+    const total = customer.coin_free + customer.coin_reguler + customer.coin_cadangan;
+    const isUnl = Boolean(customer.unlimited_until && new Date(customer.unlimited_until) > new Date());
+    const cityLine = fieldCity.trim() ? fieldCity.trim() : '[Isi Kota / Cabang]';
+    const needLine = fieldNeed.trim()
+      ? fieldNeed.trim()
+      : 'Paket Coin / Unlimited yang diminati';
+
+    if (templateId === 'lengkapi_data') {
+      return [
+        `Halo ${displayName}, kami dari Admin Mahika Tech (Server Koin).`,
+        `Terima kasih telah mendaftar dengan nomor *${waDisplay}*.`,
+        '',
+        'Mohon kesediaannya untuk melengkapi data pelanggan berikut agar layanan & aktivasi akun Anda dapat diproses optimal:',
+        `1. Nama Lengkap / Nama Usaha : ${fieldName.trim() || '[Isi Nama / Usaha]'}`,
+        `2. Kota / Alamat Cabang      : ${cityLine}`,
+        '3. Email Aktif               : [Isi Email Anda]',
+        `4. Kebutuhan Layanan         : ${needLine}`,
+        '',
+        'Silakan balas pesan ini dengan data di atas. Terima kasih!',
+      ].join('\n');
+    }
+
+    if (templateId === 'info_saldo') {
+      return [
+        `Halo ${displayName}, berikut informasi akun Mahika Tech (Server Koin) Anda (${waDisplay}):`,
+        `- Status Akun : ${customer.is_blocked ? 'Diblokir' : isUnl ? 'Unlimited Aktif' : 'Aktif'}`,
+        `- Saldo Free  : ${customer.coin_free} coin`,
+        `- Saldo Reguler: ${customer.coin_reguler} coin`,
+        `- Saldo Cadangan: ${customer.coin_cadangan} coin`,
+        `- Total Saldo : ${total} coin`,
+        isUnl && customer.unlimited_until
+          ? `- Masa Unlimited: s/d ${formatJakartaDateTime(customer.unlimited_until)}`
+          : '',
+        fieldNeed.trim() ? `\nCatatan Admin: ${fieldNeed.trim()}` : '',
+        '',
+        'Jika memerlukan top up atau bantuan kendala aplikasi, silakan balas pesan ini.',
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+
+    if (templateId === 'pengingat_coin') {
+      return [
+        `Halo ${displayName}, kami informasikan saldo akun Mahika Tech (Server Koin) (${waDisplay}) saat ini tersisa *${total} coin*.`,
+        fieldNeed.trim()
+          ? `Rekomendasi: ${fieldNeed.trim()}`
+          : 'Agar transaksi dan ekspor tetap berjalan lancar tanpa hambatan besok hari, silakan lakukan pengisian paket Coin atau aktivasi Unlimited melalui menu Pusat Coin di aplikasi.',
+        '',
+        'Hubungi kami jika membutuhkan bantuan pembayaran atau verifikasi cepat. Terima kasih.',
+      ].join('\n');
+    }
+
+    return [
+      `Halo ${displayName} (${waDisplay}),`,
+      fieldNeed.trim() || 'Kami dari Admin Mahika Tech (Server Koin). Ada hal yang ingin kami konfirmasikan terkait akun Anda.',
+    ].join('\n\n');
+  };
+
+  const openWaTemplateModal = (customer: AdminClientRow) => {
+    const initialName = customer.customer_name || '';
+    const initialCity = '';
+    const initialNeed = customer.customer_notes || '';
+    const defaultTpl: 'lengkapi_data' | 'info_saldo' | 'pengingat_coin' | 'custom' = 'lengkapi_data';
+
+    setWaTarget(customer);
+    setWaTemplateId(defaultTpl);
+    setWaFieldName(initialName);
+    setWaFieldCity(initialCity);
+    setWaFieldNeed(initialNeed);
+    setWaMessage(composeWaMessage(customer, defaultTpl, initialName, initialCity, initialNeed));
+    setWaCopied(false);
+  };
+
+  const handleWaTemplateChange = (
+    nextTpl: 'lengkapi_data' | 'info_saldo' | 'pengingat_coin' | 'custom'
+  ) => {
+    setWaTemplateId(nextTpl);
+    if (waTarget) {
+      setWaMessage(composeWaMessage(waTarget, nextTpl, waFieldName, waFieldCity, waFieldNeed));
+    }
+  };
+
+  const handleWaFieldUpdate = (field: 'name' | 'city' | 'need', value: string) => {
+    const nextName = field === 'name' ? value : waFieldName;
+    const nextCity = field === 'city' ? value : waFieldCity;
+    const nextNeed = field === 'need' ? value : waFieldNeed;
+    if (field === 'name') setWaFieldName(value);
+    if (field === 'city') setWaFieldCity(value);
+    if (field === 'need') setWaFieldNeed(value);
+
+    if (waTarget) {
+      setWaMessage(composeWaMessage(waTarget, waTemplateId, nextName, nextCity, nextNeed));
+    }
+  };
+
+  const handleCopyWaMessage = async () => {
+    try {
+      await navigator.clipboard.writeText(waMessage);
+      setWaCopied(true);
+      setTimeout(() => setWaCopied(false), 2000);
+    } catch {
+      setFeedback({ type: 'error', text: 'Gagal menyalin pesan ke clipboard.' });
+    }
+  };
+
+  const handleConfirmDeleteCustomer = async () => {
+    if (!deleteTarget || deletingCustomer) return;
+    setDeletingCustomer(true);
+    setFeedback(null);
+    const targetWa = deleteTarget.no_wa;
+    try {
+      await adminDeleteCustomer(token, targetWa);
+      setDeleteTarget(null);
+      if (selectedWa === targetWa) {
+        setSelectedWa(null);
+        setDetail(null);
+      }
+      setFeedback({
+        type: 'success',
+        text: `Pelanggan ${formatWhatsAppDisplay(targetWa)} berhasil dihapus permanen.`,
+      });
+      await loadCustomers(true);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal menghapus pelanggan.';
+      if (msg.includes('UNAUTHORIZED_ADMIN_SESSION')) {
+        onAuthError(err);
+      } else {
+        setFeedback({ type: 'error', text: msg });
+        setDeleteTarget(null);
+      }
+    } finally {
+      setDeletingCustomer(false);
+    }
+  };
+
   const handleExportCsv = () => {
     const header = [
       'No_HP_WA',
@@ -273,37 +437,88 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
 
   return (
     <div className="space-y-6">
-      {/* KPI Pelanggan */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Total Pelanggan</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">
-            {stats?.total_customers ?? 0}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Unlimited Aktif</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-blue-700">
-            {stats?.active_unlimited ?? 0}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Saldo Menipis (&le;15)</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-amber-700">
-            {stats?.low_coin_count ?? 0}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Diblokir</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-red-600">
-            {stats?.blocked_count ?? 0}
-          </p>
-        </div>
-        <div className="col-span-2 rounded-2xl border border-slate-200 bg-white p-4 sm:col-span-1">
-          <p className="text-xs text-slate-500">Total Unit (3 Coin)</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">
-            {stats?.total_server_units ?? 0}
-          </p>
+      {/* KPI Pelanggan — Compact 2 Baris 1 Kolom Kecil */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <button
+          type="button"
+          onClick={() => setFilter('ALL')}
+          className={`flex w-full flex-col justify-between gap-1 rounded-xl border bg-white px-3 py-2 text-left transition-colors ${
+            filter === 'ALL'
+              ? 'border-blue-600 ring-2 ring-blue-600/15 bg-blue-50/30'
+              : 'border-slate-200/90 hover:border-slate-300'
+          }`}
+        >
+          <p className="truncate text-[11px] font-semibold text-slate-500">Total Pelanggan</p>
+          <div className="flex items-baseline justify-between gap-1.5">
+            <p className="font-mono text-lg font-extrabold leading-none tabular-nums text-slate-900">
+              {stats?.total_customers ?? 0}
+            </p>
+            <span className="truncate text-[10px] font-medium text-slate-400">terdaftar</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setFilter('UNLIMITED')}
+          className={`flex w-full flex-col justify-between gap-1 rounded-xl border bg-white px-3 py-2 text-left transition-colors ${
+            filter === 'UNLIMITED'
+              ? 'border-blue-600 ring-2 ring-blue-600/15 bg-blue-50/30'
+              : 'border-slate-200/90 hover:border-slate-300'
+          }`}
+        >
+          <p className="truncate text-[11px] font-semibold text-slate-500">Unlimited Aktif</p>
+          <div className="flex items-baseline justify-between gap-1.5">
+            <p className="font-mono text-lg font-extrabold leading-none tabular-nums text-blue-700">
+              {stats?.active_unlimited ?? 0}
+            </p>
+            <span className="truncate text-[10px] font-medium text-slate-400">paket aktif</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setFilter('LOW_COIN')}
+          className={`flex w-full flex-col justify-between gap-1 rounded-xl border bg-white px-3 py-2 text-left transition-colors ${
+            filter === 'LOW_COIN'
+              ? 'border-amber-600 ring-2 ring-amber-600/15 bg-amber-50/30'
+              : 'border-slate-200/90 hover:border-slate-300'
+          }`}
+        >
+          <p className="truncate text-[11px] font-semibold text-slate-500">Saldo Menipis</p>
+          <div className="flex items-baseline justify-between gap-1.5">
+            <p className="font-mono text-lg font-extrabold leading-none tabular-nums text-amber-700">
+              {stats?.low_coin_count ?? 0}
+            </p>
+            <span className="truncate text-[10px] font-medium text-slate-400">&le;15 coin</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setFilter('BLOCKED')}
+          className={`flex w-full flex-col justify-between gap-1 rounded-xl border bg-white px-3 py-2 text-left transition-colors ${
+            filter === 'BLOCKED'
+              ? 'border-red-600 ring-2 ring-red-600/15 bg-red-50/30'
+              : 'border-slate-200/90 hover:border-slate-300'
+          }`}
+        >
+          <p className="truncate text-[11px] font-semibold text-slate-500">Diblokir</p>
+          <div className="flex items-baseline justify-between gap-1.5">
+            <p className="font-mono text-lg font-extrabold leading-none tabular-nums text-red-600">
+              {stats?.blocked_count ?? 0}
+            </p>
+            <span className="truncate text-[10px] font-medium text-slate-400">akses ditahan</span>
+          </div>
+        </button>
+
+        <div className="col-span-2 flex w-full flex-col justify-between gap-1 rounded-xl border border-slate-200/90 bg-white px-3 py-2 sm:col-span-1">
+          <p className="truncate text-[11px] font-semibold text-slate-500">Total Unit (3 Coin)</p>
+          <div className="flex items-baseline justify-between gap-1.5">
+            <p className="font-mono text-lg font-extrabold leading-none tabular-nums text-slate-900">
+              {stats?.total_server_units ?? 0}
+            </p>
+            <span className="truncate text-[10px] font-medium text-slate-400">unit alokasi</span>
+          </div>
         </div>
       </div>
 
@@ -486,16 +701,9 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
                           </button>
                           <button
                             type="button"
-                            onClick={() =>
-                              openExternalWhatsApp(
-                                buildWhatsAppLink(
-                                  c.no_wa,
-                                  `Halo ${c.customer_name || c.no_wa}, info akun CoinServer Hub Anda (${c.no_wa}): Total coin saat ini ${total}.`
-                                )
-                              )
-                            }
+                            onClick={() => openWaTemplateModal(c)}
                             className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-                            title="Chat WhatsApp Pelanggan"
+                            title="Templat Pesan WhatsApp Pelanggan"
                           >
                             <MessageCircle className="h-3 w-3 text-emerald-700" />
                             WA
@@ -506,11 +714,21 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
                             className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
                               c.is_blocked
                                 ? 'bg-slate-900 text-white hover:bg-slate-800'
-                                : 'border border-red-200 text-red-700 hover:bg-red-50'
+                                : 'border border-amber-200 text-amber-800 hover:bg-amber-50'
                             }`}
                           >
                             <Ban className="h-3 w-3" />
                             {c.is_blocked ? 'Buka' : 'Blokir'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(c)}
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-50 whitespace-nowrap"
+                            title="Hapus Pelanggan"
+                            aria-label={`Hapus pelanggan ${formatWhatsAppDisplay(c.no_wa)}`}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                            Hapus
                           </button>
                         </div>
                       </td>
@@ -706,36 +924,40 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
                           placeholder="Alasan blokir (opsional, tampil ke client jika diblokir)"
                           className="min-h-[40px] w-full rounded-xl border border-red-200 bg-white px-3 text-xs"
                         />
-                        <div className="flex items-center justify-between gap-3">
-                          <button
-                            type="button"
-                            disabled={busyAction}
-                            onClick={() => handleToggleBlock(detail.customer, blockReason)}
-                            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white ${
-                              detail.customer.is_blocked
-                                ? 'bg-slate-900 hover:bg-slate-800'
-                                : 'bg-red-600 hover:bg-red-700'
-                            }`}
-                          >
-                            <Ban className="h-3.5 w-3.5" />
-                            {detail.customer.is_blocked ? 'Aktifkan Kembali Pelanggan' : 'Blokir Pelanggan Ini'}
-                          </button>
+                        <div className="flex flex-wrap items-center justify-between gap-2.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={busyAction}
+                              onClick={() => handleToggleBlock(detail.customer, blockReason)}
+                              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white ${
+                                detail.customer.is_blocked
+                                  ? 'bg-slate-900 hover:bg-slate-800'
+                                  : 'bg-amber-600 hover:bg-amber-700'
+                              }`}
+                            >
+                              <Ban className="h-3.5 w-3.5" />
+                              {detail.customer.is_blocked ? 'Aktifkan Kembali' : 'Blokir Pelanggan'}
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={busyAction}
+                              onClick={() => setDeleteTarget(detail.customer)}
+                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Hapus Pelanggan
+                            </button>
+                          </div>
 
                           <button
                             type="button"
-                            onClick={() =>
-                              openExternalWhatsApp(
-                                buildWhatsAppLink(
-                                  detail.customer.no_wa,
-                                  `Halo ${detail.customer.customer_name || detail.customer.no_wa}, kami dari Admin CoinServer Hub.`
-                                )
-                              )
-                            }
+                            onClick={() => openWaTemplateModal(detail.customer)}
                             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                           >
                             <MessageCircle className="h-3.5 w-3.5 text-emerald-700" />
-                            Hubungi via WA
-                            <ExternalLink className="h-3 w-3" />
+                            Templat WA
                           </button>
                         </div>
                       </div>
@@ -923,6 +1145,205 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
                   )}
                 </>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Templat Pesan WhatsApp Pelanggan */}
+      {waTarget && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Templat Pesan WhatsApp</h3>
+                <p className="text-xs text-slate-500">
+                  {waTarget.customer_name || 'Pelanggan'} ·{' '}
+                  <span className="font-mono text-blue-700">
+                    {formatWhatsAppDisplay(waTarget.no_wa)}
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setWaTarget(null)}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                aria-label="Tutup modal WhatsApp"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-4 overflow-y-auto p-6">
+              <div>
+                <p className="mb-1.5 text-xs font-semibold text-slate-700">Pilih Jenis Templat</p>
+                <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
+                  {(
+                    [
+                      { id: 'lengkapi_data', label: 'Lengkapi Data' },
+                      { id: 'info_saldo', label: 'Info Saldo' },
+                      { id: 'pengingat_coin', label: 'Pengingat Coin' },
+                      { id: 'custom', label: 'Pesan Bebas' },
+                    ] as const
+                  ).map((tpl) => (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => handleWaTemplateChange(tpl.id)}
+                      className={`min-h-[34px] flex-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                        waTemplateId === tpl.id
+                          ? 'bg-blue-700 text-white'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {tpl.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                    Nama / Usaha Pelanggan
+                  </label>
+                  <input
+                    type="text"
+                    value={waFieldName}
+                    onChange={(e) => handleWaFieldUpdate('name', e.target.value)}
+                    placeholder="Contoh: Toko Berkah Jaya"
+                    className="min-h-[38px] w-full rounded-xl border border-slate-300 px-3 text-xs text-slate-900 focus:border-blue-700 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                    Kota / Cabang (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={waFieldCity}
+                    onChange={(e) => handleWaFieldUpdate('city', e.target.value)}
+                    placeholder="Contoh: Surabaya / Cabang Timur"
+                    className="min-h-[38px] w-full rounded-xl border border-slate-300 px-3 text-xs text-slate-900 focus:border-blue-700 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                  Data / Kebutuhan yang Diisikan ke Pesan
+                </label>
+                <input
+                  type="text"
+                  value={waFieldNeed}
+                  onChange={(e) => handleWaFieldUpdate('need', e.target.value)}
+                  placeholder="Contoh: Paket 1.200 Coin atau Unlimited 3 Bulan"
+                  className="min-h-[38px] w-full rounded-xl border border-slate-300 px-3 text-xs text-slate-900 focus:border-blue-700 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <div className="mb-1 flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-700">
+                    Pratinjau & Edit Pesan WhatsApp
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setWaMessage(
+                        composeWaMessage(waTarget, waTemplateId, waFieldName, waFieldCity, waFieldNeed)
+                      )
+                    }
+                    className="text-[11px] font-semibold text-blue-700 hover:underline"
+                  >
+                    Reset Templat
+                  </button>
+                </div>
+                <textarea
+                  rows={8}
+                  value={waMessage}
+                  onChange={(e) => setWaMessage(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 p-3 text-xs leading-relaxed text-slate-800 focus:border-blue-700 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-4">
+              <button
+                type="button"
+                onClick={handleCopyWaMessage}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+              >
+                {waCopied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-700" />
+                    Pesan Tersalin
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    Salin Pesan
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  openExternalWhatsApp(buildWhatsAppLink(waTarget.no_wa, waMessage))
+                }
+                disabled={!waMessage.trim()}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 whitespace-nowrap"
+              >
+                <Send className="h-3.5 w-3.5" />
+                Kirim WhatsApp
+                <ExternalLink className="h-3 w-3" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Konfirmasi Hapus Pelanggan */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-base font-bold text-slate-900">Hapus Pelanggan Permanen?</h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Anda akan menghapus data pelanggan{' '}
+                  <span className="font-semibold text-slate-900">
+                    {deleteTarget.customer_name || 'Tanpa Nama'}
+                  </span>{' '}
+                  (<span className="font-mono font-semibold text-blue-700">{formatWhatsAppDisplay(deleteTarget.no_wa)}</span>).
+                </p>
+                <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-800">
+                  Seluruh saldo coin ({deleteTarget.coin_free + deleteTarget.coin_reguler + deleteTarget.coin_cadangan} coin), riwayat order, dan log mutasi pelanggan ini akan ikut terhapus permanen dan tidak dapat dikembalikan.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={deletingCustomer}
+                onClick={() => setDeleteTarget(null)}
+                className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={deletingCustomer}
+                onClick={handleConfirmDeleteCustomer}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {deletingCustomer ? 'Menghapus...' : 'Ya, Hapus Permanen'}
+              </button>
             </div>
           </div>
         </div>

@@ -44,7 +44,7 @@ export const AdminConnectionsView: React.FC<AdminConnectionsViewProps> = ({
       : '(Diatur via VITE_SUPABASE_ANON_KEY di .env)';
 
   const serverStatusLabel = settings.maintenance_mode
-    ? 'Maintenance (Semua Transaksi Dihentikan)'
+    ? 'Maintenance (Transaksi Client Dibebaskan 0 Coin)'
     : settings.block_unauthorized_client
     ? 'Blokir Darurat (Validasi Signature Ketat)'
     : 'Aktif (Operasional Normal)';
@@ -170,7 +170,7 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
               ) : (
                 <ShieldCheck className="h-4 w-4" />
               )}
-              {settings.maintenance_mode ? 'Maintenance' : settings.block_unauthorized_client ? 'Blokir Darurat' : 'Aktif'}
+              {settings.maintenance_mode ? 'Maintenance (Bebas Coin)' : settings.block_unauthorized_client ? 'Blokir Darurat' : 'Aktif'}
             </span>
           </div>
 
@@ -254,15 +254,15 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
               <button
                 type="button"
                 disabled={Boolean(busyAction)}
-                onClick={() => handleQuickKillSwitch(true, settings.block_unauthorized_client)}
+                onClick={() => handleQuickKillSwitch(!settings.maintenance_mode, settings.block_unauthorized_client)}
                 className={`inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
                   settings.maintenance_mode
-                    ? 'bg-red-600 text-white'
-                    : 'border border-red-300 bg-white text-red-700 hover:bg-red-50'
+                    ? 'bg-blue-700 text-white'
+                    : 'border border-blue-300 bg-white text-blue-700 hover:bg-blue-50'
                 }`}
               >
                 <Power className="h-3.5 w-3.5" />
-                Blokir Darurat
+                {settings.maintenance_mode ? 'Maintenance: Aktif (0 Coin)' : 'Mode Maintenance (Bebas Coin)'}
               </button>
             </div>
           </div>

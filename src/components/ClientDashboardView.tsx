@@ -11,9 +11,20 @@ import {
   Zap,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
-import { consumeClientCoins, getClientLogs, getClientStatus } from '../lib/api';
+import {
+  consumeClientCoins,
+  getClientLogs,
+  getClientStatus,
+  subscribeClientCloudSync,
+} from '../lib/api';
+import {
+  type ApprovedPurchaseNotice,
+  buildNoticeFromSyncPayload,
+  detectNewlyApprovedOrder,
+} from '../lib/orderNotice';
 import type { ActionType, ClientStatusResponse, CoinLog } from '../lib/types';
 import { formatJakartaDateTime, formatWhatsAppDisplay, normalizeWhatsApp } from '../lib/wa';
+import { PurchaseApprovedToast } from './PurchaseApprovedToast';
 
 interface ClientDashboardViewProps {
   activeWa: string;
@@ -36,13 +47,22 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
   const [actionBusy, setActionBusy] = useState<ActionType | null>(null);
   const [securityError, setSecurityError] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [approvedNotice, setApprovedNotice] = useState<ApprovedPurchaseNotice | null>(null);
 
   const normalizedPreview = normalizeWhatsApp(waInput);
 
   const loadClientData = useCallback(
-    async (targetWa = activeWa) => {
-      if (!targetWa) return;
-      setLoading(true);
+    async (targetWa = activeWa, silent = false) => {
+      if (!targetWa) {
+        setStatusData(null);
+        setLogs([]);
+        setLogsOffset(0);
+        setHasMoreLogs(false);
+        setSecurityError(null);
+        setLoading(false);
+        return;
+      }
+      if (!silent) setLoading(true);
       setSecurityError(null);
       try {
         const [statusRes, logRows] = await Promise.all([
@@ -53,30 +73,72 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
         setLogs(logRows);
         setLogsOffset(logRows.length);
         setHasMoreLogs(logRows.length === 20);
+
+        const newlyApproved = detectNewlyApprovedOrder(
+          targetWa,
+          statusRes.recent_orders,
+          statusRes.client.total_coins
+        );
+        if (newlyApproved) {
+          setApprovedNotice(newlyApproved);
+        }
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Gagal memuat status client.';
         if (
-          msg.includes('SERVER_MAINTENANCE') ||
           msg.includes('UNAUTHORIZED_CLIENT_BUILD') ||
           msg.includes('CLIENT_BLOCKED')
         ) {
           setSecurityError(msg);
           setStatusData(null);
-        } else {
+        } else if (!silent) {
           setActionMessage({ type: 'error', text: msg });
         }
       } finally {
-        setLoading(false);
+        if (!silent) setLoading(false);
       }
     },
     [activeWa]
   );
 
-  // Fetch hanya saat halaman dibuka atau activeWa berubah (tanpa polling terus-menerus!)
+  // Fetch saat halaman dibuka, activeWa berubah, tab fokus kembali, atau saat Admin menyetujui order / ubah paket
   useEffect(() => {
     setWaInput(activeWa);
     loadClientData(activeWa);
   }, [activeWa, loadClientData]);
+
+  useEffect(() => {
+    const unsubSync = subscribeClientCloudSync((payload) => {
+      if (payload.no_wa && payload.no_wa !== activeWa) return;
+      const notice = buildNoticeFromSyncPayload(activeWa, payload);
+      if (notice) {
+        setApprovedNotice(notice);
+      }
+      loadClientData(activeWa, true);
+    });
+    const onFocus = () => {
+      loadClientData(activeWa, true);
+    };
+    window.addEventListener('focus', onFocus);
+    return () => {
+      unsubSync();
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [activeWa, loadClientData]);
+
+  // Polling hemat egress: aktif HANYA jika client sedang memiliki order berstatus PENDING
+  const hasPendingOrder = Boolean(
+    statusData?.recent_orders?.some((ord) => ord.status === 'PENDING')
+  );
+
+  useEffect(() => {
+    if (!hasPendingOrder || !activeWa) return;
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void loadClientData(activeWa, true);
+      }
+    }, 8000);
+    return () => window.clearInterval(intervalId);
+  }, [hasPendingOrder, activeWa, loadClientData]);
 
   const handleApplyWa = (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,7 +150,23 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
       return;
     }
     setActionMessage(null);
-    onChangeActiveWa(normalizedPreview);
+    if (normalizedPreview !== activeWa) {
+      onChangeActiveWa(normalizedPreview);
+    } else {
+      void loadClientData(activeWa);
+    }
+  };
+
+  const handleRefreshClick = () => {
+    setActionMessage(null);
+    setSecurityError(null);
+    setWaInput('');
+    setStatusData(null);
+    setLogs([]);
+    setLogsOffset(0);
+    setHasMoreLogs(false);
+    setApprovedNotice(null);
+    onChangeActiveWa('');
   };
 
   const handleConsume = async (actionType: ActionType) => {
@@ -103,7 +181,12 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
         addedUnits > 0
           ? ` (+${addedUnits} unit alokasi server dari aturan per 3 coin)`
           : '';
-      if (res.is_unlimited) {
+      if (res.maintenance_free) {
+        setActionMessage({
+          type: 'success',
+          text: `${actionType === 'TRANSAKSI' ? 'Transaksi' : 'Ekspor'} berhasil dalam Mode Maintenance (Transaksi Client Dibebaskan — 0 coin terpotong).`,
+        });
+      } else if (res.is_unlimited) {
         setActionMessage({
           type: 'success',
           text: `${actionType === 'TRANSAKSI' ? 'Transaksi' : 'Ekspor'} berhasil dalam mode Unlimited (0 coin terpotong).${unitNotice}`,
@@ -118,7 +201,6 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Aksi gagal diproses.';
       if (
-        msg.includes('SERVER_MAINTENANCE') ||
         msg.includes('UNAUTHORIZED_CLIENT_BUILD') ||
         msg.includes('CLIENT_BLOCKED')
       ) {
@@ -151,6 +233,7 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
   };
 
   const client = statusData?.client;
+  const isMaintenanceFree = Boolean(statusData?.maintenance_mode || client?.maintenance_mode);
 
   return (
     <div className="space-y-6">
@@ -188,8 +271,9 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => loadClientData(activeWa)}
+              onClick={handleRefreshClick}
               disabled={loading}
+              title="Segarkan & kosongkan nomor WA client"
               className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -199,10 +283,16 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-          <span>
-            Akun Terkonfirmasi:{' '}
-            <strong className="font-mono text-slate-900">{formatWhatsAppDisplay(activeWa)}</strong>
-          </span>
+          {activeWa ? (
+            <span>
+              Akun Terkonfirmasi:{' '}
+              <strong className="font-mono text-slate-900">{formatWhatsAppDisplay(activeWa)}</strong>
+            </span>
+          ) : (
+            <span className="text-slate-500">
+              Belum ada nomor WA aktif (otomatis kosong saat disegarkan untuk mencegah transaksi ganda).
+            </span>
+          )}
           {normalizedPreview && normalizedPreview !== activeWa && (
             <>
               <span aria-hidden="true">·</span>
@@ -219,6 +309,17 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
           )}
         </div>
       </div>
+
+      {!activeWa && !securityError && (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <p className="text-sm font-semibold text-slate-800">
+            Masukkan Nomor WhatsApp Client Terlebih Dahulu
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Ketik nomor WA tujuan (awalan 08) lalu klik <strong className="text-slate-700">Gunakan Nomor</strong>. Saat halaman atau tombol <strong className="text-slate-700">Segarkan</strong> ditekan, nomor otomatis dikosongkan agar tidak terjadi transaksi atau pembelian paket ganda.
+          </p>
+        </div>
+      )}
 
       {/* Kill-Switch / Blokir Keamanan */}
       {securityError && (
@@ -250,6 +351,28 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
 
       {!securityError && client && (
         <>
+          {/* Mode Maintenance — Transaksi Client Dibebaskan Tanpa Gangguan */}
+          {isMaintenanceFree && (
+            <div className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white">
+                  <Zap className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-emerald-950">
+                    Mode Maintenance Server Aktif — Transaksi Client Dibebaskan
+                  </h2>
+                  <p className="text-xs text-emerald-800">
+                    Selama maintenance berlangsung, seluruh transaksi dan ekspor data tetap berjalan normal tanpa gangguan dan bebas potongan coin (0 coin).
+                  </p>
+                </div>
+              </div>
+              <span className="font-mono text-xs font-bold text-emerald-800 shrink-0">
+                0 Coin · Bebas Hambatan
+              </span>
+            </div>
+          )}
+
           {/* Status Unlimited Aktif */}
           {client.is_unlimited && (
             <div className="flex flex-col gap-3 rounded-2xl border border-blue-300 bg-blue-700 p-5 text-white sm:flex-row sm:items-center sm:justify-between">
@@ -271,7 +394,7 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
           )}
 
           {/* Peringatan Blokir Hari Berikutnya / Sisa <= 15 Coin */}
-          {client.is_blocked_next_day && (
+          {!isMaintenanceFree && client.is_blocked_next_day && (
             <div
               role="alert"
               className="flex flex-col gap-3 rounded-2xl border border-red-300 bg-red-50 p-5 sm:flex-row sm:items-center sm:justify-between"
@@ -411,7 +534,7 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
                   type="button"
-                  disabled={Boolean(actionBusy) || client.is_blocked_next_day}
+                  disabled={Boolean(actionBusy) || (!isMaintenanceFree && client.is_blocked_next_day)}
                   onClick={() => handleConsume('TRANSAKSI')}
                   className="flex min-h-[52px] items-center justify-between rounded-xl bg-blue-700 px-4 py-3 text-left text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
@@ -420,13 +543,13 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
                     {actionBusy === 'TRANSAKSI' ? 'Memproses...' : 'Jalankan 1 Transaksi'}
                   </span>
                   <span className="font-mono text-xs font-semibold text-blue-100">
-                    {client.is_unlimited ? '0 Coin' : '-1 Coin'}
+                    {isMaintenanceFree || client.is_unlimited ? '0 Coin' : '-1 Coin'}
                   </span>
                 </button>
 
                 <button
                   type="button"
-                  disabled={Boolean(actionBusy) || client.is_blocked_next_day}
+                  disabled={Boolean(actionBusy) || (!isMaintenanceFree && client.is_blocked_next_day)}
                   onClick={() => handleConsume('EKSPOR')}
                   className="flex min-h-[52px] items-center justify-between rounded-xl border border-slate-300 bg-white px-4 py-3 text-left text-slate-900 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
@@ -435,7 +558,7 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
                     {actionBusy === 'EKSPOR' ? 'Memproses...' : 'Ekspor Data'}
                   </span>
                   <span className="font-mono text-xs font-semibold text-slate-600">
-                    {client.is_unlimited ? '0 Coin' : '-50 Coin'}
+                    {isMaintenanceFree || client.is_unlimited ? '0 Coin' : '-50 Coin'}
                   </span>
                 </button>
               </div>
@@ -546,6 +669,11 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
           </div>
         </>
       )}
+
+      <PurchaseApprovedToast
+        notice={approvedNotice}
+        onClose={() => setApprovedNotice(null)}
+      />
     </div>
   );
 };

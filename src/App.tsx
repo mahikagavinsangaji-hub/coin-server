@@ -38,35 +38,77 @@ const DocumentationView = lazy(() =>
 
 type ActiveRoute = 'admin' | 'client' | 'pusat-coin' | 'docs';
 
-const CLIENT_WA_STORAGE_KEY = 'cs_active_client_wa_v2';
 const ADMIN_SESSION_STORAGE_KEY = 'cs_admin_session_v1';
+const ACTIVE_ROUTE_STORAGE_KEY = 'cs_active_route_v1';
+const ACTIVE_ADMIN_TAB_STORAGE_KEY = 'cs_active_admin_tab_v1';
+
+function clearLegacyClientWaStorage(): void {
+  try {
+    localStorage.removeItem('cs_active_client_wa_v2');
+    localStorage.removeItem('cs_active_client_wa_v1');
+  } catch {
+    // Abaikan
+  }
+  try {
+    sessionStorage.removeItem('cs_active_client_wa_v2');
+    sessionStorage.removeItem('cs_active_client_wa_v1');
+  } catch {
+    // Abaikan
+  }
+  try {
+    if (typeof document !== 'undefined') {
+      document.cookie = 'cs_active_client_wa_v2=; path=/; max-age=0; SameSite=Lax';
+    }
+  } catch {
+    // Abaikan
+  }
+}
 
 function readSavedAdminSession(): AdminSession | null {
   try {
-    const raw = localStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
+    const raw =
+      localStorage.getItem(ADMIN_SESSION_STORAGE_KEY) ||
+      sessionStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AdminSession;
     if (parsed && typeof parsed.token === 'string' && parsed.token.length >= 16 && parsed.username) {
       return parsed;
     }
   } catch {
-    // Abaikan jika WebView memblokir localStorage
+    // Abaikan jika WebView memblokir storage
   }
   return null;
 }
 
-function readSavedClientWa(): string {
+function readSavedRoute(): ActiveRoute {
   try {
-    const saved =
-      localStorage.getItem(CLIENT_WA_STORAGE_KEY) || localStorage.getItem('cs_active_client_wa_v1');
-    const normalized = saved ? normalizeWhatsApp(saved) : null;
-    if (normalized) {
-      return normalized;
+    const raw = localStorage.getItem(ACTIVE_ROUTE_STORAGE_KEY);
+    if (raw === 'admin' || raw === 'client' || raw === 'pusat-coin' || raw === 'docs') {
+      return raw;
     }
   } catch {
-    // Abaikan jika penyimpanan lokal dibatasi
+    // Abaikan
   }
-  return '081122334455';
+  return 'admin';
+}
+
+function readSavedAdminTab(): AdminTab {
+  try {
+    const raw = localStorage.getItem(ACTIVE_ADMIN_TAB_STORAGE_KEY);
+    if (
+      raw === 'dashboard' ||
+      raw === 'orders' ||
+      raw === 'customers' ||
+      raw === 'packages' ||
+      raw === 'connections' ||
+      raw === 'settings'
+    ) {
+      return raw;
+    }
+  } catch {
+    // Abaikan
+  }
+  return 'dashboard';
 }
 
 const ADMIN_TAB_LABELS: Record<AdminTab, string> = {
@@ -79,11 +121,12 @@ const ADMIN_TAB_LABELS: Record<AdminTab, string> = {
 };
 
 export default function App() {
-  const [route, setRoute] = useState<ActiveRoute>('admin');
-  const [adminTab, setAdminTab] = useState<AdminTab>('dashboard');
+  const [route, setRoute] = useState<ActiveRoute>(readSavedRoute);
+  const [adminTab, setAdminTab] = useState<AdminTab>(readSavedAdminTab);
   const [adminSession, setAdminSession] = useState<AdminSession | null>(readSavedAdminSession);
   const [pendingOrderCount, setPendingOrderCount] = useState<number>(0);
-  const [activeWa, setActiveWa] = useState<string>(readSavedClientWa);
+  // Sengaja tidak disimpan permanen agar nomor WA client hilang saat halaman disegarkan (cegah pembelian ganda)
+  const [activeWa, setActiveWa] = useState<string>('');
 
   // Sidebar di sebelah kiri: terbuka default di desktop, bisa disembunyikan/ditampilkan via tombol 3 garis
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState<boolean>(true);
@@ -94,6 +137,7 @@ export default function App() {
   );
 
   useEffect(() => {
+    clearLegacyClientWaStorage();
     const goOnline = () => setIsOnline(true);
     const goOffline = () => setIsOnline(false);
     window.addEventListener('online', goOnline);
@@ -106,11 +150,6 @@ export default function App() {
 
   const handleChangeActiveWa = (normalizedWa: string) => {
     setActiveWa(normalizedWa);
-    try {
-      localStorage.setItem(CLIENT_WA_STORAGE_KEY, normalizedWa);
-    } catch {
-      // Abaikan jika diblokir WebView
-    }
   };
 
   const handleToggleSidebar = () => {
@@ -123,8 +162,18 @@ export default function App() {
 
   const navigateTo = (nextRoute: ActiveRoute, nextAdminTab?: AdminTab) => {
     setRoute(nextRoute);
+    try {
+      localStorage.setItem(ACTIVE_ROUTE_STORAGE_KEY, nextRoute);
+    } catch {
+      // Abaikan
+    }
     if (nextAdminTab) {
       setAdminTab(nextAdminTab);
+      try {
+        localStorage.setItem(ACTIVE_ADMIN_TAB_STORAGE_KEY, nextAdminTab);
+      } catch {
+        // Abaikan
+      }
     }
     setMobileDrawerOpen(false);
   };
@@ -132,6 +181,9 @@ export default function App() {
   const handleLogout = () => {
     try {
       localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
+      sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
+      localStorage.removeItem(ACTIVE_ROUTE_STORAGE_KEY);
+      localStorage.removeItem(ACTIVE_ADMIN_TAB_STORAGE_KEY);
     } catch {
       // Abaikan
     }
@@ -349,7 +401,7 @@ export default function App() {
           </span>
           <div className="min-w-0">
             <p className="truncate font-semibold text-slate-900">{adminSession?.username}</p>
-            <p className="truncate font-mono text-[11px] text-slate-500">Mahika Tech Server</p>
+            <p className="truncate font-mono text-[11px] text-slate-500">Mahika Tech (Server Koin)</p>
           </div>
         </div>
         <button
@@ -394,12 +446,17 @@ export default function App() {
                 <span className="h-9 w-9 overflow-hidden rounded-lg bg-white ring-1 ring-slate-200">
                   <img
                     src="/assets/aistudio/Gemini_Generated_Image_au5s1bau5s1bau5s_1f15be80.jfif"
-                    alt="Coin Server Mahika Tech"
+                    alt="Mahika Tech (Server Koin)"
                     className="h-full w-full scale-[1.52] object-cover object-center"
                   />
                 </span>
-                <span>
-                  CoinServer<span className="text-red-600">Hub</span>
+                <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+                  <span className="font-display font-extrabold text-blue-700">
+                    Mahika <span className="text-red-600">Tech</span>
+                  </span>
+                  <span className="hidden text-xs font-semibold text-slate-500 sm:inline">
+                    (Server Koin)
+                  </span>
                 </span>
               </a>
 
@@ -479,8 +536,9 @@ export default function App() {
               />
               <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-xl">
                 <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
-                  <span className="font-display text-base font-extrabold text-blue-700">
-                    CoinServer<span className="text-red-600">Hub</span>
+                  <span className="font-display text-sm font-extrabold text-blue-700">
+                    Mahika <span className="text-red-600">Tech</span>{' '}
+                    <span className="text-[11px] font-semibold text-slate-500">(Server Koin)</span>
                   </span>
                   <button
                     type="button"
@@ -538,7 +596,14 @@ export default function App() {
                         <AdminServerConsole
                           session={adminSession}
                           initialTab={adminTab}
-                          onTabChange={(t) => setAdminTab(t)}
+                          onTabChange={(t) => {
+                            setAdminTab(t);
+                            try {
+                              localStorage.setItem(ACTIVE_ADMIN_TAB_STORAGE_KEY, t);
+                            } catch {
+                              // Abaikan
+                            }
+                          }}
                           onPendingCountChange={setPendingOrderCount}
                           onSessionExpired={handleLogout}
                         />

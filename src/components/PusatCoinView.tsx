@@ -11,7 +11,19 @@ import {
   Sparkles,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
-import { createClientOrder, fetchActivePackages, getClientStatus } from '../lib/api';
+import {
+  createClientOrder,
+  fetchActivePackages,
+  getClientStatus,
+  readClientCloudSnapshot,
+  subscribeClientCloudSync,
+} from '../lib/api';
+import {
+  type ApprovedPurchaseNotice,
+  buildNoticeFromSyncPayload,
+  detectNewlyApprovedOrder,
+  recordTrackedPendingOrder,
+} from '../lib/orderNotice';
 import type { ClientStatusResponse, CoinOrder, CoinPackage } from '../lib/types';
 import {
   buildWhatsAppLink,
@@ -21,6 +33,7 @@ import {
   normalizeWhatsApp,
   openExternalWhatsApp,
 } from '../lib/wa';
+import { PurchaseApprovedToast } from './PurchaseApprovedToast';
 
 interface PusatCoinViewProps {
   activeWa: string;
@@ -41,24 +54,59 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
   const [submittingPkgId, setSubmittingPkgId] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [approvedNotice, setApprovedNotice] = useState<ApprovedPurchaseNotice | null>(null);
 
+  const [syncedAt, setSyncedAt] = useState<string>(() => readClientCloudSnapshot()?.synced_at || '');
   const normalizedWa = normalizeWhatsApp(waInput);
 
   const loadPusatData = useCallback(
-    async (forceRefresh = false) => {
-      setLoading(true);
+    async (forceRefresh = false, silent = false, targetWa = activeWa) => {
+      if (!silent) setLoading(true);
       setErrorMsg(null);
       try {
+        if (!targetWa) {
+          const pkgs = await fetchActivePackages(forceRefresh);
+          setPackages(pkgs);
+          setStatusData(null);
+          const snap = readClientCloudSnapshot();
+          if (snap?.synced_at) setSyncedAt(snap.synced_at);
+          return;
+        }
+
         const [pkgs, st] = await Promise.all([
           fetchActivePackages(forceRefresh),
-          getClientStatus(activeWa),
+          getClientStatus(targetWa),
         ]);
         setPackages(pkgs);
         setStatusData(st);
+
+        const newlyApproved = detectNewlyApprovedOrder(
+          targetWa,
+          st.recent_orders,
+          st.client.total_coins
+        );
+        if (newlyApproved) {
+          setApprovedNotice(newlyApproved);
+          setCreatedOrder((prev) =>
+            prev && prev.order_code === newlyApproved.order_code
+              ? { ...prev, status: 'APPROVED' }
+              : prev
+          );
+        }
+
+        const snap = readClientCloudSnapshot();
+        if (snap?.synced_at) setSyncedAt(snap.synced_at);
       } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Gagal memuat daftar paket coin.');
+        const snap = readClientCloudSnapshot();
+        if (snap && snap.packages.length > 0) {
+          setPackages(snap.packages);
+          setSyncedAt(snap.synced_at);
+        }
+        if (!silent) {
+          setErrorMsg(err instanceof Error ? err.message : 'Gagal memuat daftar paket coin.');
+        }
       } finally {
-        setLoading(false);
+        if (!silent) setLoading(false);
       }
     },
     [activeWa]
@@ -69,6 +117,45 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
     loadPusatData(false);
   }, [activeWa, loadPusatData]);
 
+  useEffect(() => {
+    const unsub = subscribeClientCloudSync((payload) => {
+      if (payload.no_wa && payload.no_wa !== activeWa) return;
+      const notice = buildNoticeFromSyncPayload(activeWa, payload);
+      if (notice) {
+        setApprovedNotice(notice);
+        setCreatedOrder((prev) =>
+          prev && prev.order_code === notice.order_code
+            ? { ...prev, status: 'APPROVED' }
+            : prev
+        );
+      }
+      loadPusatData(payload.event === 'CONFIG_UPDATED', true);
+    });
+    const onFocus = () => {
+      loadPusatData(true, true);
+    };
+    window.addEventListener('focus', onFocus);
+    return () => {
+      unsub();
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [activeWa, loadPusatData]);
+
+  const hasPendingOrder = Boolean(
+    createdOrder?.status === 'PENDING' ||
+      statusData?.recent_orders?.some((ord) => ord.status === 'PENDING')
+  );
+
+  useEffect(() => {
+    if (!hasPendingOrder || !activeWa) return;
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void loadPusatData(false, true);
+      }
+    }, 8000);
+    return () => window.clearInterval(intervalId);
+  }, [hasPendingOrder, activeWa, loadPusatData]);
+
   const handleConfirmWa = (e: React.FormEvent) => {
     e.preventDefault();
     if (!normalizedWa) {
@@ -76,13 +163,27 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
       return;
     }
     setErrorMsg(null);
-    onChangeActiveWa(normalizedWa);
+    if (normalizedWa !== activeWa) {
+      onChangeActiveWa(normalizedWa);
+    } else {
+      void loadPusatData(true);
+    }
+  };
+
+  const handleRefreshPackages = () => {
+    setErrorMsg(null);
+    setWaInput('');
+    setCreatedOrder(null);
+    setStatusData(null);
+    setApprovedNotice(null);
+    onChangeActiveWa('');
+    void loadPusatData(true, false, '');
   };
 
   const handleOrderPackage = async (pkg: CoinPackage) => {
     const targetWa = normalizedWa || activeWa;
     if (!targetWa) {
-      setErrorMsg('Masukkan Nomor HP/WA aktif terlebih dahulu (format 08...).');
+      setErrorMsg('Masukkan Nomor HP/WA aktif terlebih dahulu (format 08...) sebelum memilih paket.');
       return;
     }
     if (targetWa !== activeWa) {
@@ -96,16 +197,27 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
       return;
     }
 
+    const existingPendingSamePkg = statusData?.recent_orders?.find(
+      (ord) => ord.status === 'PENDING' && ord.package_id === pkg.id && ord.no_wa === targetWa
+    );
+    if (existingPendingSamePkg) {
+      setErrorMsg(
+        `Pembelian ganda dicegah: sudah ada order PENDING (${existingPendingSamePkg.order_code}) untuk ${pkg.name} pada nomor ${formatWhatsAppDisplay(targetWa)}.`
+      );
+      return;
+    }
+
     if (submittingPkgId) return;
     setSubmittingPkgId(pkg.id);
     setErrorMsg(null);
     try {
       const res = await createClientOrder(targetWa, pkg.id);
+      recordTrackedPendingOrder(targetWa, res.order.order_code);
       setCreatedOrder({
         ...res.order,
         qr_code_url: res.order.qr_code_url || res.payment_info.qr_code_url,
       });
-      await loadPusatData(false);
+      await loadPusatData(false, true, targetWa);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Gagal membuat order pembelian coin.');
     } finally {
@@ -141,13 +253,14 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
               Pusat Coin — Aktivasi Otomatis via Nomor WA
             </h1>
             <p className="mt-1 text-xs text-slate-500">
-              Tanpa input token manual. Setiap paket menampilkan QR Code sesuai nominal harga paket saat checkout.
+              Tanpa input token manual. Setiap paket menampilkan QR Code sesuai nominal harga paket saat checkout dan tersinkron otomatis dengan cloud server.
+              {syncedAt ? ` · Sinkron Cloud: ${formatJakartaDateTime(syncedAt)}` : ''}
             </p>
           </div>
 
           <button
             type="button"
-            onClick={() => loadPusatData(true)}
+            onClick={handleRefreshPackages}
             disabled={loading}
             className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
           >
@@ -431,6 +544,11 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
           </div>
         </div>
       )}
+
+      <PurchaseApprovedToast
+        notice={approvedNotice}
+        onClose={() => setApprovedNotice(null)}
+      />
     </div>
   );
 };

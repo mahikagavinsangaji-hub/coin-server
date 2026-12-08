@@ -1,13 +1,16 @@
 import { APP_SIGNATURE, isSupabaseConfigured, supabase } from './supabaseClient';
 import type {
   ActionType,
+  AdminApproveOrderResult,
   AdminClientRow,
   AdminCustomerDetailResponse,
   AdminCustomersResponse,
   AdminDashboardResponse,
   AdminOverviewResponse,
   AdminSession,
+  ClientCloudSyncSnapshot,
   ClientStatusResponse,
+  ClientSyncEventPayload,
   CoinLog,
   CoinOrder,
   CoinPackage,
@@ -21,6 +24,11 @@ const PACKAGES_CACHE_KEY = 'cs_packages_cache_v2';
 const PACKAGES_CACHE_TTL_MS = 5 * 60 * 1000;
 const DASHBOARD_CACHE_KEY = 'cs_dashboard_cache_v2';
 const DASHBOARD_CACHE_TTL_MS = 2 * 60 * 1000;
+const CLIENT_CLOUD_SNAPSHOT_KEY = 'cs_client_cloud_snapshot_v1';
+const CLIENT_SYNC_TICK_KEY = 'cs_client_sync_tick_v1';
+const CLIENT_SYNC_EVENT = 'mahika:cloud-config-updated';
+const CLIENT_SYNC_CHANNEL = 'mahika_client_cloud_sync';
+const SUPABASE_REALTIME_SYNC_CHANNEL = 'mahika-client-sync';
 
 interface CachedEntry<T> {
   data: T;
@@ -60,6 +68,229 @@ export function invalidatePackagesCache(): void {
   } catch {
     // Abaikan
   }
+}
+
+export function readClientCloudSnapshot(): ClientCloudSyncSnapshot | null {
+  try {
+    const raw = localStorage.getItem(CLIENT_CLOUD_SNAPSHOT_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as ClientCloudSyncSnapshot;
+  } catch {
+    return null;
+  }
+}
+
+export function writeClientCloudSnapshot(
+  patch: Partial<ClientCloudSyncSnapshot>
+): ClientCloudSyncSnapshot {
+  const prev = readClientCloudSnapshot();
+  const next: ClientCloudSyncSnapshot = {
+    packages: patch.packages ?? prev?.packages ?? [],
+    payment_info: patch.payment_info !== undefined ? patch.payment_info : prev?.payment_info ?? null,
+    maintenance_mode:
+      patch.maintenance_mode !== undefined ? patch.maintenance_mode : prev?.maintenance_mode ?? false,
+    config_updated_at: patch.config_updated_at ?? prev?.config_updated_at ?? '',
+    synced_at: patch.synced_at ?? new Date().toISOString(),
+  };
+  try {
+    localStorage.setItem(CLIENT_CLOUD_SNAPSHOT_KEY, JSON.stringify(next));
+  } catch {
+    // Abaikan jika WebView memblokir localStorage
+  }
+  return next;
+}
+
+type ClientSyncListener = (payload: ClientSyncEventPayload) => void;
+
+const syncListeners = new Set<ClientSyncListener>();
+let sharedBroadcastChannel: BroadcastChannel | null = null;
+let sharedEventSource: EventSource | null = null;
+let sharedRealtimeChannel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
+let transportAttached = false;
+
+function dispatchSyncToListeners(payload: ClientSyncEventPayload): void {
+  for (const listener of syncListeners) {
+    try {
+      listener(payload);
+    } catch {
+      // Abaikan error listener individual
+    }
+  }
+}
+
+function parseSyncPayload(raw: unknown): ClientSyncEventPayload {
+  const nowIso = new Date().toISOString();
+  if (raw && typeof raw === 'object') {
+    const obj = raw as Partial<ClientSyncEventPayload>;
+    if (obj.event && obj.reason) {
+      return {
+        reason: obj.reason,
+        event: obj.event,
+        no_wa: obj.no_wa,
+        order_code: obj.order_code,
+        package_name: obj.package_name,
+        package_type: obj.package_type,
+        coin_amount: obj.coin_amount,
+        duration_months: obj.duration_months,
+        settled_cadangan: obj.settled_cadangan,
+        total_coins: obj.total_coins,
+        synced_at: obj.synced_at || nowIso,
+      };
+    }
+  }
+  return {
+    reason: 'config-updated',
+    event: 'CONFIG_UPDATED',
+    synced_at: nowIso,
+  };
+}
+
+function ensureRealtimeSyncChannel() {
+  if (!isSupabaseConfigured || !supabase) return null;
+  if (sharedRealtimeChannel) return sharedRealtimeChannel;
+  try {
+    const ch = supabase
+      .channel(SUPABASE_REALTIME_SYNC_CHANNEL, {
+        config: { broadcast: { self: false } },
+      })
+      .on('broadcast', { event: 'sync' }, (msg) => {
+        dispatchSyncToListeners(parseSyncPayload(msg.payload));
+      })
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'coin_packages' },
+        () => {
+          invalidatePackagesCache();
+          dispatchSyncToListeners({
+            reason: 'packages-updated',
+            event: 'CONFIG_UPDATED',
+            synced_at: new Date().toISOString(),
+          });
+        }
+      )
+      .subscribe();
+    sharedRealtimeChannel = ch;
+    return ch;
+  } catch {
+    return null;
+  }
+}
+
+function attachSharedSyncTransports(): void {
+  if (transportAttached || typeof window === 'undefined') return;
+  transportAttached = true;
+
+  window.addEventListener(CLIENT_SYNC_EVENT, ((e: Event) => {
+    const detail = (e as CustomEvent<ClientSyncEventPayload>).detail;
+    dispatchSyncToListeners(parseSyncPayload(detail));
+  }) as EventListener);
+
+  window.addEventListener('storage', (e: StorageEvent) => {
+    if (e.key === CLIENT_SYNC_TICK_KEY && e.newValue) {
+      try {
+        dispatchSyncToListeners(parseSyncPayload(JSON.parse(e.newValue)));
+        return;
+      } catch {
+        // Fallback ke event default
+      }
+    }
+    if (e.key === CLIENT_SYNC_TICK_KEY || e.key === CLIENT_CLOUD_SNAPSHOT_KEY) {
+      dispatchSyncToListeners({
+        reason: 'config-updated',
+        event: 'CONFIG_UPDATED',
+        synced_at: new Date().toISOString(),
+      });
+    }
+  });
+
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      sharedBroadcastChannel = new BroadcastChannel(CLIENT_SYNC_CHANNEL);
+      sharedBroadcastChannel.onmessage = (msg) => {
+        dispatchSyncToListeners(parseSyncPayload(msg.data));
+      };
+    }
+  } catch {
+    sharedBroadcastChannel = null;
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    ensureRealtimeSyncChannel();
+  } else if (typeof EventSource !== 'undefined') {
+    try {
+      sharedEventSource = new EventSource('/api/events/client-sync');
+      sharedEventSource.addEventListener('client-sync', (evt) => {
+        try {
+          const data = JSON.parse((evt as MessageEvent<string>).data);
+          dispatchSyncToListeners(parseSyncPayload(data));
+        } catch {
+          // Abaikan payload malformed
+        }
+      });
+    } catch {
+      sharedEventSource = null;
+    }
+  }
+}
+
+export function broadcastClientCloudSync(
+  reason = 'config-updated',
+  detail?: Partial<Omit<ClientSyncEventPayload, 'reason' | 'synced_at'>>
+): void {
+  const payload: ClientSyncEventPayload = {
+    reason,
+    event: detail?.event ?? 'CONFIG_UPDATED',
+    no_wa: detail?.no_wa,
+    order_code: detail?.order_code,
+    package_name: detail?.package_name,
+    package_type: detail?.package_type,
+    coin_amount: detail?.coin_amount,
+    duration_months: detail?.duration_months,
+    settled_cadangan: detail?.settled_cadangan,
+    total_coins: detail?.total_coins,
+    synced_at: new Date().toISOString(),
+  };
+
+  try {
+    localStorage.setItem(CLIENT_SYNC_TICK_KEY, JSON.stringify(payload));
+  } catch {
+    // Abaikan
+  }
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const ch = new BroadcastChannel(CLIENT_SYNC_CHANNEL);
+      ch.postMessage(payload);
+      ch.close();
+    }
+  } catch {
+    // Abaikan jika BroadcastChannel tidak didukung
+  }
+  try {
+    window.dispatchEvent(new CustomEvent(CLIENT_SYNC_EVENT, { detail: payload }));
+  } catch {
+    // Abaikan
+  }
+
+  const realtimeCh = ensureRealtimeSyncChannel();
+  if (realtimeCh) {
+    realtimeCh
+      .send({
+        type: 'broadcast',
+        event: 'sync',
+        payload,
+      })
+      .catch(() => {
+        // Abaikan jika broadcast sedang reconnect
+      });
+  }
+}
+
+export function subscribeClientCloudSync(onSync: ClientSyncListener): () => void {
+  attachSharedSyncTransports();
+  syncListeners.add(onSync);
+  return () => {
+    syncListeners.delete(onSync);
+  };
 }
 
 export function invalidateDashboardCache(): void {
@@ -144,6 +375,7 @@ export async function fetchActivePackages(forceRefresh = false): Promise<CoinPac
     }
   }
 
+  let pkgs: CoinPackage[];
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase
       .from('coin_packages')
@@ -156,13 +388,13 @@ export async function fetchActivePackages(forceRefresh = false): Promise<CoinPac
     if (error) {
       throw new Error(error.message);
     }
-    const pkgs = (data || []) as CoinPackage[];
-    writeLocalCache(PACKAGES_CACHE_KEY, pkgs, PACKAGES_CACHE_TTL_MS);
-    return pkgs;
+    pkgs = (data || []) as CoinPackage[];
+  } else {
+    pkgs = await callRpc<CoinPackage[]>('rpc_public_get_packages');
   }
 
-  const pkgs = await callRpc<CoinPackage[]>('rpc_public_get_packages');
   writeLocalCache(PACKAGES_CACHE_KEY, pkgs, PACKAGES_CACHE_TTL_MS);
+  writeClientCloudSnapshot({ packages: pkgs, synced_at: new Date().toISOString() });
   return pkgs;
 }
 
@@ -170,10 +402,25 @@ export async function getClientStatus(
   noWa: string,
   overrideSignature?: string
 ): Promise<ClientStatusResponse> {
-  return callRpc<ClientStatusResponse>('rpc_client_get_status', {
+  const res = await callRpc<ClientStatusResponse>('rpc_client_get_status', {
     p_no_wa: noWa,
     p_app_signature: overrideSignature ?? APP_SIGNATURE,
   });
+
+  const prevSnapshot = readClientCloudSnapshot();
+  const nextVersion = res.payment_info?.config_updated_at || '';
+  if (nextVersion && prevSnapshot?.config_updated_at && nextVersion !== prevSnapshot.config_updated_at) {
+    invalidatePackagesCache();
+  }
+
+  writeClientCloudSnapshot({
+    payment_info: res.payment_info,
+    maintenance_mode: Boolean(res.maintenance_mode ?? res.client?.maintenance_mode),
+    config_updated_at: nextVersion || prevSnapshot?.config_updated_at || '',
+    synced_at: new Date().toISOString(),
+  });
+
+  return res;
 }
 
 export async function consumeClientCoins(
@@ -391,11 +638,17 @@ export async function adminGetDashboard(
       token
     );
   } catch (err) {
-    if (!isMissingRpcError(err)) throw err;
-    try {
-      result = await callRpc<AdminDashboardResponse>('rpc_admin_get_dashboard', {}, token);
-    } catch (err2) {
-      if (!isMissingRpcError(err2)) throw err2;
+    const msg = err instanceof Error ? err.message : '';
+    if (msg.includes('UNAUTHORIZED_ADMIN_SESSION')) throw err;
+    if (isMissingRpcError(err)) {
+      try {
+        result = await callRpc<AdminDashboardResponse>('rpc_admin_get_dashboard', {}, token);
+      } catch (err2) {
+        const msg2 = err2 instanceof Error ? err2.message : '';
+        if (msg2.includes('UNAUTHORIZED_ADMIN_SESSION')) throw err2;
+        result = await buildDashboardFromLegacyRpcs(token);
+      }
+    } else {
       result = await buildDashboardFromLegacyRpcs(token);
     }
   }
@@ -452,9 +705,25 @@ export async function adminGetOrders(
 export async function adminApproveOrder(
   token: string,
   orderId: string
-): Promise<{ success: boolean; order_code: string; no_wa: string; settled_cadangan: number }> {
+): Promise<AdminApproveOrderResult> {
   invalidateDashboardCache();
-  return callRpc('rpc_admin_approve_order', { p_order_id: orderId }, token);
+  const res = await callRpc<AdminApproveOrderResult>(
+    'rpc_admin_approve_order',
+    { p_order_id: orderId },
+    token
+  );
+  broadcastClientCloudSync('order-approved', {
+    event: 'ORDER_APPROVED',
+    no_wa: res.no_wa,
+    order_code: res.order_code,
+    package_name: res.package_name,
+    package_type: res.package_type,
+    coin_amount: res.coin_amount,
+    duration_months: res.duration_months,
+    settled_cadangan: res.settled_cadangan,
+    total_coins: res.total_coins,
+  });
+  return res;
 }
 
 export async function adminRejectOrder(
@@ -478,7 +747,11 @@ export async function adminToggleKillSwitch(
   maintenanceMode: boolean,
   blockUnauthorizedClient: boolean
 ): Promise<{ success: boolean; maintenance_mode: boolean; block_unauthorized_client: boolean }> {
-  return callRpc(
+  const res = await callRpc<{
+    success: boolean;
+    maintenance_mode: boolean;
+    block_unauthorized_client: boolean;
+  }>(
     'rpc_admin_toggle_kill_switch',
     {
       p_maintenance_mode: maintenanceMode,
@@ -486,6 +759,12 @@ export async function adminToggleKillSwitch(
     },
     token
   );
+  writeClientCloudSnapshot({
+    maintenance_mode: res.maintenance_mode,
+    synced_at: new Date().toISOString(),
+  });
+  broadcastClientCloudSync('kill-switch-updated');
+  return res;
 }
 
 export async function adminSetClientAccess(
@@ -495,7 +774,7 @@ export async function adminSetClientAccess(
   reason = ''
 ): Promise<{ success: boolean; no_wa: string; is_blocked: boolean }> {
   invalidateDashboardCache();
-  return callRpc(
+  const res = await callRpc<{ success: boolean; no_wa: string; is_blocked: boolean }>(
     'rpc_admin_set_client_access',
     {
       p_no_wa: noWa,
@@ -504,6 +783,11 @@ export async function adminSetClientAccess(
     },
     token
   );
+  broadcastClientCloudSync('client-access-updated', {
+    event: 'BALANCE_UPDATED',
+    no_wa: res.no_wa || noWa,
+  });
+  return res;
 }
 
 export async function adminUpdateSettings(
@@ -521,9 +805,9 @@ export async function adminUpdateSettings(
     block_unauthorized_client: boolean;
     client_app_signature: string;
   }
-): Promise<{ success: boolean }> {
+): Promise<{ success: boolean; synced_at?: string }> {
   invalidatePackagesCache();
-  return callRpc(
+  const res = await callRpc<{ success: boolean; synced_at?: string }>(
     'rpc_admin_update_settings',
     {
       p_server_code: settings.server_code || 'SRV-CSH-2026-MAIN',
@@ -540,14 +824,32 @@ export async function adminUpdateSettings(
     },
     token
   );
+  const syncedAt = res.synced_at || new Date().toISOString();
+  writeClientCloudSnapshot({
+    payment_info: {
+      admin_wa: settings.admin_wa,
+      bank_name: settings.bank_name,
+      bank_account_no: settings.bank_account_no,
+      bank_account_name: settings.bank_account_name,
+      qr_code_url: settings.qr_code_url,
+      default_free_coins: settings.default_free_coins,
+      default_cadangan_coins: settings.default_cadangan_coins,
+      config_updated_at: syncedAt,
+    },
+    maintenance_mode: settings.maintenance_mode,
+    config_updated_at: syncedAt,
+    synced_at: syncedAt,
+  });
+  broadcastClientCloudSync('payment-settings-updated');
+  return res;
 }
 
 export async function adminManagePackage(
   token: string,
   pkg: CoinPackage
-): Promise<{ success: boolean; id: string }> {
+): Promise<{ success: boolean; id: string; synced_at?: string }> {
   invalidatePackagesCache();
-  return callRpc(
+  const res = await callRpc<{ success: boolean; id: string; synced_at?: string }>(
     'rpc_admin_manage_package',
     {
       p_id: pkg.id,
@@ -563,6 +865,19 @@ export async function adminManagePackage(
     },
     token
   );
+  // Langsung sinkronkan daftar paket terbaru ke cloud snapshot client
+  try {
+    const latestPackages = await fetchActivePackages(true);
+    writeClientCloudSnapshot({
+      packages: latestPackages,
+      config_updated_at: res.synced_at || new Date().toISOString(),
+      synced_at: new Date().toISOString(),
+    });
+  } catch {
+    // Abaikan jika fetch background gagal; snapshot akan diperbarui saat client membuka menu
+  }
+  broadcastClientCloudSync('packages-updated');
+  return res;
 }
 
 export async function adminChangeCredentials(
@@ -589,7 +904,7 @@ export async function adminToggleClientBlock(
   reason = ''
 ): Promise<{ success: boolean; no_wa: string; is_blocked: boolean }> {
   invalidateDashboardCache();
-  return callRpc(
+  const res = await callRpc<{ success: boolean; no_wa: string; is_blocked: boolean }>(
     'rpc_admin_toggle_client_block',
     {
       p_no_wa: noWa,
@@ -598,6 +913,11 @@ export async function adminToggleClientBlock(
     },
     token
   );
+  broadcastClientCloudSync('client-access-updated', {
+    event: 'BALANCE_UPDATED',
+    no_wa: res.no_wa || noWa,
+  });
+  return res;
 }
 
 export async function adminGetCustomers(
@@ -637,6 +957,25 @@ export async function adminUpsertCustomer(
   );
 }
 
+export async function adminDeleteCustomer(
+  token: string,
+  noWa: string
+): Promise<{ success: boolean; no_wa: string }> {
+  invalidateDashboardCache();
+  const res = await callRpc<{ success: boolean; no_wa: string }>(
+    'rpc_admin_delete_customer',
+    {
+      p_no_wa: noWa,
+    },
+    token
+  );
+  broadcastClientCloudSync('customer-deleted', {
+    event: 'BALANCE_UPDATED',
+    no_wa: res.no_wa || noWa,
+  });
+  return res;
+}
+
 export async function adminAdjustCustomerCoins(
   token: string,
   noWa: string,
@@ -645,7 +984,7 @@ export async function adminAdjustCustomerCoins(
   reason = ''
 ): Promise<{ success: boolean; total_coins: number }> {
   invalidateDashboardCache();
-  return callRpc(
+  const res = await callRpc<{ success: boolean; total_coins: number }>(
     'rpc_admin_adjust_customer_coins',
     {
       p_no_wa: noWa,
@@ -655,6 +994,12 @@ export async function adminAdjustCustomerCoins(
     },
     token
   );
+  broadcastClientCloudSync('coins-adjusted', {
+    event: 'BALANCE_UPDATED',
+    no_wa: noWa,
+    total_coins: res.total_coins,
+  });
+  return res;
 }
 
 export async function adminSetCustomerUnlimited(
@@ -664,7 +1009,7 @@ export async function adminSetCustomerUnlimited(
   clear = false
 ): Promise<{ success: boolean; unlimited_until: string | null }> {
   invalidateDashboardCache();
-  return callRpc(
+  const res = await callRpc<{ success: boolean; unlimited_until: string | null }>(
     'rpc_admin_set_customer_unlimited',
     {
       p_no_wa: noWa,
@@ -673,6 +1018,11 @@ export async function adminSetCustomerUnlimited(
     },
     token
   );
+  broadcastClientCloudSync('unlimited-updated', {
+    event: 'BALANCE_UPDATED',
+    no_wa: noWa,
+  });
+  return res;
 }
 
 export async function adminGetCustomerDetail(

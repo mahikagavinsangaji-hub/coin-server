@@ -67,32 +67,6 @@ interface AdminServerConsoleProps {
   onSessionExpired: () => void;
 }
 
-const TAB_HEADERS: Record<AdminTab, { title: string; subtitle: string }> = {
-  dashboard: {
-    title: 'Dashboard Eksekutif',
-    subtitle: 'Ringkasan pelanggan aktif, saldo coin menipis, order masuk, dan grafik performa',
-  },
-  orders: {
-    title: 'Order Pembelian Coin',
-    subtitle: 'Verifikasi transfer client dan setujui aktivasi coin atau paket unlimited',
-  },
-  connections: {
-    title: 'Koneksi Client & Endpoint',
-    subtitle: 'Konfigurasi Server ID, integrasi APK/Web client, dan kontrol akses',
-  },
-  customers: {
-    title: 'Manajemen Pelanggan',
-    subtitle: 'Kelola saldo coin, masa aktif unlimited, catatan, dan status blokir client',
-  },
-  packages: {
-    title: 'Paket & QR Code Pembayaran',
-    subtitle: 'Atur katalog paket coin serta QRIS khusus untuk setiap nominal paket',
-  },
-  settings: {
-    title: 'Pengaturan Server & Keamanan',
-    subtitle: 'Rekening transfer, kuota default, saklar maintenance, dan kredensial operator',
-  },
-};
 
 export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
   session,
@@ -153,14 +127,21 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
     }
   }, [soundEnabled]);
 
+  const [orderSummary, setOrderSummary] = useState({
+    total: 0,
+    approved: 0,
+    closed: 0,
+    revenueIdr: 0,
+  });
+
   useEffect(() => {
     onPendingCountChange?.(pendingCount);
     document.title =
       pendingCount > 0
-        ? `(${pendingCount}) Order Masuk · CoinServerHub`
-        : 'CoinServerHub — Coin Server & Aplikasi Client';
+        ? `(${pendingCount}) Order Masuk · Mahika Tech (Server Koin)`
+        : 'Mahika Tech (Server Koin) — Server Koin & Aplikasi Client';
     return () => {
-      document.title = 'CoinServerHub — Coin Server & Aplikasi Client';
+      document.title = 'Mahika Tech (Server Koin) — Server Koin & Aplikasi Client';
     };
   }, [pendingCount, onPendingCountChange]);
 
@@ -254,6 +235,24 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
         setHasMoreOrders(ordRes.orders.length === 20);
 
         if (resetOffset) {
+          if (filter === 'ALL') {
+            const approvedList = ordRes.orders.filter((o) => o.status === 'APPROVED');
+            const closedList = ordRes.orders.filter(
+              (o) => o.status === 'REJECTED' || o.status === 'EXPIRED'
+            );
+            setOrderSummary({
+              total: ordRes.orders.length,
+              approved: approvedList.length,
+              closed: closedList.length,
+              revenueIdr: approvedList.reduce((acc, o) => acc + (o.amount_idr || 0), 0),
+            });
+          } else if (filter === 'APPROVED') {
+            setOrderSummary((prev) => ({
+              ...prev,
+              approved: ordRes.orders.length,
+              revenueIdr: ordRes.orders.reduce((acc, o) => acc + (o.amount_idr || 0), 0),
+            }));
+          }
           setDashboardRefreshTick((t) => t + 1);
           if (ordRes.pending_count > 0 && filter !== 'ALL' && filter !== 'PENDING') {
             const pendRes = await adminGetOrders(session.token, 'PENDING', 10, 0);
@@ -479,7 +478,10 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
     setFeedback(null);
     try {
       await adminUpdateSettings(session.token, settingsForm);
-      setFeedback({ type: 'success', text: 'Pengaturan server dan keamanan berhasil disimpan.' });
+      setFeedback({
+        type: 'success',
+        text: 'Pengaturan pembayaran & server disimpan dan otomatis tersinkron ke cloud Client.',
+      });
       await loadData(statusFilter, true);
     } catch (err) {
       handleAuthError(err);
@@ -517,7 +519,10 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
       await adminManagePackage(session.token, editingPkg);
       setEditingPkg(null);
       setPkgQrNote('');
-      setFeedback({ type: 'success', text: 'Paket coin & QR Code pembayaran berhasil disimpan.' });
+      setFeedback({
+        type: 'success',
+        text: 'Paket coin & QR Code pembayaran disimpan dan otomatis disinkronkan ke cloud Client.',
+      });
       await loadData(statusFilter, true);
     } catch (err) {
       handleAuthError(err);
@@ -542,60 +547,21 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
     });
   };
 
-  const headerMeta = TAB_HEADERS[activeTab];
-
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-xl font-bold tracking-tight text-slate-900">
-            {headerMeta.title}
-          </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span>{headerMeta.subtitle}</span>
-            <span aria-hidden="true">·</span>
-            <span>WIB (Asia/Jakarta)</span>
-          </div>
+    <div className="space-y-5">
+      {(activeTab === 'connections' || activeTab === 'packages' || activeTab === 'settings') && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => loadData(statusFilter, true)}
+            disabled={loading}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Segarkan
+          </button>
         </div>
-        {activeTab !== 'dashboard' && (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleEnableApkNotifications}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                notifPerm === 'granted'
-                  ? 'border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100'
-                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <Bell className="h-3.5 w-3.5" />
-              {notifPerm === 'granted' ? 'Notif APK Aktif' : 'Aktifkan Notif APK'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSoundEnabled((prev) => !prev)}
-              aria-label={soundEnabled ? 'Matikan suara notifikasi' : 'Nyalakan suara notifikasi'}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
-            >
-              {soundEnabled ? (
-                <Volume2 className="h-3.5 w-3.5 text-blue-700" />
-              ) : (
-                <VolumeX className="h-3.5 w-3.5 text-slate-400" />
-              )}
-              <span>{soundEnabled ? 'Suara ON' : 'Suara OFF'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => loadData(statusFilter, true)}
-              disabled={loading}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-              Segarkan
-            </button>
-          </div>
-        )}
-      </div>
+      )}
 
       {pendingCount > 0 && activeTab !== 'orders' && (
         <div
@@ -660,52 +626,149 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
 
       {/* TAB 1: ORDERS */}
       {activeTab === 'orders' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-base font-bold text-slate-900">Daftar Order Pembelian Coin</h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleExpireStaleOrders}
-                disabled={expiringOrders}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 whitespace-nowrap shrink-0"
-              >
-                <Clock className="h-3.5 w-3.5 text-amber-600" />
-                {expiringOrders ? 'Memeriksa...' : 'Bersihkan Order >24 Jam'}
-              </button>
-              <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
-                {(['ALL', 'PENDING', 'APPROVED', 'REJECTED', 'EXPIRED'] as const).map((st) => (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => setStatusFilter(st)}
-                    className={`min-h-[36px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                      statusFilter === st
-                        ? 'bg-blue-700 text-white'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {st === 'ALL' ? 'Semua' : st}
-                  </button>
-                ))}
+        <div className="space-y-4">
+          {/* Compact 2 Baris 1 Kolom Kecil KPI Order */}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            <button
+              type="button"
+              onClick={() => setStatusFilter('ALL')}
+              className={`flex w-full flex-col justify-between gap-1 rounded-xl border bg-white px-3 py-2 text-left transition-colors ${
+                statusFilter === 'ALL'
+                  ? 'border-blue-600 ring-2 ring-blue-600/15 bg-blue-50/30'
+                  : 'border-slate-200/90 hover:border-slate-300'
+              }`}
+            >
+              <p className="truncate text-[11px] font-semibold text-slate-500">Order Terbaru</p>
+              <div className="flex items-baseline justify-between gap-1.5">
+                <p className="font-mono text-lg font-extrabold leading-none tabular-nums text-slate-900">
+                  {orderSummary.total || orders.length}
+                </p>
+                <span className="truncate text-[10px] font-medium text-slate-400">semua status</span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStatusFilter('PENDING')}
+              className={`flex w-full flex-col justify-between gap-1 rounded-xl border bg-white px-3 py-2 text-left transition-colors ${
+                statusFilter === 'PENDING'
+                  ? 'border-red-600 ring-2 ring-red-600/15 bg-red-50/30'
+                  : 'border-slate-200/90 hover:border-slate-300'
+              }`}
+            >
+              <p className="truncate text-[11px] font-semibold text-slate-500">Order Pending</p>
+              <div className="flex items-baseline justify-between gap-1.5">
+                <p className="font-mono text-lg font-extrabold leading-none tabular-nums text-red-600">
+                  {pendingCount}
+                </p>
+                <span className="truncate text-[10px] font-medium text-slate-400">
+                  {pendingCount > 0 ? 'perlu approve' : 'antrean kosong'}
+                </span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStatusFilter('APPROVED')}
+              className={`flex w-full flex-col justify-between gap-1 rounded-xl border bg-white px-3 py-2 text-left transition-colors ${
+                statusFilter === 'APPROVED'
+                  ? 'border-emerald-600 ring-2 ring-emerald-600/15 bg-emerald-50/30'
+                  : 'border-slate-200/90 hover:border-slate-300'
+              }`}
+            >
+              <p className="truncate text-[11px] font-semibold text-slate-500">Disetujui</p>
+              <div className="flex items-baseline justify-between gap-1.5">
+                <p className="font-mono text-lg font-extrabold leading-none tabular-nums text-emerald-700">
+                  {orderSummary.approved}
+                </p>
+                <span className="truncate text-[10px] font-medium text-slate-400">approved</span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStatusFilter('REJECTED')}
+              className={`flex w-full flex-col justify-between gap-1 rounded-xl border bg-white px-3 py-2 text-left transition-colors ${
+                statusFilter === 'REJECTED' || statusFilter === 'EXPIRED'
+                  ? 'border-amber-600 ring-2 ring-amber-600/15 bg-amber-50/30'
+                  : 'border-slate-200/90 hover:border-slate-300'
+              }`}
+            >
+              <p className="truncate text-[11px] font-semibold text-slate-500">Ditolak / Expired</p>
+              <div className="flex items-baseline justify-between gap-1.5">
+                <p className="font-mono text-lg font-extrabold leading-none tabular-nums text-amber-700">
+                  {orderSummary.closed}
+                </p>
+                <span className="truncate text-[10px] font-medium text-slate-400">dibatalkan</span>
+              </div>
+            </button>
+
+            <div className="col-span-2 flex w-full flex-col justify-between gap-1 rounded-xl border border-slate-200/90 bg-white px-3 py-2 sm:col-span-1">
+              <p className="truncate text-[11px] font-semibold text-slate-500">Omzet Disetujui</p>
+              <div className="flex items-baseline justify-between gap-1.5">
+                <p className="truncate font-mono text-base font-extrabold leading-none tabular-nums text-blue-700">
+                  {formatIDR(orderSummary.revenueIdr)}
+                </p>
+                <span className="truncate text-[10px] font-medium text-slate-400">terverifikasi</span>
               </div>
             </div>
           </div>
 
-          {orders.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
-              Belum ada order untuk filter ini.
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="text-base font-bold text-slate-900">Daftar Order Pembelian Coin</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => loadData(statusFilter, true)}
+                  disabled={loading}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 whitespace-nowrap shrink-0"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+                  Segarkan
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExpireStaleOrders}
+                  disabled={expiringOrders}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 whitespace-nowrap shrink-0"
+                >
+                  <Clock className="h-3.5 w-3.5 text-amber-600" />
+                  {expiringOrders ? 'Memeriksa...' : 'Bersihkan Order >24 Jam'}
+                </button>
+                <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+                  {(['ALL', 'PENDING', 'APPROVED', 'REJECTED', 'EXPIRED'] as const).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => setStatusFilter(st)}
+                      className={`min-h-[36px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                        statusFilter === st
+                          ? 'bg-blue-700 text-white'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {st === 'ALL' ? 'Semua' : st}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {orders.map((ord) => {
-                const isPending = ord.status === 'PENDING';
-                const isBusy = processingOrderId === ord.id;
-                return (
-                  <div
-                    key={ord.id}
-                    className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between"
-                  >
+
+            {orders.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
+                Belum ada order untuk filter ini.
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {orders.map((ord) => {
+                  const isPending = ord.status === 'PENDING';
+                  const isBusy = processingOrderId === ord.id;
+                  return (
+                    <div
+                      key={ord.id}
+                      className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between"
+                    >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-sm font-bold text-slate-900">
@@ -775,18 +838,19 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
             </div>
           )}
 
-          {hasMoreOrders && (
-            <div className="mt-4 flex justify-center">
-              <button
-                type="button"
-                onClick={() => loadData(statusFilter, false)}
-                disabled={loading}
-                className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                {loading ? 'Memuat...' : 'Muat 20 Order Berikutnya'}
-              </button>
-            </div>
-          )}
+            {hasMoreOrders && (
+              <div className="mt-4 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => loadData(statusFilter, false)}
+                  disabled={loading}
+                  className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  {loading ? 'Memuat...' : 'Muat 20 Order Berikutnya'}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -1208,8 +1272,10 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
                   className="mt-0.5 h-4 w-4 rounded border-slate-300 text-red-600"
                 />
                 <span>
-                  <strong className="block text-slate-900">Aktifkan Maintenance Mode (Global Kill-Switch)</strong>
-                  Menghentikan seluruh transaksi & order client secara instan dari sisi server.
+                  <strong className="block text-slate-900">
+                    Aktifkan Maintenance Mode (Global Kill-Switch — Transaksi Client Dibebaskan)
+                  </strong>
+                  Selama maintenance berlangsung, seluruh transaksi & ekspor client tetap berjalan tanpa hambatan dan bebas potongan coin (0 coin).
                 </span>
               </label>
 
@@ -1255,67 +1321,118 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
             </button>
           </form>
 
-          <form
-            onSubmit={handleSaveCredentials}
-            className="h-fit space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
-                <KeyRound className="h-4 w-4" />
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-700 text-white">
+                  <Bell className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">
+                    Pengaturan Notifikasi Order Masuk
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Kontrol izin notifikasi sistem APK/Browser dan nada peringatan saat order baru masuk.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-base font-bold text-slate-900">Ubah Username & Password Admin</h2>
-                <p className="text-xs text-slate-500">
-                  Wajib memverifikasi password lama sebelum menyimpan hash baru.
-                </p>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleEnableApkNotifications}
+                  className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    notifPerm === 'granted'
+                      ? 'border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <Bell className="h-4 w-4" />
+                  {notifPerm === 'granted' ? 'Notif APK / Browser Aktif' : 'Aktifkan Notif APK / Browser'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSoundEnabled((prev) => !prev)}
+                  aria-label={soundEnabled ? 'Matikan suara notifikasi' : 'Nyalakan suara notifikasi'}
+                  className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    soundEnabled
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                      : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  {soundEnabled ? (
+                    <Volume2 className="h-4 w-4 text-emerald-700" />
+                  ) : (
+                    <VolumeX className="h-4 w-4 text-slate-400" />
+                  )}
+                  <span>{soundEnabled ? 'Suara Peringatan: ON' : 'Suara Peringatan: OFF'}</span>
+                </button>
               </div>
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Password Lama</label>
-              <input
-                type="password"
-                required
-                value={oldPassword}
-                onChange={(e) => setOldPassword(e.target.value)}
-                className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Username Baru</label>
-              <input
-                type="text"
-                required
-                minLength={3}
-                value={newUsername}
-                onChange={(e) => setNewUsername(e.target.value)}
-                className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Password Baru (minimal 6 karakter)
-              </label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={savingCreds}
-              className="min-h-[44px] w-full rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            <form
+              onSubmit={handleSaveCredentials}
+              className="h-fit space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
             >
-              {savingCreds ? 'Memperbarui...' : 'Perbarui Kredensial Admin'}
-            </button>
-          </form>
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
+                  <KeyRound className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">Ubah Username & Password Admin</h2>
+                  <p className="text-xs text-slate-500">
+                    Wajib memverifikasi password lama sebelum menyimpan hash baru.
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Password Lama</label>
+                <input
+                  type="password"
+                  required
+                  value={oldPassword}
+                  onChange={(e) => setOldPassword(e.target.value)}
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Username Baru</label>
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  value={newUsername}
+                  onChange={(e) => setNewUsername(e.target.value)}
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Password Baru (minimal 6 karakter)
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingCreds}
+                className="min-h-[44px] w-full rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+              >
+                {savingCreds ? 'Memperbarui...' : 'Perbarui Kredensial Admin'}
+              </button>
+            </form>
+          </div>
         </div>
       )}
       {/* POP-UP NOTIFIKASI ORDER MASUK (WEB & ANDROID APK) */}

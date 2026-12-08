@@ -34,24 +34,6 @@ export const OrderAnalyticsChart: React.FC<OrderAnalyticsChartProps> = ({
 
   const buckets = granularity === 'weekly' ? weeklyOrders : monthlyOrders;
 
-  const summary = useMemo(() => {
-    return buckets.reduce(
-      (acc, b) => ({
-        total: acc.total + b.total,
-        approved: acc.approved + b.approved,
-        pending: acc.pending + b.pending,
-        other: acc.other + b.other,
-        revenue: acc.revenue + b.revenue_idr,
-      }),
-      { total: 0, approved: 0, pending: 0, other: 0, revenue: 0 }
-    );
-  }, [buckets]);
-
-  const approvalRate = useMemo(() => {
-    if (summary.total === 0) return 0;
-    return Math.round((summary.approved / summary.total) * 100);
-  }, [summary]);
-
   const activeIndex = useMemo(() => {
     if (buckets.length === 0) return null;
     if (hoveredIdx !== null && buckets[hoveredIdx]) return hoveredIdx;
@@ -150,131 +132,81 @@ export const OrderAnalyticsChart: React.FC<OrderAnalyticsChartProps> = ({
 
   return (
     <section
-      aria-label="Grafik Analitik Order Mingguan dan Bulanan"
+      aria-label="Grafik Order Mingguan dan Bulanan"
       className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs"
     >
-      {/* Executive Header */}
-      <div className="flex flex-col gap-4 border-b border-slate-100 bg-linear-to-r from-slate-50/80 via-white to-blue-50/30 px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-white shadow-xs">
-            <BarChart3 className="h-4 w-4" />
-          </span>
-          <div>
-            <h2 className="font-display text-base font-bold tracking-tight text-slate-900">
-              Analitik Order & Performa Omzet
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {granularity === 'weekly'
-                ? 'Agregasi 8 minggu terakhir (Senin–Minggu WIB)'
-                : 'Rekapitulasi performa 6 bulan terakhir (WIB)'}
-              <span aria-hidden="true" className="mx-1.5 text-slate-300">·</span>
-              <span>Tingkat Approve {approvalRate}%</span>
-            </p>
-          </div>
+      {/* Compact 1-Row Switcher Bar */}
+      <div className="flex flex-nowrap items-center justify-between gap-1.5 overflow-x-auto border-b border-slate-100 px-3 py-2 sm:justify-end sm:gap-2 sm:px-5">
+        {/* Metric Switcher: Order vs Omzet */}
+        <div
+          role="group"
+          aria-label="Mode Metrik Grafik"
+          className="inline-flex shrink-0 items-center rounded-lg border border-slate-200/90 bg-slate-100/85 p-0.5"
+        >
+          <button
+            type="button"
+            onClick={() => setMetricMode('orders')}
+            className={`inline-flex h-[28px] items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all whitespace-nowrap shrink-0 sm:px-2.5 ${
+              metricMode === 'orders'
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <TrendingUp className="h-3 w-3 shrink-0" />
+            Order
+          </button>
+          <button
+            type="button"
+            onClick={() => setMetricMode('revenue')}
+            className={`inline-flex h-[28px] items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all whitespace-nowrap shrink-0 sm:px-2.5 ${
+              metricMode === 'revenue'
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Coins className="h-3 w-3 shrink-0" />
+            Omzet
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Metric Switcher: Order vs Omzet */}
-          <div
-            role="group"
-            aria-label="Mode Metrik Grafik"
-            className="inline-flex rounded-xl border border-slate-200 bg-slate-100/90 p-1"
+        {/* Period Switcher: Mingguan vs Bulanan */}
+        <div
+          role="tablist"
+          aria-label="Periode Grafik Order"
+          className="inline-flex shrink-0 items-center rounded-lg border border-slate-200/90 bg-slate-100/85 p-0.5"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={granularity === 'weekly'}
+            onClick={() => handleGranularityChange('weekly')}
+            className={`inline-flex h-[28px] items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all whitespace-nowrap shrink-0 sm:px-2.5 ${
+              granularity === 'weekly'
+                ? 'bg-white text-blue-700 shadow-xs ring-1 ring-slate-200/70'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
-            <button
-              type="button"
-              onClick={() => setMetricMode('orders')}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition-all whitespace-nowrap ${
-                metricMode === 'orders'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <TrendingUp className="h-3.5 w-3.5" />
-              Order
-            </button>
-            <button
-              type="button"
-              onClick={() => setMetricMode('revenue')}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition-all whitespace-nowrap ${
-                metricMode === 'revenue'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Coins className="h-3.5 w-3.5" />
-              Omzet
-            </button>
-          </div>
-
-          {/* Period Switcher: Mingguan vs Bulanan */}
-          <div
-            role="tablist"
-            aria-label="Periode Grafik Order"
-            className="inline-flex rounded-xl border border-slate-200 bg-slate-100/90 p-1"
+            <CalendarDays className="h-3 w-3 shrink-0" />
+            Per Minggu
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={granularity === 'monthly'}
+            onClick={() => handleGranularityChange('monthly')}
+            className={`inline-flex h-[28px] items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all whitespace-nowrap shrink-0 sm:px-2.5 ${
+              granularity === 'monthly'
+                ? 'bg-white text-blue-700 shadow-xs ring-1 ring-slate-200/70'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={granularity === 'weekly'}
-              onClick={() => handleGranularityChange('weekly')}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition-all whitespace-nowrap ${
-                granularity === 'weekly'
-                  ? 'bg-white text-blue-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <CalendarDays className="h-3.5 w-3.5" />
-              Per Minggu
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={granularity === 'monthly'}
-              onClick={() => handleGranularityChange('monthly')}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition-all whitespace-nowrap ${
-                granularity === 'monthly'
-                  ? 'bg-white text-blue-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <BarChart3 className="h-3.5 w-3.5" />
-              Per Bulan
-            </button>
-          </div>
+            <BarChart3 className="h-3 w-3 shrink-0" />
+            Per Bulan
+          </button>
         </div>
       </div>
 
-      <div className="p-5 sm:p-6">
-        {/* Compact Inline Summary Figures */}
-        <div className="mb-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5">
-            <p className="text-[11px] font-medium text-slate-500">
-              {granularity === 'weekly' ? 'Total 8 Minggu' : 'Total 6 Bulan'}
-            </p>
-            <p className="mt-0.5 font-mono text-base font-bold tabular-nums text-slate-900">
-              {summary.total} Order
-            </p>
-          </div>
-          <div className="rounded-xl border border-blue-200/70 bg-blue-50/40 px-3.5 py-2.5">
-            <p className="text-[11px] font-medium text-blue-700">Order Disetujui</p>
-            <p className="mt-0.5 font-mono text-base font-bold tabular-nums text-blue-800">
-              {summary.approved} Order
-            </p>
-          </div>
-          <div className="rounded-xl border border-red-200/70 bg-red-50/40 px-3.5 py-2.5">
-            <p className="text-[11px] font-medium text-red-700">Pending / Batal</p>
-            <p className="mt-0.5 font-mono text-base font-bold tabular-nums text-red-700">
-              {summary.pending} · {summary.other}
-            </p>
-          </div>
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5">
-            <p className="text-[11px] font-medium text-slate-500">Total Omzet</p>
-            <p className="mt-0.5 font-mono text-base font-bold tabular-nums text-slate-900">
-              {formatIDR(summary.revenue)}
-            </p>
-          </div>
-        </div>
-
+      <div className="p-4 sm:p-5">
         {/* Interactive SVG Canvas */}
         <div className="relative w-full overflow-x-auto">
           <svg

@@ -37,7 +37,7 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({ onLoginSuccess }
           <div className="h-40 w-40 overflow-hidden rounded-2xl bg-slate-50 sm:h-48 sm:w-48">
             <img
               src="/assets/aistudio/Gemini_Generated_Image_au5s1bau5s1bau5s_1f15be80.jfif"
-              alt="Logo Coin Server Mahika Tech"
+              alt="Logo Mahika Tech (Server Koin)"
               className="h-full w-full scale-[1.48] object-cover object-center"
             />
           </div>
@@ -49,8 +49,8 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({ onLoginSuccess }
           aria-hidden="true"
           className="mt-1.5 h-0.5 w-16 rounded-full bg-gradient-to-r from-blue-700 to-red-600"
         />
-        <p className="mt-1.5 text-xs font-medium text-slate-500">
-          Coin Server Management Console
+        <p className="mt-1.5 text-xs font-semibold text-slate-600">
+          (Server Koin)
         </p>
       </div>
 

@@ -55,7 +55,7 @@ export const PWAInstallButton: React.FC = () => {
               </div>
               <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
                 1. Ketuk tombol <strong>Bagikan (Share)</strong> di Safari.<br />
-                2. Gulir ke bawah lalu pilih <strong>Tambahkan ke Layar Utama</strong> untuk memasang ikon Coin Server Mahika Tech.
+                2. Gulir ke bawah lalu pilih <strong>Tambahkan ke Layar Utama</strong> untuk memasang ikon Mahika Tech (Server Koin).
               </p>
               <button
                 type="button"
