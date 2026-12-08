@@ -20,9 +20,9 @@ import type {
   OrderStatus,
 } from './types';
 
-const PACKAGES_CACHE_KEY = 'cs_packages_cache_v2';
+const PACKAGES_CACHE_KEY = 'cs_packages_cache_v3';
 const PACKAGES_CACHE_TTL_MS = 5 * 60 * 1000;
-const DASHBOARD_CACHE_KEY = 'cs_dashboard_cache_v2';
+const DASHBOARD_CACHE_KEY = 'cs_dashboard_cache_v3';
 const DASHBOARD_CACHE_TTL_MS = 2 * 60 * 1000;
 const CLIENT_CLOUD_SNAPSHOT_KEY = 'cs_client_cloud_snapshot_v1';
 const CLIENT_SYNC_TICK_KEY = 'cs_client_sync_tick_v1';
@@ -393,19 +393,40 @@ export async function fetchActivePackages(forceRefresh = false): Promise<CoinPac
     pkgs = await callRpc<CoinPackage[]>('rpc_public_get_packages');
   }
 
-  writeLocalCache(PACKAGES_CACHE_KEY, pkgs, PACKAGES_CACHE_TTL_MS);
-  writeClientCloudSnapshot({ packages: pkgs, synced_at: new Date().toISOString() });
-  return pkgs;
+  const list = Array.isArray(pkgs) ? pkgs : [];
+  writeLocalCache(PACKAGES_CACHE_KEY, list, PACKAGES_CACHE_TTL_MS);
+  writeClientCloudSnapshot({ packages: list, synced_at: new Date().toISOString() });
+  return list;
 }
 
 export async function getClientStatus(
   noWa: string,
   overrideSignature?: string
 ): Promise<ClientStatusResponse> {
-  const res = await callRpc<ClientStatusResponse>('rpc_client_get_status', {
+  const raw = await callRpc<Partial<ClientStatusResponse> | null>('rpc_client_get_status', {
     p_no_wa: noWa,
     p_app_signature: overrideSignature ?? APP_SIGNATURE,
   });
+
+  if (!raw || !raw.client) {
+    throw new Error('Respons status akun dari server tidak lengkap. Coba muat ulang.');
+  }
+
+  const res: ClientStatusResponse = {
+    client: raw.client,
+    payment_info: raw.payment_info || {
+      admin_wa: '081234567890',
+      bank_name: '-',
+      bank_account_no: '-',
+      bank_account_name: '-',
+      qr_code_url: '',
+      default_free_coins: 300,
+      default_cadangan_coins: 100,
+    },
+    recent_orders: Array.isArray(raw.recent_orders) ? raw.recent_orders : [],
+    server_time_jakarta: raw.server_time_jakarta || '',
+    maintenance_mode: Boolean(raw.maintenance_mode ?? raw.client.maintenance_mode),
+  };
 
   const prevSnapshot = readClientCloudSnapshot();
   const nextVersion = res.payment_info?.config_updated_at || '';
@@ -455,46 +476,95 @@ export async function getClientLogs(
   offset = 0,
   overrideSignature?: string
 ): Promise<CoinLog[]> {
-  return callRpc<CoinLog[]>('rpc_client_get_logs', {
+  const rows = await callRpc<CoinLog[] | null>('rpc_client_get_logs', {
     p_no_wa: noWa,
     p_limit: limit,
     p_offset: offset,
     p_app_signature: overrideSignature ?? APP_SIGNATURE,
   });
+  return Array.isArray(rows) ? rows : [];
 }
 
 export async function adminLogin(username: string, password: string): Promise<AdminSession> {
-  return callRpc<AdminSession>('rpc_admin_login', {
+  const session = await callRpc<Partial<AdminSession> | null>('rpc_admin_login', {
     p_username: username,
     p_password: password,
   });
+  if (!session || typeof session.token !== 'string' || session.token.length < 16) {
+    throw new Error('Respons login server tidak valid. Pastikan koneksi server aktif.');
+  }
+  return {
+    token: session.token,
+    username: typeof session.username === 'string' && session.username ? session.username : username,
+    expires_at: typeof session.expires_at === 'string' ? session.expires_at : '',
+  };
 }
+
+const DEFAULT_SERVER_SETTINGS: AdminOverviewResponse['settings'] = {
+  server_code: 'SRV-CSH-2026-MAIN',
+  admin_wa: '081234567890',
+  bank_name: 'BCA',
+  bank_account_no: '-',
+  bank_account_name: 'Mahika Tech',
+  qr_code_url: '',
+  default_free_coins: 300,
+  default_cadangan_coins: 100,
+  maintenance_mode: false,
+  block_unauthorized_client: false,
+  client_app_signature: APP_SIGNATURE,
+};
 
 export async function adminGetOverview(token: string): Promise<AdminOverviewResponse> {
-  return callRpc<AdminOverviewResponse>('rpc_admin_get_overview', {}, token);
+  const raw = await callRpc<Partial<AdminOverviewResponse> | null>(
+    'rpc_admin_get_overview',
+    {},
+    token
+  );
+  return {
+    pending_count: Number(raw?.pending_count || 0),
+    total_server_purchase_units: Number(raw?.total_server_purchase_units || 0),
+    settings: {
+      ...DEFAULT_SERVER_SETTINGS,
+      ...(raw?.settings || {}),
+    },
+    packages: Array.isArray(raw?.packages) ? raw.packages : [],
+    clients: Array.isArray(raw?.clients) ? raw.clients : [],
+  };
 }
 
-function getJakartaYmdParts(date = new Date()): { ymd: string; ym: string } {
-  const formatted = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date);
-  return {
-    ymd: formatted,
-    ym: formatted.slice(0, 7),
-  };
+function getJakartaYmdParts(dateInput: Date | string = new Date()): { ymd: string; ym: string } {
+  const dateObj = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  const safeDate = Number.isNaN(dateObj.getTime()) ? new Date() : dateObj;
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Jakarta',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(safeDate);
+    const year = parts.find((p) => p.type === 'year')?.value;
+    const month = parts.find((p) => p.type === 'month')?.value;
+    const day = parts.find((p) => p.type === 'day')?.value;
+    if (year && month && day) {
+      return { ymd: `${year}-${month}-${day}`, ym: `${year}-${month}` };
+    }
+  } catch {
+    // Fallback manual WIB (UTC+7) jika Intl timezone tidak tersedia
+  }
+  const wib = new Date(safeDate.getTime() + 7 * 60 * 60 * 1000);
+  const ymd = wib.toISOString().slice(0, 10);
+  return { ymd, ym: ymd.slice(0, 7) };
 }
 
 function buildOrderChartBuckets(orders: CoinOrder[]): {
   weekly_orders: OrderChartBucket[];
   monthly_orders: OrderChartBucket[];
 } {
+  const safeOrders = Array.isArray(orders) ? orders : [];
   const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const { ymd: todayJakarta } = getJakartaYmdParts();
   const [ty, tm, td] = todayJakarta.split('-').map(Number);
-  const todayUtcDate = new Date(Date.UTC(ty, tm - 1, td));
+  const todayUtcDate = new Date(Date.UTC(ty || 2026, (tm || 1) - 1, td || 1));
   const dow = todayUtcDate.getUTCDay();
   const diffToMonday = dow === 0 ? 6 : dow - 1;
   const curWeekStart = new Date(todayUtcDate.getTime() - diffToMonday * 86400000);
@@ -509,8 +579,8 @@ function buildOrderChartBuckets(orders: CoinOrder[]): {
     const wStartStr = wStart.toISOString().slice(0, 10);
     const wEndExclStr = new Date(wStart.getTime() + 7 * 86400000).toISOString().slice(0, 10);
 
-    const matching = orders.filter((o) => {
-      const ordYmd = getJakartaYmdParts(new Date(o.created_at)).ymd;
+    const matching = safeOrders.filter((o) => {
+      const ordYmd = getJakartaYmdParts(o?.created_at || new Date()).ymd;
       return ordYmd >= wStartStr && ordYmd < wEndExclStr;
     });
 
@@ -530,10 +600,10 @@ function buildOrderChartBuckets(orders: CoinOrder[]): {
 
   const monthly_orders: OrderChartBucket[] = [];
   for (let i = 5; i >= 0; i--) {
-    const mDate = new Date(Date.UTC(ty, tm - 1 - i, 1));
+    const mDate = new Date(Date.UTC(ty || 2026, (tm || 1) - 1 - i, 1));
     const mKey = `${mDate.getUTCFullYear()}-${String(mDate.getUTCMonth() + 1).padStart(2, '0')}`;
-    const matching = orders.filter(
-      (o) => getJakartaYmdParts(new Date(o.created_at)).ym === mKey
+    const matching = safeOrders.filter(
+      (o) => getJakartaYmdParts(o?.created_at || new Date()).ym === mKey
     );
     const shortYear = String(mDate.getUTCFullYear()).slice(-2);
     monthly_orders.push({
@@ -553,6 +623,55 @@ function buildOrderChartBuckets(orders: CoinOrder[]): {
   return { weekly_orders, monthly_orders };
 }
 
+function normalizeDashboardResponse(raw: unknown): AdminDashboardResponse {
+  const obj = raw && typeof raw === 'object' ? (raw as Partial<AdminDashboardResponse>) : {};
+  const clients = Array.isArray(obj.clients) ? obj.clients : [];
+  const recentOrders = Array.isArray(obj.recent_orders) ? obj.recent_orders : [];
+  const fallbackBuckets = buildOrderChartBuckets(recentOrders);
+
+  const weeklyOrders =
+    Array.isArray(obj.weekly_orders) && obj.weekly_orders.length > 0
+      ? obj.weekly_orders
+      : fallbackBuckets.weekly_orders;
+  const monthlyOrders =
+    Array.isArray(obj.monthly_orders) && obj.monthly_orders.length > 0
+      ? obj.monthly_orders
+      : fallbackBuckets.monthly_orders;
+
+  const rawStats =
+    obj.stats && typeof obj.stats === 'object' ? obj.stats : ({} as Partial<AdminDashboardResponse['stats']>);
+  const approvedOrders = recentOrders.filter((o) => o.status === 'APPROVED');
+
+  return {
+    stats: {
+      total_customers: Number(rawStats.total_customers ?? clients.length ?? 0),
+      active_customers: Number(
+        rawStats.active_customers ??
+          clients.filter((c) => !c.is_blocked && !c.stop_next_day).length ??
+          0
+      ),
+      active_unlimited: Number(rawStats.active_unlimited ?? 0),
+      low_coin_count: Number(rawStats.low_coin_count ?? 0),
+      blocked_or_stopped_count: Number(rawStats.blocked_or_stopped_count ?? 0),
+      pending_orders_count: Number(
+        rawStats.pending_orders_count ??
+          recentOrders.filter((o) => o.status === 'PENDING').length ??
+          0
+      ),
+      approved_orders_count: Number(rawStats.approved_orders_count ?? approvedOrders.length ?? 0),
+      approved_revenue_idr: Number(
+        rawStats.approved_revenue_idr ??
+          approvedOrders.reduce((acc, o) => acc + (Number(o.amount_idr) || 0), 0)
+      ),
+      total_server_units: Number(rawStats.total_server_units ?? 0),
+    },
+    weekly_orders: weeklyOrders,
+    monthly_orders: monthlyOrders,
+    clients,
+    recent_orders: recentOrders,
+  };
+}
+
 async function buildDashboardFromLegacyRpcs(token: string): Promise<AdminDashboardResponse> {
   // Optimasi egress: tarik maks 1 batch (30 client terbaru & 50 order terbaru) dalam paralel
   const [custRes, ordRes] = await Promise.all([
@@ -560,10 +679,10 @@ async function buildDashboardFromLegacyRpcs(token: string): Promise<AdminDashboa
     adminGetOrders(token, 'ALL', 50, 0),
   ]);
 
-  const allClients = custRes.customers;
-  const custStats = custRes.stats;
-  const allOrders = ordRes.orders;
-  const pendingCount = ordRes.pending_count;
+  const allClients = Array.isArray(custRes?.customers) ? custRes.customers : [];
+  const custStats = custRes?.stats;
+  const allOrders = Array.isArray(ordRes?.orders) ? ordRes.orders : [];
+  const pendingCount = Number(ordRes?.pending_count || 0);
 
   const nowMs = Date.now();
   const blockedOrStoppedCount = allClients.filter((c) => c.is_blocked || c.stop_next_day).length;
@@ -627,12 +746,14 @@ export async function adminGetDashboard(
 ): Promise<AdminDashboardResponse> {
   if (!forceRefresh) {
     const cached = readDashboardCache();
-    if (cached) return cached;
+    if (cached && cached.stats && Array.isArray(cached.weekly_orders) && Array.isArray(cached.monthly_orders)) {
+      return normalizeDashboardResponse(cached);
+    }
   }
 
-  let result: AdminDashboardResponse;
+  let rawResult: unknown;
   try {
-    result = await callRpc<AdminDashboardResponse>(
+    rawResult = await callRpc<AdminDashboardResponse>(
       'rpc_admin_get_dashboard',
       { p_include_lists: false },
       token
@@ -642,19 +763,20 @@ export async function adminGetDashboard(
     if (msg.includes('UNAUTHORIZED_ADMIN_SESSION')) throw err;
     if (isMissingRpcError(err)) {
       try {
-        result = await callRpc<AdminDashboardResponse>('rpc_admin_get_dashboard', {}, token);
+        rawResult = await callRpc<AdminDashboardResponse>('rpc_admin_get_dashboard', {}, token);
       } catch (err2) {
         const msg2 = err2 instanceof Error ? err2.message : '';
         if (msg2.includes('UNAUTHORIZED_ADMIN_SESSION')) throw err2;
-        result = await buildDashboardFromLegacyRpcs(token);
+        rawResult = await buildDashboardFromLegacyRpcs(token);
       }
     } else {
-      result = await buildDashboardFromLegacyRpcs(token);
+      rawResult = await buildDashboardFromLegacyRpcs(token);
     }
   }
 
-  writeDashboardCache(result);
-  return result;
+  const normalized = normalizeDashboardResponse(rawResult);
+  writeDashboardCache(normalized);
+  return normalized;
 }
 
 export async function adminGetDashboardMetricItems(
@@ -669,7 +791,7 @@ export async function adminGetDashboardMetricItems(
     }
     const status: OrderStatus = metric === 'pending_orders' ? 'PENDING' : 'APPROVED';
     const res = await adminGetOrders(token, status, 30, 0);
-    return { clients: [], orders: res.orders };
+    return { clients: [], orders: Array.isArray(res?.orders) ? res.orders : [] };
   }
 
   if (preloadedClients.length > 0) {
@@ -682,7 +804,7 @@ export async function adminGetDashboardMetricItems(
   else if (metric === 'low_coin') filter = 'LOW_COIN';
 
   const res = await adminGetCustomers(token, '', filter, 30, 0);
-  return { clients: res.customers, orders: [] };
+  return { clients: Array.isArray(res?.customers) ? res.customers : [], orders: [] };
 }
 
 export async function adminGetOrders(
@@ -691,7 +813,7 @@ export async function adminGetOrders(
   limit = 20,
   offset = 0
 ): Promise<{ pending_count: number; orders: CoinOrder[] }> {
-  return callRpc(
+  const raw = await callRpc<{ pending_count?: number; orders?: CoinOrder[] } | null>(
     'rpc_admin_get_orders',
     {
       p_status: status,
@@ -700,6 +822,10 @@ export async function adminGetOrders(
     },
     token
   );
+  return {
+    pending_count: Number(raw?.pending_count || 0),
+    orders: Array.isArray(raw?.orders) ? raw.orders : [],
+  };
 }
 
 export async function adminApproveOrder(
@@ -927,7 +1053,7 @@ export async function adminGetCustomers(
   limit = 20,
   offset = 0
 ): Promise<AdminCustomersResponse> {
-  return callRpc<AdminCustomersResponse>(
+  const raw = await callRpc<Partial<AdminCustomersResponse> | null>(
     'rpc_admin_get_customers',
     {
       p_search: search,
@@ -937,6 +1063,17 @@ export async function adminGetCustomers(
     },
     token
   );
+  const customers = Array.isArray(raw?.customers) ? raw.customers : [];
+  return {
+    stats: raw?.stats || {
+      total_customers: customers.length,
+      active_unlimited: 0,
+      low_coin_count: 0,
+      blocked_count: 0,
+      total_server_units: 0,
+    },
+    customers,
+  };
 }
 
 export async function adminUpsertCustomer(
@@ -1029,11 +1166,19 @@ export async function adminGetCustomerDetail(
   token: string,
   noWa: string
 ): Promise<AdminCustomerDetailResponse> {
-  return callRpc<AdminCustomerDetailResponse>(
+  const raw = await callRpc<Partial<AdminCustomerDetailResponse> | null>(
     'rpc_admin_get_customer_detail',
     { p_no_wa: noWa },
     token
   );
+  if (!raw || !raw.customer) {
+    throw new Error('Data detail pelanggan tidak ditemukan.');
+  }
+  return {
+    customer: raw.customer,
+    orders: Array.isArray(raw.orders) ? raw.orders : [],
+    logs: Array.isArray(raw.logs) ? raw.logs : [],
+  };
 }
 
 export async function compressQrImageToDataUrl(file: File): Promise<{

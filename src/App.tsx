@@ -17,15 +17,11 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AdminLoginView } from './components/AdminLoginView';
-import type { AdminTab } from './components/AdminServerConsole';
+import { AdminServerConsole, type AdminTab } from './components/AdminServerConsole';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import type { AdminSession } from './lib/types';
-import { normalizeWhatsApp } from './lib/wa';
 
-const AdminServerConsole = lazy(() =>
-  import('./components/AdminServerConsole').then((m) => ({ default: m.AdminServerConsole }))
-);
 const ClientDashboardView = lazy(() =>
   import('./components/ClientDashboardView').then((m) => ({ default: m.ClientDashboardView }))
 );
@@ -138,6 +134,28 @@ export default function App() {
 
   useEffect(() => {
     clearLegacyClientWaStorage();
+    // Di APK Capacitor native WebView, nonaktifkan Service Worker PWA agar chunk lama tidak bentrok setelah update APK
+    try {
+      const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+      if (cap?.isNativePlatform?.() && 'serviceWorker' in navigator) {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => {
+            regs.forEach((reg) => reg.unregister().catch(() => {}));
+          })
+          .catch(() => {});
+        if ('caches' in window) {
+          caches
+            .keys()
+            .then((names) => {
+              names.forEach((name) => caches.delete(name).catch(() => {}));
+            })
+            .catch(() => {});
+        }
+      }
+    } catch {
+      // Abaikan
+    }
     const goOnline = () => setIsOnline(true);
     const goOffline = () => setIsOnline(false);
     window.addEventListener('online', goOnline);
@@ -574,6 +592,7 @@ export default function App() {
                   {!adminSession ? (
                     <AdminLoginView
                       onLoginSuccess={(s) => {
+                        if (!s || typeof s.token !== 'string' || s.token.length < 16) return;
                         try {
                           localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify(s));
                         } catch {

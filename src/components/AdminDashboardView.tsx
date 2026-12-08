@@ -132,7 +132,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         setData(res);
         setLazyClients({});
         setLazyOrders({});
-        onPendingCountSync?.(res.stats.pending_orders_count);
+        onPendingCountSync?.(res?.stats?.pending_orders_count ?? 0);
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Gagal memuat ringkasan dashboard.';
         if (msg.includes('UNAUTHORIZED_ADMIN_SESSION')) {
@@ -177,23 +177,31 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     if (!data) return;
 
     const meta = METRIC_META[metric];
+    const dataClients = Array.isArray(data.clients) ? data.clients : [];
+    const dataOrders = Array.isArray(data.recent_orders) ? data.recent_orders : [];
     if (meta.kind === 'clients') {
-      if (data.clients.length === 0 && !lazyClients[metric]) {
+      if (dataClients.length === 0 && !lazyClients[metric]) {
         setListLoading(true);
         try {
           const res = await adminGetDashboardMetricItems(token, metric);
-          setLazyClients((prev) => ({ ...prev, [metric]: res.clients }));
+          setLazyClients((prev) => ({
+            ...prev,
+            [metric]: Array.isArray(res?.clients) ? res.clients : [],
+          }));
         } catch (err) {
           onAuthError(err);
         } finally {
           setListLoading(false);
         }
       }
-    } else if (data.recent_orders.length === 0 && !lazyOrders[metric]) {
+    } else if (dataOrders.length === 0 && !lazyOrders[metric]) {
       setListLoading(true);
       try {
         const res = await adminGetDashboardMetricItems(token, metric);
-        setLazyOrders((prev) => ({ ...prev, [metric]: res.orders }));
+        setLazyOrders((prev) => ({
+          ...prev,
+          [metric]: Array.isArray(res?.orders) ? res.orders : [],
+        }));
       } catch (err) {
         onAuthError(err);
       } finally {
@@ -280,7 +288,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     const meta = METRIC_META[selectedMetric];
     if (meta.kind !== 'clients') return [];
 
-    let list = data.clients.length > 0 ? data.clients : lazyClients[selectedMetric] || [];
+    const dataClients = Array.isArray(data.clients) ? data.clients : [];
+    let list = dataClients.length > 0 ? dataClients : lazyClients[selectedMetric] || [];
     switch (selectedMetric) {
       case 'active_customers':
         list = list.filter((c) => !c.is_blocked && !c.stop_next_day);
@@ -300,12 +309,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
     const q = searchQuery.trim().toLowerCase();
     if (!q) return list;
-    return list.filter(
-      (c) =>
-        c.no_wa.toLowerCase().includes(q) ||
-        formatWhatsAppDisplay(c.no_wa).toLowerCase().includes(q) ||
+    return list.filter((c) => {
+      const wa = c.no_wa || '';
+      return (
+        wa.toLowerCase().includes(q) ||
+        formatWhatsAppDisplay(wa).toLowerCase().includes(q) ||
         (c.customer_name || '').toLowerCase().includes(q)
-    );
+      );
+    });
   }, [data, selectedMetric, searchQuery, lazyClients]);
 
   const filteredOrders: CoinOrder[] = useMemo(() => {
@@ -313,20 +324,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     const meta = METRIC_META[selectedMetric];
     if (meta.kind !== 'orders') return [];
 
-    const source =
-      data.recent_orders.length > 0 ? data.recent_orders : lazyOrders[selectedMetric] || [];
+    const dataOrders = Array.isArray(data.recent_orders) ? data.recent_orders : [];
+    const source = dataOrders.length > 0 ? dataOrders : lazyOrders[selectedMetric] || [];
     const targetStatus = selectedMetric === 'pending_orders' ? 'PENDING' : 'APPROVED';
     const list = source.filter((o) => o.status === targetStatus);
 
     const q = searchQuery.trim().toLowerCase();
     if (!q) return list;
-    return list.filter(
-      (o) =>
-        o.order_code.toLowerCase().includes(q) ||
-        o.package_name.toLowerCase().includes(q) ||
-        o.no_wa.toLowerCase().includes(q) ||
-        formatWhatsAppDisplay(o.no_wa).toLowerCase().includes(q)
-    );
+    return list.filter((o) => {
+      const wa = o.no_wa || '';
+      return (
+        (o.order_code || '').toLowerCase().includes(q) ||
+        (o.package_name || '').toLowerCase().includes(q) ||
+        wa.toLowerCase().includes(q) ||
+        formatWhatsAppDisplay(wa).toLowerCase().includes(q)
+      );
+    });
   }, [data, selectedMetric, searchQuery, lazyOrders]);
 
   const toneClasses: Record<
@@ -689,8 +702,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {/* Weekly & Monthly Order Analytics Chart */}
       {data && (
         <OrderAnalyticsChart
-          weeklyOrders={data.weekly_orders}
-          monthlyOrders={data.monthly_orders}
+          weeklyOrders={Array.isArray(data.weekly_orders) ? data.weekly_orders : []}
+          monthlyOrders={Array.isArray(data.monthly_orders) ? data.monthly_orders : []}
         />
       )}
     </div>

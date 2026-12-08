@@ -36,6 +36,21 @@ export const AdminConnectionsView: React.FC<AdminConnectionsViewProps> = ({
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  const safeClients = Array.isArray(clients) ? clients : [];
+  const safeSettings: ServerSettings = settings || {
+    server_code: 'SRV-CSH-2026-MAIN',
+    admin_wa: '081234567890',
+    bank_name: 'BCA',
+    bank_account_no: '-',
+    bank_account_name: 'Mahika Tech',
+    qr_code_url: '',
+    default_free_coins: 300,
+    default_cadangan_coins: 100,
+    maintenance_mode: false,
+    block_unauthorized_client: false,
+    client_app_signature: 'CS-WEB-APK-2026-SIG',
+  };
+
   const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim();
   const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
   const maskedAnon =
@@ -43,9 +58,9 @@ export const AdminConnectionsView: React.FC<AdminConnectionsViewProps> = ({
       ? `${supabaseAnonKey.slice(0, 12)}...${supabaseAnonKey.slice(-6)}`
       : '(Diatur via VITE_SUPABASE_ANON_KEY di .env)';
 
-  const serverStatusLabel = settings.maintenance_mode
+  const serverStatusLabel = safeSettings.maintenance_mode
     ? 'Maintenance (Transaksi Client Dibebaskan 0 Coin)'
-    : settings.block_unauthorized_client
+    : safeSettings.block_unauthorized_client
     ? 'Blokir Darurat (Validasi Signature Ketat)'
     : 'Aktif (Operasional Normal)';
 
@@ -109,8 +124,8 @@ export const AdminConnectionsView: React.FC<AdminConnectionsViewProps> = ({
 
   const envTemplate = `VITE_SUPABASE_URL="${supabaseUrl || 'https://PROJECT_ID.supabase.co'}"
 VITE_SUPABASE_ANON_KEY="${supabaseAnonKey || 'MASUKKAN_ANON_KEY_PUBLIK_SUPABASE'}"
-VITE_SERVER_CODE="${settings.server_code || 'SRV-CSH-2026-MAIN'}"
-VITE_APP_SIGNATURE="${settings.client_app_signature}"`;
+VITE_SERVER_CODE="${safeSettings.server_code || 'SRV-CSH-2026-MAIN'}"
+VITE_APP_SIGNATURE="${safeSettings.client_app_signature}"`;
 
   const usageSnippet = `import { CoinServerConnector } from './lib/clientConnector';
 
@@ -158,19 +173,19 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
             </div>
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-bold ${
-                settings.maintenance_mode
+                safeSettings.maintenance_mode
                   ? 'text-red-700'
-                  : settings.block_unauthorized_client
+                  : safeSettings.block_unauthorized_client
                   ? 'text-amber-700'
                   : 'text-emerald-700'
               }`}
             >
-              {settings.maintenance_mode ? (
+              {safeSettings.maintenance_mode ? (
                 <ShieldAlert className="h-4 w-4" />
               ) : (
                 <ShieldCheck className="h-4 w-4" />
               )}
-              {settings.maintenance_mode ? 'Maintenance (Bebas Coin)' : settings.block_unauthorized_client ? 'Blokir Darurat' : 'Aktif'}
+              {safeSettings.maintenance_mode ? 'Maintenance (Bebas Coin)' : safeSettings.block_unauthorized_client ? 'Blokir Darurat' : 'Aktif'}
             </span>
           </div>
 
@@ -179,12 +194,12 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
               <div>
                 <p className="text-slate-500">Server ID / Kode Server</p>
                 <p className="mt-0.5 font-mono text-sm font-bold text-slate-900">
-                  {settings.server_code || 'SRV-CSH-2026-MAIN'}
+                  {safeSettings.server_code || 'SRV-CSH-2026-MAIN'}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => handleCopy('srv', settings.server_code || 'SRV-CSH-2026-MAIN')}
+                onClick={() => handleCopy('srv', safeSettings.server_code || 'SRV-CSH-2026-MAIN')}
                 className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700"
               >
                 {copiedKey === 'srv' ? <Check className="h-3 w-3 text-emerald-700" /> : <Copy className="h-3 w-3" />}
@@ -196,12 +211,12 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
               <div>
                 <p className="text-slate-500">Client Access Key (Signature Integritas)</p>
                 <p className="mt-0.5 font-mono text-sm font-bold text-blue-700">
-                  {settings.client_app_signature}
+                  {safeSettings.client_app_signature}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => handleCopy('sig', settings.client_app_signature)}
+                onClick={() => handleCopy('sig', safeSettings.client_app_signature)}
                 className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700"
               >
                 {copiedKey === 'sig' ? <Check className="h-3 w-3 text-emerald-700" /> : <Copy className="h-3 w-3" />}
@@ -232,7 +247,7 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
                 disabled={Boolean(busyAction)}
                 onClick={() => handleQuickKillSwitch(false, false)}
                 className={`min-h-[40px] rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                  !settings.maintenance_mode && !settings.block_unauthorized_client
+                  !safeSettings.maintenance_mode && !safeSettings.block_unauthorized_client
                     ? 'bg-emerald-700 text-white'
                     : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                 }`}
@@ -244,7 +259,7 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
                 disabled={Boolean(busyAction)}
                 onClick={() => handleQuickKillSwitch(false, true)}
                 className={`min-h-[40px] rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                  !settings.maintenance_mode && settings.block_unauthorized_client
+                  !safeSettings.maintenance_mode && safeSettings.block_unauthorized_client
                     ? 'bg-amber-700 text-white'
                     : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                 }`}
@@ -254,15 +269,15 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
               <button
                 type="button"
                 disabled={Boolean(busyAction)}
-                onClick={() => handleQuickKillSwitch(!settings.maintenance_mode, settings.block_unauthorized_client)}
+                onClick={() => handleQuickKillSwitch(!safeSettings.maintenance_mode, safeSettings.block_unauthorized_client)}
                 className={`inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                  settings.maintenance_mode
+                  safeSettings.maintenance_mode
                     ? 'bg-blue-700 text-white'
                     : 'border border-blue-300 bg-white text-blue-700 hover:bg-blue-50'
                 }`}
               >
                 <Power className="h-3.5 w-3.5" />
-                {settings.maintenance_mode ? 'Maintenance: Aktif (0 Coin)' : 'Mode Maintenance (Bebas Coin)'}
+                {safeSettings.maintenance_mode ? 'Maintenance: Aktif (0 Coin)' : 'Mode Maintenance (Bebas Coin)'}
               </button>
             </div>
           </div>
@@ -323,7 +338,7 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
           </p>
         </div>
 
-        {clients.length === 0 ? (
+        {safeClients.length === 0 ? (
           <p className="py-8 text-center text-xs text-slate-500">Belum ada client terhubung.</p>
         ) : (
           <div className="overflow-x-auto">
@@ -339,7 +354,7 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {clients.map((c) => {
+                {safeClients.map((c) => {
                   const total = c.coin_free + c.coin_reguler + c.coin_cadangan;
                   return (
                     <tr key={c.no_wa} className="hover:bg-slate-50/70">

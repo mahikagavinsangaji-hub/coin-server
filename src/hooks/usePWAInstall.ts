@@ -12,11 +12,11 @@ export function usePWAInstall() {
 
   useEffect(() => {
     const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
+      Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches) ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
     setIsInstalled(isStandalone);
 
-    const ua = window.navigator.userAgent.toLowerCase();
+    const ua = (window.navigator?.userAgent || '').toLowerCase();
     setIsIOS(/iphone|ipad|ipod/.test(ua) && !(window as unknown as { MSStream?: unknown }).MSStream);
 
     const handleBeforeInstallPrompt = (e: Event) => {

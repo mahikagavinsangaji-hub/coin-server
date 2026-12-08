@@ -177,7 +177,8 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
 
   const processIncomingPendingOrders = useCallback(
     (candidateOrders: CoinOrder[], totalPending: number, filterUsed: OrderStatus | 'ALL') => {
-      const pendingList = candidateOrders.filter((o) => o.status === 'PENDING');
+      const safeCandidateOrders = Array.isArray(candidateOrders) ? candidateOrders : [];
+      const pendingList = safeCandidateOrders.filter((o) => o?.status === 'PENDING');
       // Jika filter aktif bukan ALL/PENDING, jangan hapus cache ID yang sudah diketahui kecuali pending = 0
       if (totalPending === 0) {
         knownPendingIdsRef.current = new Set();
@@ -222,26 +223,36 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
           adminGetOverview(session.token),
           adminGetOrders(session.token, filter, 20, resetOffset ? 0 : ordersOffset),
         ]);
-        setOverview(ov);
-        setSettingsForm((prev) => prev ?? ov.settings);
-        setPendingCount(ordRes.pending_count);
+        const safeOverview: AdminOverviewResponse = {
+          pending_count: Number(ov?.pending_count || 0),
+          total_server_purchase_units: Number(ov?.total_server_purchase_units || 0),
+          settings: ov?.settings,
+          packages: Array.isArray(ov?.packages) ? ov.packages : [],
+          clients: Array.isArray(ov?.clients) ? ov.clients : [],
+        };
+        const safeOrders = Array.isArray(ordRes?.orders) ? ordRes.orders : [];
+        const safePendingCount = Number(ordRes?.pending_count || 0);
+
+        setOverview(safeOverview);
+        setSettingsForm((prev) => prev ?? safeOverview.settings);
+        setPendingCount(safePendingCount);
         if (resetOffset) {
-          setOrders(ordRes.orders);
-          setOrdersOffset(ordRes.orders.length);
+          setOrders(safeOrders);
+          setOrdersOffset(safeOrders.length);
         } else {
-          setOrders((prev) => [...prev, ...ordRes.orders]);
-          setOrdersOffset((prev) => prev + ordRes.orders.length);
+          setOrders((prev) => [...prev, ...safeOrders]);
+          setOrdersOffset((prev) => prev + safeOrders.length);
         }
-        setHasMoreOrders(ordRes.orders.length === 20);
+        setHasMoreOrders(safeOrders.length === 20);
 
         if (resetOffset) {
           if (filter === 'ALL') {
-            const approvedList = ordRes.orders.filter((o) => o.status === 'APPROVED');
-            const closedList = ordRes.orders.filter(
+            const approvedList = safeOrders.filter((o) => o.status === 'APPROVED');
+            const closedList = safeOrders.filter(
               (o) => o.status === 'REJECTED' || o.status === 'EXPIRED'
             );
             setOrderSummary({
-              total: ordRes.orders.length,
+              total: safeOrders.length,
               approved: approvedList.length,
               closed: closedList.length,
               revenueIdr: approvedList.reduce((acc, o) => acc + (o.amount_idr || 0), 0),
@@ -249,16 +260,20 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
           } else if (filter === 'APPROVED') {
             setOrderSummary((prev) => ({
               ...prev,
-              approved: ordRes.orders.length,
-              revenueIdr: ordRes.orders.reduce((acc, o) => acc + (o.amount_idr || 0), 0),
+              approved: safeOrders.length,
+              revenueIdr: safeOrders.reduce((acc, o) => acc + (o.amount_idr || 0), 0),
             }));
           }
           setDashboardRefreshTick((t) => t + 1);
-          if (ordRes.pending_count > 0 && filter !== 'ALL' && filter !== 'PENDING') {
+          if (safePendingCount > 0 && filter !== 'ALL' && filter !== 'PENDING') {
             const pendRes = await adminGetOrders(session.token, 'PENDING', 10, 0);
-            processIncomingPendingOrders(pendRes.orders, pendRes.pending_count, 'PENDING');
+            processIncomingPendingOrders(
+              Array.isArray(pendRes?.orders) ? pendRes.orders : [],
+              Number(pendRes?.pending_count || 0),
+              'PENDING'
+            );
           } else {
-            processIncomingPendingOrders(ordRes.orders, ordRes.pending_count, filter);
+            processIncomingPendingOrders(safeOrders, safePendingCount, filter);
           }
         }
       } catch (err) {
@@ -286,23 +301,31 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
       try {
         if (activeTab === 'orders' && ordersOffset <= 20) {
           const res = await adminGetOrders(session.token, statusFilter, 20, 0);
-          setPendingCount(res.pending_count);
-          setOrders(res.orders);
-          setHasMoreOrders(res.orders.length === 20);
-          if (res.pending_count > 0 && statusFilter !== 'ALL' && statusFilter !== 'PENDING') {
+          const safeList = Array.isArray(res?.orders) ? res.orders : [];
+          const safePend = Number(res?.pending_count || 0);
+          setPendingCount(safePend);
+          setOrders(safeList);
+          setHasMoreOrders(safeList.length === 20);
+          if (safePend > 0 && statusFilter !== 'ALL' && statusFilter !== 'PENDING') {
             const prevKnownCount = knownPendingIdsRef.current?.size ?? 0;
-            if (knownPendingIdsRef.current === null || res.pending_count > prevKnownCount) {
+            if (knownPendingIdsRef.current === null || safePend > prevKnownCount) {
               const pendRes = await adminGetOrders(session.token, 'PENDING', 5, 0);
-              processIncomingPendingOrders(pendRes.orders, pendRes.pending_count, 'PENDING');
+              processIncomingPendingOrders(
+                Array.isArray(pendRes?.orders) ? pendRes.orders : [],
+                Number(pendRes?.pending_count || 0),
+                'PENDING'
+              );
             }
           } else {
-            processIncomingPendingOrders(res.orders, res.pending_count, statusFilter);
+            processIncomingPendingOrders(safeList, safePend, statusFilter);
           }
         } else {
           // Hemat egress: tarik maks 5 order PENDING saja untuk notifikasi masuk
           const pendRes = await adminGetOrders(session.token, 'PENDING', 5, 0);
-          setPendingCount(pendRes.pending_count);
-          processIncomingPendingOrders(pendRes.orders, pendRes.pending_count, 'PENDING');
+          const safeList = Array.isArray(pendRes?.orders) ? pendRes.orders : [];
+          const safePend = Number(pendRes?.pending_count || 0);
+          setPendingCount(safePend);
+          processIncomingPendingOrders(safeList, safePend, 'PENDING');
         }
       } catch (err) {
         handleAuthError(err);
@@ -368,9 +391,13 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
       } else {
         try {
           const pendRes = await adminGetOrders(session.token, 'PENDING', 1, 0);
-          if (pendRes.orders[0]) {
-            setPopupOrder(pendRes.orders[0]);
-            dispatchApkAndBrowserOrderNotification(pendRes.orders[0], pendRes.pending_count);
+          const firstPending = Array.isArray(pendRes?.orders) ? pendRes.orders[0] : undefined;
+          if (firstPending) {
+            setPopupOrder(firstPending);
+            dispatchApkAndBrowserOrderNotification(
+              firstPending,
+              Number(pendRes?.pending_count || 1)
+            );
           }
         } catch {
           // Abaikan
@@ -543,7 +570,7 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
       description: '',
       qr_code_url: '',
       is_active: true,
-      sort_order: (overview?.packages.length || 6) + 1,
+      sort_order: (overview?.packages?.length || 6) + 1,
     });
   };
 
@@ -859,7 +886,7 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
         <AdminConnectionsView
           token={session.token}
           settings={overview.settings}
-          clients={overview.clients}
+          clients={Array.isArray(overview.clients) ? overview.clients : []}
           onRefresh={() => loadData(statusFilter, true)}
           onAuthError={handleAuthError}
         />
@@ -1053,7 +1080,7 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
           )}
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {overview?.packages.map((pkg) => (
+            {(overview?.packages || []).map((pkg) => (
               <div
                 key={pkg.id}
                 className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5"

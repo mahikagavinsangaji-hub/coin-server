@@ -69,15 +69,19 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
           getClientStatus(targetWa),
           getClientLogs(targetWa, 20, 0),
         ]);
+        const safeLogs = Array.isArray(logRows) ? logRows : [];
+        const safeRecentOrders = Array.isArray(statusRes?.recent_orders)
+          ? statusRes.recent_orders
+          : [];
         setStatusData(statusRes);
-        setLogs(logRows);
-        setLogsOffset(logRows.length);
-        setHasMoreLogs(logRows.length === 20);
+        setLogs(safeLogs);
+        setLogsOffset(safeLogs.length);
+        setHasMoreLogs(safeLogs.length === 20);
 
         const newlyApproved = detectNewlyApprovedOrder(
           targetWa,
-          statusRes.recent_orders,
-          statusRes.client.total_coins
+          safeRecentOrders,
+          statusRes?.client?.total_coins
         );
         if (newlyApproved) {
           setApprovedNotice(newlyApproved);
@@ -219,9 +223,10 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
     setLoading(true);
     try {
       const more = await getClientLogs(activeWa, 20, logsOffset);
-      setLogs((prev) => [...prev, ...more]);
-      setLogsOffset((prev) => prev + more.length);
-      setHasMoreLogs(more.length === 20);
+      const safeMore = Array.isArray(more) ? more : [];
+      setLogs((prev) => [...prev, ...safeMore]);
+      setLogsOffset((prev) => prev + safeMore.length);
+      setHasMoreLogs(safeMore.length === 20);
     } catch (err) {
       setActionMessage({
         type: 'error',
@@ -474,7 +479,7 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
                 {client.coin_free}
               </p>
               <p className="mt-2 text-xs text-slate-500">
-                Reset bulanan ke kuota {statusData.payment_info.default_free_coins} coin · Siklus {client.free_reset_month}
+                Reset bulanan ke kuota {statusData?.payment_info?.default_free_coins ?? 300} coin · Siklus {client.free_reset_month}
               </p>
             </div>
 
@@ -500,7 +505,7 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
                 {client.coin_cadangan}
               </p>
               <p className="mt-2 text-xs text-slate-500">
-                Terisi ulang {statusData.payment_info.default_cadangan_coins} / 3 bulan ·{' '}
+                Terisi ulang {statusData?.payment_info?.default_cadangan_coins ?? 100} / 3 bulan ·{' '}
                 <span className={client.cadangan_terpakai > 0 ? 'font-semibold text-red-700' : ''}>
                   Terpakai belum lunas: {client.cadangan_terpakai}
                 </span>

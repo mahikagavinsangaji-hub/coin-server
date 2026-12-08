@@ -102,15 +102,16 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
       setLoading(true);
       try {
         const res = await adminGetCustomers(token, search, filter, 20, reset ? 0 : offset);
-        setStats(res.stats);
+        const list = Array.isArray(res?.customers) ? res.customers : [];
+        setStats(res?.stats ?? null);
         if (reset) {
-          setCustomers(res.customers);
-          setOffset(res.customers.length);
+          setCustomers(list);
+          setOffset(list.length);
         } else {
-          setCustomers((prev) => [...prev, ...res.customers]);
-          setOffset((prev) => prev + res.customers.length);
+          setCustomers((prev) => [...prev, ...list]);
+          setOffset((prev) => prev + list.length);
         }
-        setHasMore(res.customers.length === 20);
+        setHasMore(list.length === 20);
       } catch (err) {
         onAuthError(err);
       } finally {
@@ -132,9 +133,9 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
     try {
       const res = await adminGetCustomerDetail(token, noWa);
       setDetail(res);
-      setEditName(res.customer.customer_name || '');
-      setEditNotes(res.customer.customer_notes || '');
-      setBlockReason(res.customer.block_reason || '');
+      setEditName(res?.customer?.customer_name || '');
+      setEditNotes(res?.customer?.customer_notes || '');
+      setBlockReason(res?.customer?.block_reason || '');
     } catch (err) {
       onAuthError(err);
     } finally {

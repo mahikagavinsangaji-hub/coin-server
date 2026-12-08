@@ -32,7 +32,16 @@ export const OrderAnalyticsChart: React.FC<OrderAnalyticsChartProps> = ({
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [pinnedIdx, setPinnedIdx] = useState<number | null>(null);
 
-  const buckets = granularity === 'weekly' ? weeklyOrders : monthlyOrders;
+  const safeWeekly = useMemo(
+    () => (Array.isArray(weeklyOrders) ? weeklyOrders : []),
+    [weeklyOrders]
+  );
+  const safeMonthly = useMemo(
+    () => (Array.isArray(monthlyOrders) ? monthlyOrders : []),
+    [monthlyOrders]
+  );
+
+  const buckets = granularity === 'weekly' ? safeWeekly : safeMonthly;
 
   const activeIndex = useMemo(() => {
     if (buckets.length === 0) return null;

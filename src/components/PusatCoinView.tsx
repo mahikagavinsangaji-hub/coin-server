@@ -66,7 +66,7 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
       try {
         if (!targetWa) {
           const pkgs = await fetchActivePackages(forceRefresh);
-          setPackages(pkgs);
+          setPackages(Array.isArray(pkgs) ? pkgs : []);
           setStatusData(null);
           const snap = readClientCloudSnapshot();
           if (snap?.synced_at) setSyncedAt(snap.synced_at);
@@ -77,13 +77,15 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
           fetchActivePackages(forceRefresh),
           getClientStatus(targetWa),
         ]);
-        setPackages(pkgs);
+        const safePkgs = Array.isArray(pkgs) ? pkgs : [];
+        const safeOrders = Array.isArray(st?.recent_orders) ? st.recent_orders : [];
+        setPackages(safePkgs);
         setStatusData(st);
 
         const newlyApproved = detectNewlyApprovedOrder(
           targetWa,
-          st.recent_orders,
-          st.client.total_coins
+          safeOrders,
+          st?.client?.total_coins
         );
         if (newlyApproved) {
           setApprovedNotice(newlyApproved);
@@ -98,7 +100,7 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
         if (snap?.synced_at) setSyncedAt(snap.synced_at);
       } catch (err) {
         const snap = readClientCloudSnapshot();
-        if (snap && snap.packages.length > 0) {
+        if (snap && Array.isArray(snap.packages) && snap.packages.length > 0) {
           setPackages(snap.packages);
           setSyncedAt(snap.synced_at);
         }
@@ -499,7 +501,7 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
         })}
       </div>
 
-      {statusData && statusData.recent_orders.length > 0 && (
+      {statusData && Array.isArray(statusData.recent_orders) && statusData.recent_orders.length > 0 && (
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="mb-3 text-base font-bold text-slate-900">
             5 Order Terakhir untuk {formatWhatsAppDisplay(activeWa)}
