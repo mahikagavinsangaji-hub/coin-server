@@ -1,6 +1,10 @@
+import { CapacitorHttp, type HttpResponse } from '@capacitor/core';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import supabaseSchemaSql from '../../supabase/schema.sql?raw';
 import {
   APP_SIGNATURE,
   clearRuntimeSupabaseConfig,
+  getActiveSupabaseAnonKey,
   getActiveSupabaseUrl,
   getApiBaseUrl,
   getSupabaseClient,
@@ -16,7 +20,6 @@ import {
   subscribeAppCacheClear,
   subscribeSupabaseConfigChange,
 } from './supabaseClient';
-import type { RealtimeChannel } from '@supabase/supabase-js';
 import type {
   ActionType,
   AdminApproveOrderResult,
@@ -645,7 +648,7 @@ export async function callRpc<T>(
 
   if (isCapacitorNative() && !getApiBaseUrl()) {
     const unconfMsg =
-      'APK_BACKEND_UNCONFIGURED: APK Android belum tersambung ke Supabase atau Alamat Server backend. Hubungkan Supabase terlebih dahulu.';
+      'APK_BACKEND_UNCONFIGURED: Belum terhubung ke Supabase. Hubungkan proyek Supabase melalui halaman Hubungkan dengan Supabase.';
     notifyDatabaseDisconnected(unconfMsg);
     throw new Error(unconfMsg);
   }
@@ -788,7 +791,7 @@ export async function pingServerKeepalive(): Promise<ServerKeepaliveStatus> {
       ok: false,
       mode: 'unconfigured',
       server_time_jakarta: '',
-      detail: 'APK Android belum terhubung ke Supabase maupun Alamat Server HTTPS.',
+      detail: 'Belum terhubung ke Supabase. Masukkan Email & Token Akun Supabase pada halaman koneksi.',
       checked_at: checkedAt,
     };
   }
@@ -980,7 +983,7 @@ export async function getSupabaseSetupStatus(check = true): Promise<SupabaseSetu
       email: '',
       reachable: false,
       schemaReady: false,
-      detail: 'APK belum terhubung ke Supabase maupun Server Backend HTTPS.',
+      detail: 'Hubungkan proyek Supabase menggunakan Email & Token Akun pada langkah di bawah.',
     };
   }
 
@@ -1004,6 +1007,178 @@ export async function getSupabaseSetupStatus(check = true): Promise<SupabaseSetu
   }
 }
 
+const SAFE_PROJECT_REF_REGEX = /^[a-z0-9-]+$/i;
+const nativeSupabaseConnectSessions = new Map<
+  string,
+  { token: string; email: string; expiresAtMs: number }
+>();
+
+function pruneExpiredNativeConnectSessions(): void {
+  const now = Date.now();
+  for (const [sid, sess] of nativeSupabaseConnectSessions.entries()) {
+    if (sess.expiresAtMs <= now) {
+      nativeSupabaseConnectSessions.delete(sid);
+    }
+  }
+}
+
+function generateLocalSessionId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID().replace(/-/g, '') + Date.now().toString(36);
+  }
+  return `nat_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 14)}`;
+}
+
+async function nativeHttpRequest(options: {
+  url: string;
+  method?: 'GET' | 'POST';
+  headers?: Record<string, string>;
+  data?: unknown;
+  timeoutMs?: number;
+}): Promise<{ status: number; data: unknown; text: string }> {
+  const timeoutMs = options.timeoutMs ?? 20000;
+  const res: HttpResponse = await CapacitorHttp.request({
+    url: options.url,
+    method: options.method || 'GET',
+    headers: options.headers || {},
+    data: options.data,
+    connectTimeout: timeoutMs,
+    readTimeout: timeoutMs,
+  });
+
+  const text =
+    typeof res.data === 'string'
+      ? res.data
+      : res.data != null
+      ? JSON.stringify(res.data)
+      : '';
+
+  let parsedData: unknown = res.data;
+  if (typeof res.data === 'string') {
+    const trimmed = res.data.trim();
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      try {
+        parsedData = JSON.parse(trimmed);
+      } catch {
+        // Biarkan string apa adanya
+      }
+    }
+  }
+  return { status: res.status, data: parsedData, text };
+}
+
+async function probeSupabaseProjectDirect(
+  supabaseUrl: string,
+  anonKey: string
+): Promise<{
+  reachable: boolean;
+  schemaReady: boolean;
+  server_time_jakarta: string;
+  detail: string;
+}> {
+  const headers = {
+    apikey: anonKey,
+    Authorization: `Bearer ${anonKey}`,
+    'Content-Type': 'application/json',
+  };
+
+  try {
+    const pkgRes = isCapacitorNative()
+      ? await nativeHttpRequest({
+          url: `${supabaseUrl}/rest/v1/coin_packages?select=id&limit=1`,
+          method: 'GET',
+          headers,
+          timeoutMs: 12000,
+        })
+      : await (async () => {
+          const r = await fetch(`${supabaseUrl}/rest/v1/coin_packages?select=id&limit=1`, {
+            method: 'GET',
+            headers,
+          });
+          const text = await r.text().catch(() => '');
+          return { status: r.status, data: text, text };
+        })();
+
+    if (pkgRes.status === 401 || pkgRes.status === 403) {
+      return {
+        reachable: false,
+        schemaReady: false,
+        server_time_jakarta: '',
+        detail: 'Anon Key Supabase tidak valid atau ditolak oleh proyek.',
+      };
+    }
+
+    if (pkgRes.status >= 500) {
+      return {
+        reachable: false,
+        schemaReady: false,
+        server_time_jakarta: '',
+        detail: `Proyek Supabase belum merespons (HTTP ${pkgRes.status}). Pastikan status proyek ACTIVE dan tidak sedang paused.`,
+      };
+    }
+
+    const loginRes = isCapacitorNative()
+      ? await nativeHttpRequest({
+          url: `${supabaseUrl}/rest/v1/rpc/rpc_admin_login`,
+          method: 'POST',
+          headers,
+          data: { p_username: '', p_password: '' },
+          timeoutMs: 12000,
+        })
+      : await (async () => {
+          const r = await fetch(`${supabaseUrl}/rest/v1/rpc/rpc_admin_login`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ p_username: '', p_password: '' }),
+          });
+          const text = await r.text().catch(() => '');
+          return { status: r.status, data: text, text };
+        })();
+
+    const pkgOk = pkgRes.status >= 200 && pkgRes.status < 300;
+    const pkgLower = (pkgRes.text || '').toLowerCase();
+    const pkgMissingTable =
+      pkgRes.status === 404 ||
+      pkgRes.text.includes('PGRST205') ||
+      pkgLower.includes('relation') ||
+      pkgLower.includes('does not exist') ||
+      pkgLower.includes('schema cache');
+
+    const loginTxt = loginRes.text || '';
+    const schemaReady =
+      pkgOk &&
+      !loginTxt.includes('PGRST202') &&
+      !loginTxt.toLowerCase().includes('could not find the function') &&
+      (loginRes.status === 200 ||
+        loginTxt.includes('INVALID_CREDENTIALS') ||
+        loginRes.status === 400);
+
+    const reachable = pkgOk || pkgMissingTable;
+    const serverTimeJakarta = reachable ? getJakartaYmdParts().ymd : '';
+
+    return {
+      reachable,
+      schemaReady,
+      server_time_jakarta: serverTimeJakarta,
+      detail: schemaReady
+        ? 'Terhubung langsung ke Supabase & seluruh fungsi database siap.'
+        : reachable
+        ? 'Proyek Supabase aktif & terhubung, tetapi skema database (supabase/schema.sql) belum lengkap.'
+        : `Koneksi gagal (HTTP ${pkgRes.status}). Periksa URL/Anon Key atau pastikan proyek tidak paused.`,
+    };
+  } catch (err) {
+    return {
+      reachable: false,
+      schemaReady: false,
+      server_time_jakarta: '',
+      detail:
+        err instanceof Error
+          ? `Gagal menjangkau Supabase: ${err.message}`
+          : 'Gagal menjangkau server Supabase. Periksa koneksi internet Anda.',
+    };
+  }
+}
+
 export async function connectSupabaseWithToken(
   email: string,
   accessToken: string
@@ -1013,18 +1188,96 @@ export async function connectSupabaseWithToken(
   email: string;
   projects: SupabaseProjectSummary[];
 }> {
-  if (isCapacitorNative() && !getApiBaseUrl()) {
+  const cleanEmail = email.trim().toLowerCase();
+  const rawToken = accessToken.trim();
+
+  if (rawToken.length < 16) {
+    throw new Error('Personal Access Token Supabase tidak valid (terlalu pendek).');
+  }
+
+  // Pada web/server atau APK yang memakai server backend custom, utamakan proxy server;
+  // di APK Android standalone (atau jika backend tidak tersedia), langsung gunakan CapacitorHttp ke Management API Supabase.
+  if (!isCapacitorNative() || getApiBaseUrl()) {
+    try {
+      return await fetchJsonApi('/api/supabase/connect-token', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: cleanEmail,
+          accessToken: rawToken,
+        }),
+      });
+    } catch (err) {
+      if (!isCapacitorNative()) {
+        throw err;
+      }
+    }
+  }
+
+  pruneExpiredNativeConnectSessions();
+  try {
+    const mgmtRes = await nativeHttpRequest({
+      url: 'https://api.supabase.com/v1/projects',
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${rawToken}`,
+        'Content-Type': 'application/json',
+      },
+      timeoutMs: 20000,
+    });
+
+    if (mgmtRes.status === 401 || mgmtRes.status === 403) {
+      throw new Error(
+        'Token Akun Supabase ditolak atau kedaluwarsa. Pastikan menyalin Personal Access Token (sbp_...) yang aktif.'
+      );
+    }
+
+    if (mgmtRes.status < 200 || mgmtRes.status >= 300) {
+      const errObj =
+        mgmtRes.data && typeof mgmtRes.data === 'object'
+          ? (mgmtRes.data as { message?: string })
+          : {};
+      throw new Error(
+        errObj.message || `Gagal membaca daftar proyek dari Supabase (HTTP ${mgmtRes.status}).`
+      );
+    }
+
+    const rawList = Array.isArray(mgmtRes.data) ? mgmtRes.data : [];
+    const projects: SupabaseProjectSummary[] = rawList
+      .map((item: unknown) => {
+        const p = item && typeof item === 'object' ? (item as Record<string, unknown>) : {};
+        return {
+          ref: String(p.id || p.ref || '').trim(),
+          name: String(p.name || p.id || 'Proyek Supabase').trim(),
+          region: String(p.region || '-').trim(),
+          status: String(p.status || 'UNKNOWN').trim(),
+          created_at: p.created_at ? String(p.created_at) : undefined,
+        };
+      })
+      .filter((p) => SAFE_PROJECT_REF_REGEX.test(p.ref));
+
+    const connectSessionId = generateLocalSessionId();
+    nativeSupabaseConnectSessions.set(connectSessionId, {
+      token: rawToken,
+      email: cleanEmail,
+      expiresAtMs: Date.now() + 15 * 60 * 1000,
+    });
+
+    return {
+      ok: true,
+      connectSessionId,
+      email: cleanEmail,
+      projects,
+    };
+  } catch (err) {
+    if (err instanceof Error && !err.message.startsWith('Gagal')) {
+      throw err;
+    }
     throw new Error(
-      'APK Android membutuhkan Alamat Server Backend HTTPS untuk menukar Token Akun Supabase secara aman, atau gunakan tab URL & Anon Key Manual di bawah.'
+      err instanceof Error
+        ? err.message
+        : 'Gagal menghubungi Supabase Management API dari Android. Periksa koneksi internet.'
     );
   }
-  return fetchJsonApi('/api/supabase/connect-token', {
-    method: 'POST',
-    body: JSON.stringify({
-      email: email.trim().toLowerCase(),
-      accessToken: accessToken.trim(),
-    }),
-  });
 }
 
 export async function selectSupabaseProject(
@@ -1045,6 +1298,78 @@ export async function selectSupabaseProject(
   server_time_jakarta?: string;
   detail: string;
 }> {
+  if (!SAFE_PROJECT_REF_REGEX.test(projectRef.trim())) {
+    throw new Error('Referensi proyek Supabase tidak valid.');
+  }
+
+  const nativeSess = nativeSupabaseConnectSessions.get(connectSessionId);
+  if (nativeSess || (isCapacitorNative() && !getApiBaseUrl())) {
+    pruneExpiredNativeConnectSessions();
+    const sess = nativeSupabaseConnectSessions.get(connectSessionId);
+    if (!sess || sess.expiresAtMs <= Date.now()) {
+      throw new Error(
+        'Sesi token Supabase sudah berakhir. Silakan tempel ulang token Supabase Anda.'
+      );
+    }
+
+    const keysRes = await nativeHttpRequest({
+      url: `https://api.supabase.com/v1/projects/${encodeURIComponent(projectRef)}/api-keys`,
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${sess.token}`,
+        'Content-Type': 'application/json',
+      },
+      timeoutMs: 20000,
+    });
+
+    if (keysRes.status < 200 || keysRes.status >= 300) {
+      throw new Error(
+        `Gagal mengambil Anon Key publik proyek (${projectRef}): HTTP ${keysRes.status}.`
+      );
+    }
+
+    const keysList = Array.isArray(keysRes.data)
+      ? (keysRes.data as Array<{ name?: string; type?: string; api_key?: string }>)
+      : [];
+    const publicKeyEntry =
+      keysList.find((k) => k.name === 'anon') ||
+      keysList.find((k) => k.type === 'publishable');
+    const anonKey = (publicKeyEntry?.api_key || '').trim();
+
+    if (!anonKey || anonKey.length < 20) {
+      throw new Error(
+        'Proyek ini belum memiliki anon/publishable key aktif. Pastikan status proyek di Supabase sudah ACTIVE.'
+      );
+    }
+
+    const supabaseUrl = `https://${projectRef}.supabase.co`;
+    const cleanEmail = (sess.email || email || '').trim().toLowerCase();
+    const cleanName = (projectName || projectRef).trim();
+
+    setRuntimeSupabaseConfig({
+      url: supabaseUrl,
+      anonKey,
+      projectRef,
+      projectName: cleanName,
+      email: cleanEmail,
+    });
+
+    const probe = await probeSupabaseProjectDirect(supabaseUrl, anonKey);
+    return {
+      ok: true,
+      connected: probe.reachable,
+      supabaseUrl,
+      supabaseAnonKey: anonKey,
+      projectRef,
+      projectName: cleanName,
+      email: cleanEmail,
+      reachable: probe.reachable,
+      schemaReady: probe.schemaReady,
+      server_time_jakarta: probe.server_time_jakarta,
+      detail: probe.detail,
+    };
+  }
+
   const res = await fetchJsonApi<{
     ok: boolean;
     connected: boolean;
@@ -1078,6 +1403,61 @@ export async function initializeSupabaseSchema(
   connectSessionId: string,
   projectRef: string
 ): Promise<{ ok: boolean; schemaReady: boolean; detail: string }> {
+  if (!SAFE_PROJECT_REF_REGEX.test(projectRef.trim())) {
+    throw new Error('Referensi proyek Supabase tidak valid.');
+  }
+
+  const nativeSess = nativeSupabaseConnectSessions.get(connectSessionId);
+  if (nativeSess || (isCapacitorNative() && !getApiBaseUrl())) {
+    pruneExpiredNativeConnectSessions();
+    const sess = nativeSupabaseConnectSessions.get(connectSessionId);
+    if (!sess || sess.expiresAtMs <= Date.now()) {
+      throw new Error(
+        'Sesi token Supabase sudah berakhir. Tempel ulang token Supabase lalu coba lagi.'
+      );
+    }
+
+    const sqlRes = await nativeHttpRequest({
+      url: `https://api.supabase.com/v1/projects/${encodeURIComponent(projectRef)}/database/query`,
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${sess.token}`,
+        'Content-Type': 'application/json',
+      },
+      data: { query: supabaseSchemaSql },
+      timeoutMs: 45000,
+    });
+
+    if (sqlRes.status < 200 || sqlRes.status >= 300) {
+      throw new Error(
+        `Gagal memasang skema SQL ke database (HTTP ${sqlRes.status}): ${sqlRes.text.slice(0, 260)}`
+      );
+    }
+
+    const targetUrl = getActiveSupabaseUrl() || `https://${projectRef}.supabase.co`;
+    const targetKey = getActiveSupabaseAnonKey();
+    if (targetKey) {
+      let probe = await probeSupabaseProjectDirect(targetUrl, targetKey);
+      for (let attempt = 0; attempt < 3 && !probe.schemaReady; attempt++) {
+        await new Promise((r) => setTimeout(r, 1200));
+        probe = await probeSupabaseProjectDirect(targetUrl, targetKey);
+      }
+      return {
+        ok: probe.reachable,
+        schemaReady: probe.schemaReady,
+        detail: probe.schemaReady
+          ? 'Skema database (tabel, RLS, realtime, dan fungsi RPC) berhasil dipasang dan terhubung penuh!'
+          : `Skema SQL selesai dikirim. ${probe.detail}`,
+      };
+    }
+
+    return {
+      ok: true,
+      schemaReady: true,
+      detail: 'Skema database supabase/schema.sql berhasil dijalankan pada proyek Supabase.',
+    };
+  }
+
   return fetchJsonApi(
     '/api/supabase/init-schema',
     {
@@ -1113,27 +1493,8 @@ export async function verifySupabaseDatabaseConnection(
 
     // Jika APK standalone tanpa Express server, tes koneksi langsung ke PostgREST Supabase target
     if (isCapacitorNative() && !getApiBaseUrl()) {
-      const headers = {
-        apikey: keyClean,
-        Authorization: `Bearer ${keyClean}`,
-        'Content-Type': 'application/json',
-      };
-      const pkgRes = await fetch(`${urlClean}/rest/v1/coin_packages?select=id&limit=1`, {
-        method: 'GET',
-        headers,
-      });
-      const loginRes = await fetch(`${urlClean}/rest/v1/rpc/rpc_admin_login`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ p_username: '', p_password: '' }),
-      });
-      const loginTxt = await loginRes.text().catch(() => '');
-      const schemaReady =
-        pkgRes.ok &&
-        !loginTxt.includes('PGRST202') &&
-        (loginRes.ok || loginTxt.includes('INVALID_CREDENTIALS') || loginRes.status === 400);
-      const reachable = pkgRes.ok || pkgRes.status === 404;
-      if (reachable) {
+      const probe = await probeSupabaseProjectDirect(urlClean, keyClean);
+      if (probe.reachable) {
         setRuntimeSupabaseConfig({
           url: urlClean,
           anonKey: keyClean,
@@ -1142,15 +1503,12 @@ export async function verifySupabaseDatabaseConnection(
         });
       }
       return {
-        ok: reachable,
-        reachable,
-        schemaReady,
+        ok: probe.reachable,
+        reachable: probe.reachable,
+        schemaReady: probe.schemaReady,
         supabaseUrl: urlClean,
-        detail: schemaReady
-          ? 'Terhubung langsung ke Supabase & seluruh fungsi database siap.'
-          : reachable
-          ? 'Project Supabase terjangkau, tetapi skema database/RPC belum lengkap.'
-          : `Koneksi gagal (HTTP ${pkgRes.status}). Periksa URL dan Anon Key Supabase.`,
+        server_time_jakarta: probe.server_time_jakarta,
+        detail: probe.detail,
       };
     }
 
@@ -1187,20 +1545,26 @@ export async function verifySupabaseDatabaseConnection(
   const client = getSupabaseClient();
   if (isSupabaseReady() && client) {
     const ping = await pingServerKeepalive();
-    const { error: loginErr } = await client.rpc('rpc_admin_login', {
-      p_username: '',
-      p_password: '',
-    });
-    const errMsg = loginErr?.message || '';
-    const schemaReady =
-      ping.ok &&
-      (!loginErr ||
-        errMsg.includes('INVALID_CREDENTIALS') ||
-        (!errMsg.includes('PGRST202') && !errMsg.toLowerCase().includes('could not find the function')));
+    let schemaReady = false;
+    if (ping.ok) {
+      try {
+        const { error: loginErr } = await client.rpc('rpc_admin_login', {
+          p_username: '',
+          p_password: '',
+        });
+        const errMsg = loginErr?.message || '';
+        schemaReady =
+          !loginErr ||
+          errMsg.includes('INVALID_CREDENTIALS') ||
+          (!errMsg.includes('PGRST202') && !errMsg.toLowerCase().includes('could not find the function'));
+      } catch {
+        schemaReady = false;
+      }
+    }
     return {
       ok: ping.ok,
       reachable: ping.ok,
-      schemaReady,
+      schemaReady: ping.ok && schemaReady,
       supabaseUrl: getActiveSupabaseUrl(),
       server_time_jakarta: ping.server_time_jakarta,
       detail: ping.ok
@@ -1218,6 +1582,11 @@ export async function verifySupabaseDatabaseConnection(
 }
 
 export async function disconnectSupabaseConnection(connectSessionId?: string): Promise<void> {
+  if (connectSessionId) {
+    nativeSupabaseConnectSessions.delete(connectSessionId);
+  } else {
+    nativeSupabaseConnectSessions.clear();
+  }
   clearRuntimeSupabaseConfig();
   if (isCapacitorNative() && !getApiBaseUrl()) return;
   try {

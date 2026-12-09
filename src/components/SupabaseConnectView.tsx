@@ -20,6 +20,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
+import { Clipboard } from '@capacitor/clipboard';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   connectSupabaseWithToken,
@@ -75,9 +76,7 @@ export const SupabaseConnectView: React.FC<SupabaseConnectViewProps> = ({
   const [installingSchema, setInstallingSchema] = useState(false);
   const [verifyingManual, setVerifyingManual] = useState(false);
 
-  const [showManualSection, setShowManualSection] = useState(
-    () => isCapacitorNative() && !isSupabaseReady() && !getApiBaseUrl()
-  );
+  const [showManualSection, setShowManualSection] = useState(false);
   const [manualUrl, setManualUrl] = useState(() => initialMeta.url || '');
   const [manualAnonKey, setManualAnonKey] = useState(() => initialMeta.anonKey || '');
   const [serverUrlInput, setServerUrlInput] = useState(() => getApiBaseUrl());
@@ -143,12 +142,35 @@ export const SupabaseConnectView: React.FC<SupabaseConnectViewProps> = ({
     }
   };
 
+  const readClipboardTextCompat = useCallback(async (): Promise<string> => {
+    if (isCapacitorNative()) {
+      try {
+        const res = await Clipboard.read();
+        if (typeof res?.value === 'string') {
+          return res.value.trim();
+        }
+      } catch {
+        // Lanjut ke Web Clipboard API bila plugin gagal
+      }
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.readText) {
+      return (await navigator.clipboard.readText()).trim();
+    }
+    throw new Error('CLIPBOARD_UNSUPPORTED');
+  }, []);
+
   const handleCopyEmail = () => {
     const clean = email.trim().toLowerCase();
     if (!clean) return;
     saveRecentSupabaseEmail(clean);
     setSavedEmails(getSavedSupabaseEmails());
-    navigator.clipboard?.writeText(clean).catch(() => {});
+    if (isCapacitorNative()) {
+      Clipboard.write({ string: clean }).catch(() => {
+        navigator.clipboard?.writeText(clean).catch(() => {});
+      });
+    } else {
+      navigator.clipboard?.writeText(clean).catch(() => {});
+    }
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2000);
   };
@@ -244,15 +266,7 @@ export const SupabaseConnectView: React.FC<SupabaseConnectViewProps> = ({
   const handleOneClickPasteToken = async () => {
     setFeedback(null);
     try {
-      if (!navigator.clipboard?.readText) {
-        tokenInputRef.current?.focus();
-        setFeedback({
-          type: 'info',
-          text: 'Browser membatasi pembacaan clipboard otomatis. Tekan Ctrl+V (atau tahan lalu Tempel) di kolom Token.',
-        });
-        return;
-      }
-      const clipText = (await navigator.clipboard.readText()).trim();
+      const clipText = await readClipboardTextCompat();
       if (!clipText) {
         tokenInputRef.current?.focus();
         setFeedback({
@@ -274,7 +288,7 @@ export const SupabaseConnectView: React.FC<SupabaseConnectViewProps> = ({
       tokenInputRef.current?.focus();
       setFeedback({
         type: 'info',
-        text: 'Izin tempel otomatis belum diberikan browser. Silakan tempel manual (Ctrl+V / tahan lama) pada kolom Token.',
+        text: 'Izin tempel otomatis belum tersedia di browser. Silakan tekan tahan pada kolom Token lalu pilih Tempel.',
       });
     }
   };
@@ -309,14 +323,7 @@ export const SupabaseConnectView: React.FC<SupabaseConnectViewProps> = ({
 
   const handlePasteToField = async (setter: (val: string) => void, label: string) => {
     try {
-      if (!navigator.clipboard?.readText) {
-        setFeedback({
-          type: 'info',
-          text: `Silakan tempel ${label} secara manual ke kolom input.`,
-        });
-        return;
-      }
-      const txt = (await navigator.clipboard.readText()).trim();
+      const txt = await readClipboardTextCompat();
       if (!txt) {
         setFeedback({ type: 'info', text: `Clipboard kosong saat menempel ${label}.` });
         return;
@@ -326,7 +333,7 @@ export const SupabaseConnectView: React.FC<SupabaseConnectViewProps> = ({
     } catch {
       setFeedback({
         type: 'info',
-        text: `Izin clipboard diblokir browser. Tempel ${label} secara manual.`,
+        text: `Silakan tempel ${label} secara manual ke kolom input.`,
       });
     }
   };
@@ -707,7 +714,7 @@ export const SupabaseConnectView: React.FC<SupabaseConnectViewProps> = ({
                   Tempel Token Supabase (Sekali Klik)
                 </h2>
                 <p className="text-[11px] text-slate-500">
-                  Token hanya diproses di server aman untuk memuat daftar proyek dan mengambil Anon Key publik.
+                  Token langsung terhubung secara aman ke Supabase untuk memuat daftar proyek dan mengambil Anon Key publik otomatis (berfungsi di Web &amp; APK Android).
                 </p>
               </div>
             </div>

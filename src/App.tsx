@@ -216,9 +216,14 @@ export default function App() {
       const status = await getSupabaseSetupStatus(true);
       if (disposed) return;
       if (!status.connected || !status.reachable || !status.schemaReady) {
-        setDbDisconnectNotice(
-          status.detail || 'Koneksi ke database Supabase belum siap atau terputus.'
-        );
+        const hadConfiguredOrSession = Boolean(status.supabaseUrl || readSavedAdminSession());
+        if (hadConfiguredOrSession) {
+          setDbDisconnectNotice(
+            status.detail || 'Koneksi ke database Supabase belum siap atau terputus.'
+          );
+        } else {
+          setDbDisconnectNotice(null);
+        }
         setForceSupabaseConnect(true);
         setMobileDrawerOpen(false);
       } else {
