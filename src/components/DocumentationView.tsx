@@ -8,12 +8,17 @@ import {
   Smartphone,
   Workflow,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import schemaSqlRaw from '../../supabase/schema.sql?raw';
-import { isSupabaseConfigured } from '../lib/supabaseClient';
+import { isSupabaseReady, subscribeSupabaseConfigChange } from '../lib/supabaseClient';
 
 export const DocumentationView: React.FC = () => {
   const [copiedSql, setCopiedSql] = useState(false);
+  const [supabaseConnected, setSupabaseConnected] = useState<boolean>(() => isSupabaseReady());
+
+  useEffect(() => {
+    return subscribeSupabaseConfigChange(() => setSupabaseConnected(isSupabaseReady()));
+  }, []);
 
   const handleCopySql = () => {
     navigator.clipboard?.writeText(schemaSqlRaw).catch(() => {});
@@ -47,8 +52,8 @@ export const DocumentationView: React.FC = () => {
           </div>
           <div className="text-xs font-semibold text-slate-700">
             Mode Koneksi Aktif:{' '}
-            <span className={isSupabaseConfigured ? 'text-emerald-700' : 'text-blue-700'}>
-              {isSupabaseConfigured ? 'Supabase Production RPC' : 'Server Preview Lokal (Siap Migrasi Supabase)'}
+            <span className={supabaseConnected ? 'text-emerald-700' : 'text-blue-700'}>
+              {supabaseConnected ? 'Supabase Production RPC' : 'Server Preview Lokal (Siap Migrasi Supabase)'}
             </span>
           </div>
         </div>

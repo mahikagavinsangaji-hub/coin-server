@@ -11,9 +11,14 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import connectorCodeRaw from '../lib/clientConnector.ts?raw';
 import { adminSetClientAccess, adminToggleKillSwitch } from '../lib/api';
+import {
+  getActiveSupabaseAnonKey,
+  getActiveSupabaseUrl,
+  subscribeSupabaseConfigChange,
+} from '../lib/supabaseClient';
 import type { AdminClientRow, ServerSettings } from '../lib/types';
 import { formatJakartaDateTime, formatWhatsAppDisplay } from '../lib/wa';
 
@@ -35,6 +40,17 @@ export const AdminConnectionsView: React.FC<AdminConnectionsViewProps> = ({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [supabaseUrl, setSupabaseUrl] = useState<string>(() => getActiveSupabaseUrl());
+  const [supabaseAnonKey, setSupabaseAnonKey] = useState<string>(() => getActiveSupabaseAnonKey());
+
+  useEffect(() => {
+    const sync = () => {
+      setSupabaseUrl(getActiveSupabaseUrl());
+      setSupabaseAnonKey(getActiveSupabaseAnonKey());
+    };
+    sync();
+    return subscribeSupabaseConfigChange(sync);
+  }, []);
 
   const safeClients = Array.isArray(clients) ? clients : [];
   const safeSettings: ServerSettings = settings || {
@@ -51,12 +67,10 @@ export const AdminConnectionsView: React.FC<AdminConnectionsViewProps> = ({
     client_app_signature: 'CS-WEB-APK-2026-SIG',
   };
 
-  const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim();
-  const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
   const maskedAnon =
     supabaseAnonKey.length > 16
       ? `${supabaseAnonKey.slice(0, 12)}...${supabaseAnonKey.slice(-6)}`
-      : '(Diatur via VITE_SUPABASE_ANON_KEY di .env)';
+      : '(Belum dihubungkan ke Supabase)';
 
   const serverStatusLabel = safeSettings.maintenance_mode
     ? 'Maintenance (Transaksi Client Dibebaskan 0 Coin)'

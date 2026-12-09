@@ -14,14 +14,26 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
+import { App as CapacitorApp } from '@capacitor/app';
 import { AnimatePresence, motion } from 'motion/react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AdminLoginView } from './components/AdminLoginView';
 import { AdminServerConsole, type AdminTab } from './components/AdminServerConsole';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import { ensureDailyKeepalivePing } from './lib/api';
-import { isCapacitorNative } from './lib/supabaseClient';
+import { SupabaseConnectView } from './components/SupabaseConnectView';
+import {
+  ensureDailyKeepalivePing,
+  getSupabaseSetupStatus,
+  pingServerKeepalive,
+} from './lib/api';
+import {
+  clearAppCaches,
+  completePendingCacheSweep,
+  hydrateSupabaseConfigFromServer,
+  isCapacitorNative,
+  subscribeDatabaseDisconnected,
+} from './lib/supabaseClient';
 import type { AdminSession } from './lib/types';
 
 const ClientDashboardView = lazy(() =>
@@ -122,6 +134,9 @@ export default function App() {
   const [route, setRoute] = useState<ActiveRoute>(readSavedRoute);
   const [adminTab, setAdminTab] = useState<AdminTab>(readSavedAdminTab);
   const [adminSession, setAdminSession] = useState<AdminSession | null>(readSavedAdminSession);
+  const [unauthView, setUnauthView] = useState<'connect' | 'login'>('connect');
+  const [forceSupabaseConnect, setForceSupabaseConnect] = useState<boolean>(false);
+  const [dbDisconnectNotice, setDbDisconnectNotice] = useState<string | null>(null);
   const [pendingOrderCount, setPendingOrderCount] = useState<number>(0);
   // Sengaja tidak disimpan permanen agar nomor WA client hilang saat halaman disegarkan (cegah pembelian ganda)
   const [activeWa, setActiveWa] = useState<string>('');
@@ -134,8 +149,45 @@ export default function App() {
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
 
+  const showingConnectScreen = forceSupabaseConnect || (!adminSession && unauthView === 'connect');
+  const showingConnectScreenRef = useRef<boolean>(showingConnectScreen);
   useEffect(() => {
+    showingConnectScreenRef.current = showingConnectScreen;
+  }, [showingConnectScreen]);
+
+  const checkDatabaseConnection = useCallback(async (allowNoticeUpdateWhileOnConnect = false) => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setIsOnline(false);
+      setDbDisconnectNotice(
+        'Koneksi internet perangkat terputus. Sambungkan jaringan lalu uji ulang koneksi Supabase.'
+      );
+      setForceSupabaseConnect(true);
+      setMobileDrawerOpen(false);
+      return;
+    }
+
+    if (showingConnectScreenRef.current && !allowNoticeUpdateWhileOnConnect) {
+      return;
+    }
+
+    const ping = await pingServerKeepalive();
+    if (!ping.ok) {
+      setDbDisconnectNotice(
+        ping.detail || 'Koneksi ke database Supabase terputus. Silakan hubungkan kembali.'
+      );
+      setForceSupabaseConnect(true);
+      setMobileDrawerOpen(false);
+    } else {
+      setDbDisconnectNotice(null);
+      void ensureDailyKeepalivePing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let disposed = false;
+    completePendingCacheSweep();
     clearLegacyClientWaStorage();
+
     // Di APK Capacitor native WebView, nonaktifkan Service Worker PWA agar chunk lama tidak bentrok setelah update APK
     try {
       if (isCapacitorNative() && 'serviceWorker' in navigator) {
@@ -158,20 +210,107 @@ export default function App() {
       // Abaikan
     }
 
-    void ensureDailyKeepalivePing(false);
+    // Cek kesiapan koneksi database saat aplikasi dibuka; jika terputus, tampilkan halaman Hubungkan dengan Supabase
+    void hydrateSupabaseConfigFromServer(false).then(async () => {
+      if (disposed) return;
+      const status = await getSupabaseSetupStatus(true);
+      if (disposed) return;
+      if (!status.connected || !status.reachable || !status.schemaReady) {
+        setDbDisconnectNotice(
+          status.detail || 'Koneksi ke database Supabase belum siap atau terputus.'
+        );
+        setForceSupabaseConnect(true);
+        setMobileDrawerOpen(false);
+      } else {
+        setDbDisconnectNotice(null);
+        void ensureDailyKeepalivePing(false);
+      }
+    });
+
+    const unsubDbDisconnect = subscribeDatabaseDisconnected((reason) => {
+      if (disposed) return;
+      setDbDisconnectNotice(reason);
+      setForceSupabaseConnect(true);
+      setMobileDrawerOpen(false);
+    });
 
     const goOnline = () => {
       setIsOnline(true);
-      void ensureDailyKeepalivePing(false);
+      void checkDatabaseConnection(true);
     };
-    const goOffline = () => setIsOnline(false);
+    const goOffline = () => {
+      setIsOnline(false);
+      setDbDisconnectNotice(
+        'Koneksi internet terputus. Halaman Hubungkan dengan Supabase otomatis dibuka.'
+      );
+      setForceSupabaseConnect(true);
+      setMobileDrawerOpen(false);
+    };
+    const handleWindowFocus = () => {
+      void checkDatabaseConnection();
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        clearAppCaches({ preserveNavigation: !isCapacitorNative() });
+      } else if (document.visibilityState === 'visible') {
+        void checkDatabaseConnection();
+      }
+    };
+    const handleCloseCacheClear = () => {
+      clearAppCaches({ preserveNavigation: false });
+    };
+
     window.addEventListener('online', goOnline);
     window.addEventListener('offline', goOffline);
+    window.addEventListener('focus', handleWindowFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handleCloseCacheClear);
+    window.addEventListener('beforeunload', handleCloseCacheClear);
+    window.addEventListener('unload', handleCloseCacheClear);
+
+    // Pemeriksaan berkala koneksi database tiap 30 detik selama aplikasi aktif
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void checkDatabaseConnection();
+      }
+    }, 30000);
+
+    let capAppHandle: { remove: () => Promise<void> } | null = null;
+    if (isCapacitorNative()) {
+      void CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+        if (!isActive) {
+          clearAppCaches({ preserveNavigation: false });
+        } else {
+          completePendingCacheSweep();
+          void checkDatabaseConnection();
+        }
+      })
+        .then((handle) => {
+          if (disposed) {
+            void handle.remove().catch(() => {});
+          } else {
+            capAppHandle = handle;
+          }
+        })
+        .catch(() => {});
+    }
+
     return () => {
+      disposed = true;
+      unsubDbDisconnect();
       window.removeEventListener('online', goOnline);
       window.removeEventListener('offline', goOffline);
+      window.removeEventListener('focus', handleWindowFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handleCloseCacheClear);
+      window.removeEventListener('beforeunload', handleCloseCacheClear);
+      window.removeEventListener('unload', handleCloseCacheClear);
+      window.clearInterval(intervalId);
+      if (capAppHandle) {
+        void capAppHandle.remove().catch(() => {});
+      }
     };
-  }, []);
+  }, [checkDatabaseConnection]);
 
   const handleChangeActiveWa = (normalizedWa: string) => {
     setActiveWa(normalizedWa);
@@ -204,23 +343,24 @@ export default function App() {
   };
 
   const handleLogout = () => {
-    try {
-      localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
-      sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
-      localStorage.removeItem(ACTIVE_ROUTE_STORAGE_KEY);
-      localStorage.removeItem(ACTIVE_ADMIN_TAB_STORAGE_KEY);
-    } catch {
-      // Abaikan
-    }
+    clearAppCaches({ preserveNavigation: false, includeAuth: true });
     setAdminSession(null);
     setPendingOrderCount(0);
+    setForceSupabaseConnect(false);
+    setDbDisconnectNotice(null);
     setRoute('admin');
     setAdminTab('dashboard');
+    setUnauthView('login');
     setMobileDrawerOpen(false);
   };
 
   const currentBreadcrumb = (() => {
-    if (!adminSession) return 'Portal Admin Server';
+    if (showingConnectScreen) {
+      return 'Hubungkan dengan Supabase';
+    }
+    if (!adminSession) {
+      return 'Login Admin Server';
+    }
     if (route === 'admin') return `Admin / ${ADMIN_TAB_LABELS[adminTab]}`;
     if (route === 'client') return 'Area Client / Dashboard Client';
     if (route === 'pusat-coin') return 'Area Client / Pusat Coin';
@@ -448,7 +588,7 @@ export default function App() {
         <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
           <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6">
             <div className="flex items-center gap-3 min-w-0">
-              {adminSession && (
+              {adminSession && !forceSupabaseConnect && (
                 <button
                   type="button"
                   onClick={handleToggleSidebar}
@@ -464,7 +604,14 @@ export default function App() {
                 href="#dashboard"
                 onClick={(e) => {
                   e.preventDefault();
-                  navigateTo('admin', 'dashboard');
+                  if (showingConnectScreen) {
+                    return;
+                  }
+                  if (!adminSession) {
+                    setUnauthView('connect');
+                  } else {
+                    navigateTo('admin', 'dashboard');
+                  }
                 }}
                 className="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-blue-700 whitespace-nowrap shrink-0"
               >
@@ -485,7 +632,7 @@ export default function App() {
                 </span>
               </a>
 
-              {adminSession && (
+              {(adminSession || showingConnectScreen) && (
                 <div className="hidden items-center gap-3 md:flex">
                   <span aria-hidden="true" className="h-4 w-px bg-slate-200" />
                   <span className="truncate text-xs font-medium text-slate-500">
@@ -497,7 +644,27 @@ export default function App() {
 
             <div className="flex items-center gap-2 shrink-0">
               <PWAInstallButton />
-              {adminSession && (
+              {forceSupabaseConnect ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForceSupabaseConnect(false);
+                    setDbDisconnectNotice(null);
+                    if (!adminSession) setUnauthView('login');
+                  }}
+                  className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-700 whitespace-nowrap shrink-0"
+                >
+                  {adminSession ? 'Kembali ke Aplikasi →' : 'Login Admin →'}
+                </button>
+              ) : !adminSession ? (
+                <button
+                  type="button"
+                  onClick={() => setUnauthView((prev) => (prev === 'connect' ? 'login' : 'connect'))}
+                  className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-700 whitespace-nowrap shrink-0"
+                >
+                  {unauthView === 'connect' ? 'Login Admin →' : '← Hubungkan Supabase'}
+                </button>
+              ) : (
                 <>
                   <button
                     type="button"
@@ -534,14 +701,14 @@ export default function App() {
           >
             <span className="inline-flex items-center gap-2">
               <WifiOff className="h-4 w-4" />
-              Koneksi internet terputus. Aplikasi tetap aman; sambungkan jaringan lalu tekan Segarkan.
+              Koneksi internet terputus. Aplikasi tetap aman; sambungkan jaringan lalu tekan Tes Koneksi.
             </span>
           </div>
         )}
 
         <div className="flex flex-1">
-          {/* Desktop Left Sidebar (Hanya tampil setelah Admin Login) */}
-          {adminSession && desktopSidebarOpen && (
+          {/* Desktop Left Sidebar (Hanya tampil setelah Admin Login & koneksi database aktif) */}
+          {adminSession && !forceSupabaseConnect && desktopSidebarOpen && (
             <aside
               aria-label="Sidebar Navigasi"
               className="hidden lg:block w-64 shrink-0 border-r border-slate-200 bg-white"
@@ -552,8 +719,8 @@ export default function App() {
             </aside>
           )}
 
-          {/* Mobile / Tablet Slide-Over Drawer Left Sidebar (Hanya tampil setelah Admin Login) */}
-          {adminSession && mobileDrawerOpen && (
+          {/* Mobile / Tablet Slide-Over Drawer Left Sidebar (Hanya tampil setelah Admin Login & koneksi database aktif) */}
+          {adminSession && !forceSupabaseConnect && mobileDrawerOpen && (
             <div className="fixed inset-0 z-50 flex lg:hidden">
               <div
                 className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
@@ -585,8 +752,10 @@ export default function App() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={
-                    !adminSession
-                      ? 'admin-login'
+                    showingConnectScreen
+                      ? 'supabase-connect'
+                      : !adminSession
+                      ? `unauth-${unauthView}`
                       : route === 'admin'
                       ? `admin-${adminTab}`
                       : route
@@ -596,8 +765,21 @@ export default function App() {
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  {!adminSession ? (
+                  {showingConnectScreen ? (
+                    <SupabaseConnectView
+                      disconnectNotice={dbDisconnectNotice}
+                      continueLabel={adminSession ? 'Lanjut ke Aplikasi' : 'Lanjut ke Login Admin'}
+                      onContinueToLogin={() => {
+                        setForceSupabaseConnect(false);
+                        setDbDisconnectNotice(null);
+                        if (!adminSession) {
+                          setUnauthView('login');
+                        }
+                      }}
+                    />
+                  ) : !adminSession ? (
                     <AdminLoginView
+                      onOpenSupabaseConnect={() => setUnauthView('connect')}
                       onLoginSuccess={(s) => {
                         if (!s || typeof s.token !== 'string' || s.token.length < 16) return;
                         try {
@@ -605,6 +787,8 @@ export default function App() {
                         } catch {
                           // Abaikan jika WebView memblokir localStorage
                         }
+                        setForceSupabaseConnect(false);
+                        setDbDisconnectNotice(null);
                         setAdminSession(s);
                         setRoute('admin');
                         setAdminTab('dashboard');

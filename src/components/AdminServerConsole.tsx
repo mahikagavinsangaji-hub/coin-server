@@ -45,7 +45,7 @@ import {
   vibrateOrderAlert,
   type NotificationPermissionState,
 } from '../lib/notifications';
-import { isCapacitorNative, isSupabaseConfigured } from '../lib/supabaseClient';
+import { isCapacitorNative, isSupabaseReady } from '../lib/supabaseClient';
 import type {
   AdminOverviewResponse,
   AdminSession,
@@ -1520,7 +1520,7 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
               </div>
 
               <p className="text-xs text-slate-500">
-                Mode koneksi: <span className="font-semibold text-slate-700">{isSupabaseConfigured ? 'Cloud Supabase Realtime' : 'Server Backend Express'}</span>
+                Mode koneksi: <span className="font-semibold text-slate-700">{isSupabaseReady() ? 'Cloud Supabase Realtime' : 'Server Backend Express'}</span>
                 {keepaliveStatus?.checked_at && (
                   <>
                     {' '}· Ping terakhir:{' '}

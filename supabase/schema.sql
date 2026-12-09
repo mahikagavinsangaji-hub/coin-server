@@ -1676,12 +1676,20 @@ GRANT EXECUTE ON FUNCTION public.rpc_admin_get_customer_detail(TEXT, TEXT) TO an
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
-    ALTER PUBLICATION supabase_realtime ADD TABLE public.coin_packages;
-    ALTER PUBLICATION supabase_realtime ADD TABLE public.order_push_signals;
+    BEGIN
+      ALTER PUBLICATION supabase_realtime ADD TABLE public.coin_packages;
+    EXCEPTION
+      WHEN duplicate_object THEN NULL;
+      WHEN OTHERS THEN NULL;
+    END;
+
+    BEGIN
+      ALTER PUBLICATION supabase_realtime ADD TABLE public.order_push_signals;
+    EXCEPTION
+      WHEN duplicate_object THEN NULL;
+      WHEN OTHERS THEN NULL;
+    END;
   END IF;
-EXCEPTION
-  WHEN duplicate_object THEN NULL;
-  WHEN OTHERS THEN NULL;
 END $$;
 
 NOTIFY pgrst, 'reload schema';
