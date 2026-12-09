@@ -211,6 +211,17 @@ CREATE TABLE IF NOT EXISTS public.coin_logs (
 CREATE INDEX IF NOT EXISTS idx_logs_no_wa_waktu ON public.coin_logs (no_wa, waktu DESC);
 CREATE INDEX IF NOT EXISTS idx_logs_waktu ON public.coin_logs (waktu DESC);
 
+CREATE TABLE IF NOT EXISTS public.order_push_signals (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id UUID NOT NULL,
+  order_code TEXT NOT NULL,
+  package_name TEXT NOT NULL,
+  amount_idr BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_order_push_signals_created ON public.order_push_signals (created_at DESC);
+
 -- ============================================================================
 -- 5. ROW LEVEL SECURITY (RLS) - STRICT DENY BY DEFAULT
 -- ============================================================================
@@ -223,12 +234,41 @@ ALTER TABLE public.coin_packages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.clients ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.coin_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.coin_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.order_push_signals ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "public_read_active_packages" ON public.coin_packages;
 CREATE POLICY "public_read_active_packages"
   ON public.coin_packages FOR SELECT
   TO anon, authenticated
   USING (is_active = TRUE);
+
+DROP POLICY IF EXISTS "public_read_order_push_signals" ON public.order_push_signals;
+CREATE POLICY "public_read_order_push_signals"
+  ON public.order_push_signals FOR SELECT
+  TO anon, authenticated
+  USING (created_at >= now() - interval '24 hours');
+
+CREATE OR REPLACE FUNCTION public.fn_notify_new_order_signal()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+BEGIN
+  IF NEW.status = 'PENDING' THEN
+    DELETE FROM public.order_push_signals WHERE created_at < now() - interval '24 hours';
+    INSERT INTO public.order_push_signals (order_id, order_code, package_name, amount_idr)
+    VALUES (NEW.id, NEW.order_code, NEW.package_name, coalesce(NEW.amount_idr, 0));
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_coin_orders_push_signal ON public.coin_orders;
+CREATE TRIGGER trg_coin_orders_push_signal
+  AFTER INSERT ON public.coin_orders
+  FOR EACH ROW
+  EXECUTE FUNCTION public.fn_notify_new_order_signal();
 
 -- ============================================================================
 -- 6. INTERNAL SECURITY & CYCLE FUNCTIONS
@@ -258,9 +298,9 @@ BEGIN
   END IF;
 
   IF v_user IS NULL THEN
-    SELECT username INTO v_user FROM public.admin_credentials WHERE id = 1;
+    RAISE EXCEPTION 'UNAUTHORIZED_ADMIN_SESSION: Sesi admin tidak valid atau sudah berakhir. Silakan login ulang.';
   END IF;
-  RETURN COALESCE(v_user, 'admin');
+  RETURN v_user;
 END;
 $$;
 
@@ -754,7 +794,8 @@ DECLARE
 BEGIN
   SELECT * INTO v_cred FROM public.admin_credentials WHERE id = 1;
 
-  IF v_cred.username = trim(p_username) AND crypt(p_password, v_cred.password_hash) = v_cred.password_hash THEN
+  IF v_cred.username = trim(coalesce(p_username, ''))
+     AND crypt(coalesce(p_password, ''), v_cred.password_hash) = v_cred.password_hash THEN
     v_token := encode(gen_random_bytes(32), 'hex');
     v_hash := encode(digest(v_token, 'sha256'), 'hex');
     INSERT INTO public.admin_sessions (token_hash, admin_username, expires_at)
@@ -1581,10 +1622,62 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.rpc_keepalive_ping()
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_active_packages INT := 0;
+  v_total_clients INT := 0;
+BEGIN
+  SELECT count(*)::int INTO v_active_packages FROM public.coin_packages WHERE is_active = TRUE;
+  SELECT count(*)::int INTO v_total_clients FROM public.clients;
+  DELETE FROM public.order_push_signals WHERE created_at < now() - interval '24 hours';
+
+  RETURN jsonb_build_object(
+    'ok', TRUE,
+    'mode', 'supabase',
+    'server_time_jakarta', to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS'),
+    'active_packages', v_active_packages,
+    'total_clients', v_total_clients
+  );
+END;
+$$;
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON public.coin_packages TO anon, authenticated;
+GRANT SELECT ON public.order_push_signals TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_keepalive_ping() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_client_get_status(TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_client_consume_coins(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_client_create_order(TEXT, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_client_get_logs(TEXT, INT, INT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_login(TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_change_credentials(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_get_overview(TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_get_orders(TEXT, TEXT, INT, INT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_approve_order(TEXT, UUID) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_reject_order(TEXT, UUID, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_expire_stale_orders(TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_kill_switch(TEXT, BOOLEAN, BOOLEAN) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_update_settings(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INT, INT, BOOLEAN, BOOLEAN, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_client_block(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_set_client_access(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_get_customers(TEXT, TEXT, TEXT, INT, INT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_upsert_customer(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_delete_customer(TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_adjust_customer_coins(TEXT, TEXT, TEXT, INT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_set_customer_unlimited(TEXT, TEXT, INT, BOOLEAN) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_get_customer_detail(TEXT, TEXT) TO anon, authenticated;
+
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
     ALTER PUBLICATION supabase_realtime ADD TABLE public.coin_packages;
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.order_push_signals;
   END IF;
 EXCEPTION
   WHEN duplicate_object THEN NULL;

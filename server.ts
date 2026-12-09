@@ -99,13 +99,17 @@ const adminSessions = new Map<string, { username: string; expiresAtMs: number }>
 function verifyAdminBearer(authHeader: string | undefined): string {
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.slice(7).trim();
-    const tokenHash = sha256(token);
-    const session = adminSessions.get(tokenHash);
-    if (session && session.expiresAtMs > Date.now()) {
-      return session.username;
+    if (token.length >= 16) {
+      const tokenHash = sha256(token);
+      const session = adminSessions.get(tokenHash);
+      if (session && session.expiresAtMs > Date.now()) {
+        return session.username;
+      }
     }
   }
-  return adminCred.username;
+  throw new Error(
+    'UNAUTHORIZED_ADMIN_SESSION: Sesi admin tidak valid atau sudah berakhir. Silakan login ulang.'
+  );
 }
 
 // ============================================================================
@@ -580,6 +584,7 @@ interface ClientSyncEventBody {
 }
 
 const clientSyncSubscribers = new Set<express.Response>();
+const adminOrderSubscribers = new Set<express.Response>();
 
 function emitClientSyncEvent(payload: ClientSyncEventBody): void {
   if (clientSyncSubscribers.size === 0) return;
@@ -593,6 +598,186 @@ function emitClientSyncEvent(payload: ClientSyncEventBody): void {
   }
 }
 
+interface AdminOrderPushSignal {
+  order_id: string;
+  order_code: string;
+  package_name: string;
+  amount_idr: number;
+  created_at: string;
+}
+
+function emitAdminOrderEvent(payload: AdminOrderPushSignal): void {
+  if (adminOrderSubscribers.size === 0) return;
+  const serialized = `event: new-order\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const res of adminOrderSubscribers) {
+    try {
+      res.write(serialized);
+    } catch {
+      adminOrderSubscribers.delete(res);
+    }
+  }
+}
+
+// ============================================================================
+// SUPABASE AUTOMATED DAILY KEEPALIVE PING
+// ============================================================================
+const configuredSupabaseUrl = (process.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+const configuredSupabaseAnonKey = (process.env.VITE_SUPABASE_ANON_KEY || '').trim();
+const isServerSupabaseConfigured = Boolean(
+  configuredSupabaseUrl &&
+    configuredSupabaseAnonKey &&
+    configuredSupabaseUrl.startsWith('https://') &&
+    configuredSupabaseAnonKey.length > 20
+);
+
+let lastSupabasePingStatus: {
+  ok: boolean;
+  checked_at: string;
+  server_time_jakarta?: string;
+  detail: string;
+} | null = null;
+
+async function pingSupabaseKeepalive(): Promise<{
+  ok: boolean;
+  checked_at: string;
+  server_time_jakarta: string;
+  detail: string;
+}> {
+  const checkedAt = new Date().toISOString();
+  const jakartaNow = getJakartaParts().full;
+
+  if (!isServerSupabaseConfigured) {
+    lastSupabasePingStatus = {
+      ok: true,
+      checked_at: checkedAt,
+      server_time_jakarta: jakartaNow,
+      detail: 'Mode Sandbox Express aktif (Supabase env belum dikonfigurasi pada server ini).',
+    };
+    return {
+      ok: true,
+      checked_at: checkedAt,
+      server_time_jakarta: jakartaNow,
+      detail: lastSupabasePingStatus.detail,
+    };
+  }
+
+  const commonHeaders = {
+    apikey: configuredSupabaseAnonKey,
+    Authorization: `Bearer ${configuredSupabaseAnonKey}`,
+    'Content-Type': 'application/json',
+  };
+
+  try {
+    const rpcRes = await fetch(`${configuredSupabaseUrl}/rest/v1/rpc/rpc_keepalive_ping`, {
+      method: 'POST',
+      headers: commonHeaders,
+      body: '{}',
+    });
+
+    if (rpcRes.ok) {
+      const rpcJson = (await rpcRes.json().catch(() => ({}))) as { server_time_jakarta?: string };
+      lastSupabasePingStatus = {
+        ok: true,
+        checked_at: checkedAt,
+        server_time_jakarta: rpcJson.server_time_jakarta || jakartaNow,
+        detail: 'Ping RPC Supabase berhasil.',
+      };
+      return {
+        ok: true,
+        checked_at: checkedAt,
+        server_time_jakarta: lastSupabasePingStatus.server_time_jakarta || jakartaNow,
+        detail: lastSupabasePingStatus.detail,
+      };
+    }
+
+    const fallbackRes = await fetch(`${configuredSupabaseUrl}/rest/v1/coin_packages?select=id&limit=1`, {
+      method: 'GET',
+      headers: {
+        apikey: configuredSupabaseAnonKey,
+        Authorization: `Bearer ${configuredSupabaseAnonKey}`,
+      },
+    });
+
+    if (fallbackRes.ok) {
+      lastSupabasePingStatus = {
+        ok: true,
+        checked_at: checkedAt,
+        server_time_jakarta: jakartaNow,
+        detail: 'Ping tabel coin_packages Supabase berhasil.',
+      };
+      return {
+        ok: true,
+        checked_at: checkedAt,
+        server_time_jakarta: jakartaNow,
+        detail: lastSupabasePingStatus.detail,
+      };
+    }
+
+    const detail = `Supabase keepalive mengembalikan HTTP ${fallbackRes.status}.`;
+    lastSupabasePingStatus = {
+      ok: false,
+      checked_at: checkedAt,
+      server_time_jakarta: jakartaNow,
+      detail,
+    };
+    return {
+      ok: false,
+      checked_at: checkedAt,
+      server_time_jakarta: jakartaNow,
+      detail,
+    };
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : 'Gagal menghubungi Supabase.';
+    lastSupabasePingStatus = {
+      ok: false,
+      checked_at: checkedAt,
+      server_time_jakarta: jakartaNow,
+      detail,
+    };
+    return {
+      ok: false,
+      checked_at: checkedAt,
+      server_time_jakarta: jakartaNow,
+      detail,
+    };
+  }
+}
+
+function isAllowedCorsOrigin(origin: string | undefined, req: express.Request): boolean {
+  if (!origin) return false;
+  if (
+    origin === 'https://localhost' ||
+    origin === 'http://localhost' ||
+    origin === 'capacitor://localhost'
+  ) {
+    return true;
+  }
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+    return true;
+  }
+
+  const appUrlRaw = (process.env.APP_URL || '').trim();
+  if (appUrlRaw) {
+    try {
+      const appOrigin = new URL(appUrlRaw).origin;
+      if (origin === appOrigin) return true;
+    } catch {
+      // Abaikan APP_URL invalid
+    }
+  }
+
+  const fwdHost = req.headers['x-forwarded-host'];
+  const hostHeader = typeof fwdHost === 'string' ? fwdHost : req.headers.host;
+  if (hostHeader) {
+    const firstHost = hostHeader.split(',')[0].trim();
+    if (origin === `https://${firstHost}` || origin === `http://${firstHost}`) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 // ============================================================================
 // EXPRESS APP & VITE SETUP
 // ============================================================================
@@ -600,8 +785,33 @@ async function startServer() {
   const app = express();
   app.use(express.json({ limit: '2mb' }));
 
+  // CORS allowlist khusus /api untuk WebView Android APK (https://localhost / capacitor://localhost) & host resmi
+  app.use('/api', (req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && isAllowedCorsOrigin(origin, req)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    }
+    if (req.method === 'OPTIONS') {
+      return res.sendStatus(204);
+    }
+    return next();
+  });
+
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, mode: 'sandbox', server_time_jakarta: getJakartaParts().full });
+    res.json({
+      ok: true,
+      mode: isServerSupabaseConfigured ? 'supabase-configured' : 'sandbox',
+      server_time_jakarta: getJakartaParts().full,
+      last_supabase_ping: lastSupabasePingStatus,
+    });
+  });
+
+  app.get('/api/ping-supabase', async (_req, res) => {
+    const result = await pingSupabaseKeepalive();
+    return res.status(result.ok ? 200 : 502).json(result);
   });
 
   app.get('/api/events/client-sync', (req, res) => {
@@ -627,12 +837,46 @@ async function startServer() {
     });
   });
 
-  app.post('/api/rpc/:fnName', (req, res) => {
+  app.get('/api/events/admin-orders', (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+    res.write(': connected\n\n');
+
+    adminOrderSubscribers.add(res);
+    const keepalive = setInterval(() => {
+      try {
+        res.write(': ping\n\n');
+      } catch {
+        clearInterval(keepalive);
+        adminOrderSubscribers.delete(res);
+      }
+    }, 25000);
+
+    req.on('close', () => {
+      clearInterval(keepalive);
+      adminOrderSubscribers.delete(res);
+    });
+  });
+
+  app.post('/api/rpc/:fnName', async (req, res) => {
     const fnName = req.params.fnName;
     const body = req.body || {};
 
     try {
       switch (fnName) {
+        case 'rpc_keepalive_ping': {
+          const pingRes = await pingSupabaseKeepalive();
+          return res.json({
+            ok: pingRes.ok,
+            mode: isServerSupabaseConfigured ? 'supabase' : 'sandbox',
+            server_time_jakarta: pingRes.server_time_jakarta,
+            active_packages: coinPackages.filter((p) => p.is_active).length,
+            total_clients: clientsMap.size,
+            detail: pingRes.detail,
+          });
+        }
         case 'rpc_public_get_packages': {
           return res.json(
             coinPackages
@@ -835,6 +1079,13 @@ async function startServer() {
             created_at: new Date().toISOString(),
           };
           ordersList.unshift(newOrder);
+          emitAdminOrderEvent({
+            order_id: newOrder.id,
+            order_code: newOrder.order_code,
+            package_name: newOrder.package_name,
+            amount_idr: newOrder.amount_idr,
+            created_at: newOrder.created_at,
+          });
 
           return res.json({
             order: newOrder,
@@ -1428,6 +1679,14 @@ async function startServer() {
 
   httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`Coin Server berjalan pada http://0.0.0.0:${PORT}`);
+    if (isServerSupabaseConfigured) {
+      setTimeout(() => {
+        void pingSupabaseKeepalive();
+      }, 5000);
+      setInterval(() => {
+        void pingSupabaseKeepalive();
+      }, 12 * 60 * 60 * 1000);
+    }
   });
 }
 

@@ -1,17 +1,79 @@
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import type { CoinOrder } from './types';
 import { formatIDR, formatWhatsAppDisplay } from './wa';
 
 export type NotificationPermissionState = NotificationPermission | 'unsupported';
 
-export function getNotificationPermissionState(): NotificationPermissionState {
-  if (typeof window === 'undefined' || typeof Notification === 'undefined') {
-    return 'unsupported';
+const ANDROID_ORDER_CHANNEL_ID = 'mahika_orders_v1';
+let androidChannelReady = false;
+
+function isNativeCapacitor(): boolean {
+  try {
+    return Capacitor.isNativePlatform();
+  } catch {
+    return false;
   }
+}
+
+export async function initAndroidNotificationChannel(): Promise<void> {
+  if (!isNativeCapacitor() || Capacitor.getPlatform() !== 'android' || androidChannelReady) {
+    return;
+  }
+  try {
+    await LocalNotifications.createChannel({
+      id: ANDROID_ORDER_CHANNEL_ID,
+      name: 'Order Coin Masuk',
+      description: 'Notifikasi realtime saat ada order pembelian coin baru dari pelanggan',
+      importance: 5,
+      visibility: 1,
+      vibration: true,
+      lights: true,
+      lightColor: '#1d4ed8',
+    });
+    androidChannelReady = true;
+  } catch {
+    // Abaikan jika perangkat tidak mendukung pembuatan channel
+  }
+}
+
+export function getNotificationPermissionState(): NotificationPermissionState {
+  if (typeof window === 'undefined') return 'unsupported';
+  if (isNativeCapacitor()) return 'default';
+  if (typeof Notification === 'undefined') return 'unsupported';
   return Notification.permission;
 }
 
+export async function getNotificationPermissionStateAsync(): Promise<NotificationPermissionState> {
+  if (typeof window === 'undefined') return 'unsupported';
+  if (isNativeCapacitor()) {
+    try {
+      const status = await LocalNotifications.checkPermissions();
+      if (status.display === 'granted') return 'granted';
+      if (status.display === 'denied') return 'denied';
+      return 'default';
+    } catch {
+      return 'default';
+    }
+  }
+  return getNotificationPermissionState();
+}
+
 export async function requestOrderNotificationPermission(): Promise<NotificationPermissionState> {
-  if (typeof window === 'undefined' || typeof Notification === 'undefined') {
+  if (typeof window === 'undefined') return 'unsupported';
+  if (isNativeCapacitor()) {
+    try {
+      await initAndroidNotificationChannel();
+      const status = await LocalNotifications.requestPermissions();
+      if (status.display === 'granted') return 'granted';
+      if (status.display === 'denied') return 'denied';
+      return 'default';
+    } catch {
+      return 'default';
+    }
+  }
+
+  if (typeof Notification === 'undefined') {
     return 'unsupported';
   }
   try {
@@ -20,6 +82,32 @@ export async function requestOrderNotificationPermission(): Promise<Notification
   } catch {
     return Notification.permission || 'default';
   }
+}
+
+export function subscribeAndroidNotificationTap(onTap: (orderId?: string) => void): () => void {
+  if (!isNativeCapacitor()) return () => {};
+  let disposed = false;
+  let handle: { remove: () => Promise<void> } | null = null;
+
+  void LocalNotifications.addListener('localNotificationActionPerformed', (event) => {
+    const extra = event.notification?.extra as { orderId?: string } | undefined;
+    onTap(extra?.orderId);
+  })
+    .then((listener) => {
+      if (disposed) {
+        void listener.remove().catch(() => {});
+      } else {
+        handle = listener;
+      }
+    })
+    .catch(() => {});
+
+  return () => {
+    disposed = true;
+    if (handle) {
+      void handle.remove().catch(() => {});
+    }
+  };
 }
 
 export function playOrderAlertSound(): void {
@@ -75,20 +163,15 @@ interface AndroidBridgeWindow extends Window {
   AndroidBridge?: {
     onNewCoinOrder?: (payloadJson: string) => void;
   };
-  Capacitor?: {
-    Plugins?: {
-      LocalNotifications?: {
-        schedule?: (opts: {
-          notifications: Array<{
-            id: number;
-            title: string;
-            body: string;
-            smallIcon?: string;
-          }>;
-        }) => Promise<unknown>;
-      };
-    };
-  };
+}
+
+function stableNotificationId(seed: string): number {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+  }
+  const positive = Math.abs(hash) % 2000000000;
+  return positive > 0 ? positive : Math.floor(Date.now() % 2000000000);
 }
 
 export function dispatchApkAndBrowserOrderNotification(order: CoinOrder, totalPending: number): void {
@@ -118,7 +201,7 @@ export function dispatchApkAndBrowserOrderNotification(order: CoinOrder, totalPe
     // Abaikan
   }
 
-  // 2. Android WebView JavaScriptInterface bridge (APK Native Wrapper)
+  // 2. Android WebView JavaScriptInterface bridge (APK Native Wrapper opsional)
   const win = window as AndroidBridgeWindow;
   try {
     if (win.AndroidBridge && typeof win.AndroidBridge.onNewCoinOrder === 'function') {
@@ -128,24 +211,32 @@ export function dispatchApkAndBrowserOrderNotification(order: CoinOrder, totalPe
     // Abaikan
   }
 
-  // 3. Capacitor LocalNotifications plugin (jika dibundel menjadi APK Capacitor)
-  try {
-    const localNotif = win.Capacitor?.Plugins?.LocalNotifications;
-    if (localNotif && typeof localNotif.schedule === 'function') {
-      localNotif
-        .schedule({
+  // 3. Capacitor LocalNotifications plugin resmi (Notifikasi Android Native Tray & Heads-up)
+  if (isNativeCapacitor()) {
+    void (async () => {
+      try {
+        await initAndroidNotificationChannel();
+        const perm = await LocalNotifications.checkPermissions();
+        if (perm.display === 'prompt' || perm.display === 'prompt-with-rationale') {
+          await LocalNotifications.requestPermissions();
+        }
+        await LocalNotifications.schedule({
           notifications: [
             {
-              id: Math.floor(Date.now() % 2147483000),
+              id: stableNotificationId(order.id || order.order_code),
               title,
               body,
+              channelId: ANDROID_ORDER_CHANNEL_ID,
+              schedule: { at: new Date(Date.now() + 120), allowWhileIdle: true },
+              extra: { orderId: order.id, orderCode: order.order_code },
             },
           ],
-        })
-        .catch(() => {});
-    }
-  } catch {
-    // Abaikan
+        });
+      } catch {
+        // Abaikan jika izin notifikasi ditolak user
+      }
+    })();
+    return;
   }
 
   // 4. Web / Android Chrome Notification API

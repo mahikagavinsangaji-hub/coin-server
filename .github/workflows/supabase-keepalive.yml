@@ -1,0 +1,67 @@
+name: Daily Supabase Keepalive Ping
+
+on:
+  schedule:
+    # Berjalan otomatis setiap hari pukul 02:15 UTC (09:15 WIB) agar proyek Supabase tidak sleep/paused
+    - cron: '15 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive-ping:
+    name: Ping Supabase & Server Harian
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ping Supabase Keepalive RPC
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+          API_BASE_URL: ${{ vars.VITE_API_BASE_URL || secrets.VITE_API_BASE_URL }}
+        run: |
+          set -euo pipefail
+
+          CLEAN_URL="${SUPABASE_URL%/}"
+          if [ -z "$CLEAN_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::warning::VITE_SUPABASE_URL atau VITE_SUPABASE_ANON_KEY belum diatur di GitHub Repository Variables/Secrets. Ping Supabase dilewati."
+          else
+            echo "Mengirim daily keepalive ping ke Supabase..."
+            HTTP_CODE=$(curl -sS -o /tmp/ping_rpc.json -w "%{http_code}" \
+              -X POST "${CLEAN_URL}/rest/v1/rpc/rpc_keepalive_ping" \
+              -H "apikey: ${SUPABASE_ANON_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+              -H "Content-Type: application/json" \
+              -d '{}')
+
+            echo "RPC rpc_keepalive_ping HTTP: $HTTP_CODE"
+            cat /tmp/ping_rpc.json || true
+            echo ""
+
+            if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+              echo "Supabase keepalive RPC berhasil."
+            elif [ "$HTTP_CODE" -eq 404 ]; then
+              echo "RPC rpc_keepalive_ping belum terpasang, mencoba query tabel coin_packages..."
+              FALLBACK_CODE=$(curl -sS -o /tmp/ping_table.json -w "%{http_code}" \
+                "${CLEAN_URL}/rest/v1/coin_packages?select=id&limit=1" \
+                -H "apikey: ${SUPABASE_ANON_KEY}" \
+                -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+              echo "Fallback coin_packages HTTP: $FALLBACK_CODE"
+              cat /tmp/ping_table.json || true
+              echo ""
+              if [ "$FALLBACK_CODE" -lt 200 ] || [ "$FALLBACK_CODE" -ge 300 ]; then
+                echo "::error::Supabase keepalive gagal dengan HTTP $FALLBACK_CODE."
+                exit 1
+              fi
+            else
+              echo "::error::Supabase keepalive RPC gagal dengan HTTP $HTTP_CODE."
+              exit 1
+            fi
+          fi
+
+          CLEAN_API="${API_BASE_URL%/}"
+          if [ -n "$CLEAN_API" ]; then
+            echo "Mengirim health ping ke server backend: ${CLEAN_API}/api/health"
+            API_CODE=$(curl -sS -o /tmp/ping_api.json -w "%{http_code}" "${CLEAN_API}/api/health" || echo "000")
+            echo "Server /api/health HTTP: $API_CODE"
+            cat /tmp/ping_api.json || true
+            echo ""
+          fi

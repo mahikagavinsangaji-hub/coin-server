@@ -33,7 +33,16 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
           VITE_APP_SIGNATURE: ${{ vars.VITE_APP_SIGNATURE || secrets.VITE_APP_SIGNATURE }}
-        run: npm run build
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || secrets.VITE_API_BASE_URL }}
+        run: |
+          if [ -n "${VITE_SUPABASE_URL:-}" ] && [ -n "${VITE_SUPABASE_ANON_KEY:-}" ]; then
+            echo "::notice::Building APK with Supabase cloud backend configured."
+          elif [ -n "${VITE_API_BASE_URL:-}" ]; then
+            echo "::notice::Building APK with custom backend URL ($VITE_API_BASE_URL)."
+          else
+            echo "::warning::VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are not set in GitHub Variables/Secrets. Set them or configure Server URL inside the APK login screen."
+          fi
+          npm run build
 
       - name: Sync Capacitor Android assets
         run: npx cap sync android

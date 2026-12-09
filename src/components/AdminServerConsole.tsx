@@ -1,3 +1,4 @@
+import { App as CapacitorApp } from '@capacitor/app';
 import {
   AlertTriangle,
   Bell,
@@ -28,15 +29,23 @@ import {
   adminRejectOrder,
   adminUpdateSettings,
   compressQrImageToDataUrl,
+  ensureDailyKeepalivePing,
+  getLastKeepalivePingInfo,
+  subscribeAdminNewOrders,
+  type ServerKeepaliveStatus,
 } from '../lib/api';
 import {
   dispatchApkAndBrowserOrderNotification,
   getNotificationPermissionState,
+  getNotificationPermissionStateAsync,
+  initAndroidNotificationChannel,
   playOrderAlertSound,
   requestOrderNotificationPermission,
+  subscribeAndroidNotificationTap,
   vibrateOrderAlert,
   type NotificationPermissionState,
 } from '../lib/notifications';
+import { isCapacitorNative, isSupabaseConfigured } from '../lib/supabaseClient';
 import type {
   AdminOverviewResponse,
   AdminSession,
@@ -106,6 +115,10 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
   const [notifPerm, setNotifPerm] = useState<NotificationPermissionState>(
     getNotificationPermissionState
   );
+  const [keepaliveStatus, setKeepaliveStatus] = useState<ServerKeepaliveStatus | null>(
+    getLastKeepalivePingInfo
+  );
+  const [pingingKeepalive, setPingingKeepalive] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
     try {
       return localStorage.getItem('cs_admin_sound_enabled') !== '0';
@@ -296,8 +309,41 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
   }, [activeTab, statusFilter]);
 
   useEffect(() => {
-    const pollPendingOnly = async () => {
-      if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+    let active = true;
+    void (async () => {
+      await initAndroidNotificationChannel();
+      const currentPerm = await getNotificationPermissionStateAsync();
+      if (!active) return;
+      setNotifPerm(currentPerm);
+      if (isCapacitorNative() && currentPerm === 'default') {
+        const requested = await requestOrderNotificationPermission();
+        if (active) setNotifPerm(requested);
+      }
+      const dailyPing = await ensureDailyKeepalivePing(false);
+      if (active && dailyPing) setKeepaliveStatus(dailyPing);
+    })();
+
+    const unsubTap = subscribeAndroidNotificationTap(() => {
+      setActiveTab('orders');
+      onTabChange?.('orders');
+      setStatusFilter('PENDING');
+    });
+
+    return () => {
+      active = false;
+      unsubTap();
+    };
+  }, [onTabChange]);
+
+  useEffect(() => {
+    let pollingInFlight = false;
+
+    const pollPendingOnly = async (fromRealtimeOrResume = false) => {
+      if (pollingInFlight) return;
+      if (!fromRealtimeOrResume && document.visibilityState !== 'visible') return;
+      if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+
+      pollingInFlight = true;
       try {
         if (activeTab === 'orders' && ordersOffset <= 20) {
           const res = await adminGetOrders(session.token, statusFilter, 20, 0);
@@ -327,14 +373,21 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
           setPendingCount(safePend);
           processIncomingPendingOrders(safeList, safePend, 'PENDING');
         }
+        if (fromRealtimeOrResume) {
+          setDashboardRefreshTick((t) => t + 1);
+        }
       } catch (err) {
         handleAuthError(err);
+      } finally {
+        pollingInFlight = false;
       }
     };
 
     const startPolling = () => {
       if (pollTimerRef.current !== null) window.clearInterval(pollTimerRef.current);
-      pollTimerRef.current = window.setInterval(pollPendingOnly, 90000);
+      pollTimerRef.current = window.setInterval(() => {
+        void pollPendingOnly(false);
+      }, 15000);
     };
 
     const stopPolling = () => {
@@ -347,16 +400,61 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         startPolling();
+        void pollPendingOnly(true);
+        void ensureDailyKeepalivePing(false).then((res) => {
+          if (res) setKeepaliveStatus(res);
+        });
       } else {
         stopPolling();
       }
     };
 
+    const onWindowFocus = () => {
+      void pollPendingOnly(true);
+    };
+
+    // Real-time stream: Supabase Realtime (order_push_signals + broadcast) & SSE /api/events/admin-orders
+    const unsubRealtime = subscribeAdminNewOrders(() => {
+      void pollPendingOnly(true);
+    });
+
+    // Native Android Capacitor app foreground resume
+    let capAppHandle: { remove: () => Promise<void> } | null = null;
+    let capDisposed = false;
+    if (isCapacitorNative()) {
+      void CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) {
+          startPolling();
+          void pollPendingOnly(true);
+          void ensureDailyKeepalivePing(false).then((res) => {
+            if (res) setKeepaliveStatus(res);
+          });
+        }
+      })
+        .then((listener) => {
+          if (capDisposed) {
+            void listener.remove().catch(() => {});
+          } else {
+            capAppHandle = listener;
+          }
+        })
+        .catch(() => {});
+    }
+
     startPolling();
+    void pollPendingOnly(true);
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('focus', onWindowFocus);
+
     return () => {
+      capDisposed = true;
       stopPolling();
+      unsubRealtime();
+      if (capAppHandle) {
+        void capAppHandle.remove().catch(() => {});
+      }
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('focus', onWindowFocus);
     };
   }, [session.token, statusFilter, activeTab, ordersOffset, handleAuthError, processIncomingPendingOrders]);
 
@@ -1356,10 +1454,10 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-slate-900">
-                    Pengaturan Notifikasi Order Masuk
+                    Notifikasi Order Android &amp; Ping Harian Supabase
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Kontrol izin notifikasi sistem APK/Browser dan nada peringatan saat order baru masuk.
+                    Kontrol izin notifikasi tray Android realtime dan ping harian otomatis untuk mencegah Supabase tertidur.
                   </p>
                 </div>
               </div>
@@ -1395,7 +1493,43 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
                   )}
                   <span>{soundEnabled ? 'Suara Peringatan: ON' : 'Suara Peringatan: OFF'}</span>
                 </button>
+
+                <button
+                  type="button"
+                  disabled={pingingKeepalive}
+                  onClick={async () => {
+                    setPingingKeepalive(true);
+                    try {
+                      const res = await ensureDailyKeepalivePing(true);
+                      if (res) {
+                        setKeepaliveStatus(res);
+                        setFeedback({
+                          type: res.ok ? 'success' : 'error',
+                          text: res.detail,
+                        });
+                      }
+                    } finally {
+                      setPingingKeepalive(false);
+                    }
+                  }}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 whitespace-nowrap"
+                >
+                  <RefreshCw className={`h-4 w-4 ${pingingKeepalive ? 'animate-spin' : ''}`} />
+                  <span>{pingingKeepalive ? 'Mengirim Ping...' : 'Tes Ping Server Sekarang'}</span>
+                </button>
               </div>
+
+              <p className="text-xs text-slate-500">
+                Mode koneksi: <span className="font-semibold text-slate-700">{isSupabaseConfigured ? 'Cloud Supabase Realtime' : 'Server Backend Express'}</span>
+                {keepaliveStatus?.checked_at && (
+                  <>
+                    {' '}· Ping terakhir:{' '}
+                    <span className="font-mono text-slate-700">
+                      {formatJakartaDateTime(keepaliveStatus.checked_at)}
+                    </span>
+                  </>
+                )}
+              </p>
             </div>
 
             <form

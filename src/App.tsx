@@ -20,6 +20,8 @@ import { AdminLoginView } from './components/AdminLoginView';
 import { AdminServerConsole, type AdminTab } from './components/AdminServerConsole';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { ensureDailyKeepalivePing } from './lib/api';
+import { isCapacitorNative } from './lib/supabaseClient';
 import type { AdminSession } from './lib/types';
 
 const ClientDashboardView = lazy(() =>
@@ -136,8 +138,7 @@ export default function App() {
     clearLegacyClientWaStorage();
     // Di APK Capacitor native WebView, nonaktifkan Service Worker PWA agar chunk lama tidak bentrok setelah update APK
     try {
-      const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
-      if (cap?.isNativePlatform?.() && 'serviceWorker' in navigator) {
+      if (isCapacitorNative() && 'serviceWorker' in navigator) {
         navigator.serviceWorker
           .getRegistrations()
           .then((regs) => {
@@ -156,7 +157,13 @@ export default function App() {
     } catch {
       // Abaikan
     }
-    const goOnline = () => setIsOnline(true);
+
+    void ensureDailyKeepalivePing(false);
+
+    const goOnline = () => {
+      setIsOnline(true);
+      void ensureDailyKeepalivePing(false);
+    };
     const goOffline = () => setIsOnline(false);
     window.addEventListener('online', goOnline);
     window.addEventListener('offline', goOffline);

@@ -196,6 +196,33 @@ export class CoinServerConnector {
       p_app_signature: this.config.clientAccessKey,
     });
     if (error) throw new Error(error.message);
+
+    try {
+      const ord = (data as { order?: { id?: string; order_code?: string; package_name?: string; amount_idr?: number } })?.order;
+      const ch = this.client.channel('mahika-admin-orders');
+      ch.subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          void ch
+            .send({
+              type: 'broadcast',
+              event: 'new-order',
+              payload: {
+                order_id: ord?.id,
+                order_code: ord?.order_code,
+                package_name: ord?.package_name,
+                amount_idr: ord?.amount_idr,
+                created_at: new Date().toISOString(),
+              },
+            })
+            .finally(() => {
+              void this.client.removeChannel(ch);
+            });
+        }
+      });
+    } catch {
+      // Abaikan jika realtime sedang tidak tersambung; trigger DB tetap aktif
+    }
+
     return data;
   }
 
