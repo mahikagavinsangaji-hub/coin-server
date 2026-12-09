@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/BiZYPB08.js","assets/IU03mCrw.js","assets/C-nO3EKH.js","assets/Ck33W1U4.js","assets/HzhJjcRS.js","assets/BpQn8R4r.js","assets/G_jIWpkl.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Z8Y6mche.js","assets/IU03mCrw.js","assets/C-nO3EKH.js","assets/DaTS206-.js","assets/HzhJjcRS.js","assets/74wXHm8v.js","assets/Bcuv9sYy.js"])))=>i.map(i=>d[i]);
 import { a as __toESM } from "./IU03mCrw.js";
 import { n as require_client, r as require_react, t as require_jsx_runtime } from "./C-nO3EKH.js";
 import { a as PresenceContext, c as LayoutGroupContext, i as isHTMLElement, n as usePresence, o as useIsomorphicLayoutEffect, r as MotionConfigContext, s as useConstant, t as motion } from "./HzhJjcRS.js";
@@ -2002,7 +2002,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./BSAnHHYB.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./4HTAskzx.js").then((m) => new m.AppWeb()), []) });
 // node_modules/framer-motion/dist/es/utils/use-composed-ref.mjs
 /**
 * Taken from https://github.com/radix-ui/primitives/blob/main/packages/react/compose-refs/src/compose-refs.tsx
@@ -4371,7 +4371,6 @@ var AdminLoginView = ({ onLoginSuccess, onOpenSupabaseConnect }) => {
 	const [loading, setLoading] = (0, import_react.useState)(false);
 	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
 	const [supabaseReady, setSupabaseReady] = (0, import_react.useState)(() => isSupabaseReady());
-	const [supabaseUrlLabel, setSupabaseUrlLabel] = (0, import_react.useState)(() => getActiveSupabaseUrl());
 	const [checkingConn, setCheckingConn] = (0, import_react.useState)(false);
 	const [connStatus, setConnStatus] = (0, import_react.useState)(null);
 	const [showServerConfig, setShowServerConfig] = (0, import_react.useState)(() => isCapacitorNative() && !isSupabaseReady() && !getApiBaseUrl());
@@ -4383,7 +4382,6 @@ var AdminLoginView = ({ onLoginSuccess, onOpenSupabaseConnect }) => {
 			const res = await pingServerKeepalive();
 			setConnStatus(res);
 			setSupabaseReady(isSupabaseReady());
-			setSupabaseUrlLabel(getActiveSupabaseUrl());
 			if (res.mode === "unconfigured") setShowServerConfig(true);
 		} finally {
 			setCheckingConn(false);
@@ -4393,7 +4391,6 @@ var AdminLoginView = ({ onLoginSuccess, onOpenSupabaseConnect }) => {
 		runHealthCheck();
 		return subscribeSupabaseConfigChange(() => {
 			setSupabaseReady(isSupabaseReady());
-			setSupabaseUrlLabel(getActiveSupabaseUrl());
 		});
 	}, [runHealthCheck]);
 	const handleSaveServerUrl = async (e) => {
@@ -4480,36 +4477,15 @@ var AdminLoginView = ({ onLoginSuccess, onOpenSupabaseConnect }) => {
 								className: "text-xs text-slate-500",
 								children: "Masuk untuk mengelola server coin & pelanggan"
 							})] })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						}), !supabaseReady && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "flex items-center gap-1.5 shrink-0",
-							children: [onOpenSupabaseConnect && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: onOpenSupabaseConnect,
-								title: "Kelola koneksi database Supabase",
-								className: "inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-800 transition-colors hover:bg-blue-100 whitespace-nowrap shrink-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Database, { className: "h-3.5 w-3.5" }), "Supabase"]
-							}), !supabaseReady && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => setShowServerConfig((prev) => !prev),
 								title: "Atur alamat server backend",
 								className: "inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap shrink-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "h-3.5 w-3.5" }), "Server"]
-							})]
-						})]
-					}),
-					supabaseUrlLabel && connStatus?.ok && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mb-4 flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[11px] text-emerald-900",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "flex items-center gap-1.5 truncate font-medium",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3.5 w-3.5 shrink-0 text-emerald-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "truncate font-mono",
-								children: supabaseUrlLabel
-							})]
-						}), onOpenSupabaseConnect && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onOpenSupabaseConnect,
-							className: "font-semibold text-emerald-800 hover:underline whitespace-nowrap shrink-0",
-							children: "Ganti"
+							})
 						})]
 					}),
 					connStatus && !connStatus.ok && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -4527,20 +4503,15 @@ var AdminLoginView = ({ onLoginSuccess, onOpenSupabaseConnect }) => {
 									children: connStatus.detail
 								})]
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "flex flex-wrap items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: runHealthCheck,
 								disabled: checkingConn,
 								className: "inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${checkingConn ? "animate-spin" : ""}` }), checkingConn ? "Memeriksa Koneksi..." : "Cek Koneksi Server"]
-							}), onOpenSupabaseConnect && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: onOpenSupabaseConnect,
-								className: "inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-amber-700 px-3 py-1 text-[11px] font-semibold text-white hover:bg-amber-800",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Database, { className: "h-3.5 w-3.5" }), "Hubungkan Supabase"]
-							})]
+							})
 						})]
 					}),
 					showServerConfig && !supabaseReady && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -4635,6 +4606,15 @@ var AdminLoginView = ({ onLoginSuccess, onOpenSupabaseConnect }) => {
 								children: loading ? "Memproses Login..." : "Masuk ke Panel Server"
 							})
 						]
+					}),
+					onOpenSupabaseConnect && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mt-4 flex justify-center border-t border-slate-100 pt-3",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: onOpenSupabaseConnect,
+							className: "inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Setup" })]
+						})
 					})
 				]
 			})]
@@ -4656,7 +4636,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./C_BOfqHC.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./pef91MCT.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // src/lib/wa.ts
 /**
 * Normalisasi format Nomor HP / WhatsApp ke standar tunggal `08xxxxxxxxxx`
@@ -10295,9 +10275,9 @@ var SupabaseConnectView = ({ onContinueToLogin, disconnectNotice = null, continu
 	});
 };
 // src/App.tsx
-var ClientDashboardView = (0, import_react.lazy)(() => __vitePreload(() => import("./BiZYPB08.js").then((m) => ({ default: m.ClientDashboardView })), __vite__mapDeps([0,1,2,3,4])));
-var PusatCoinView = (0, import_react.lazy)(() => __vitePreload(() => import("./BpQn8R4r.js").then((m) => ({ default: m.PusatCoinView })), __vite__mapDeps([5,1,2,3,4])));
-var DocumentationView = (0, import_react.lazy)(() => __vitePreload(() => import("./G_jIWpkl.js").then((m) => ({ default: m.DocumentationView })), __vite__mapDeps([6,1,2])));
+var ClientDashboardView = (0, import_react.lazy)(() => __vitePreload(() => import("./Z8Y6mche.js").then((m) => ({ default: m.ClientDashboardView })), __vite__mapDeps([0,1,2,3,4])));
+var PusatCoinView = (0, import_react.lazy)(() => __vitePreload(() => import("./74wXHm8v.js").then((m) => ({ default: m.PusatCoinView })), __vite__mapDeps([5,1,2,3,4])));
+var DocumentationView = (0, import_react.lazy)(() => __vitePreload(() => import("./Bcuv9sYy.js").then((m) => ({ default: m.DocumentationView })), __vite__mapDeps([6,1,2])));
 var ADMIN_SESSION_STORAGE_KEY = "cs_admin_session_v1";
 var ACTIVE_ROUTE_STORAGE_KEY = "cs_active_route_v1";
 var ACTIVE_ADMIN_TAB_STORAGE_KEY = "cs_active_admin_tab_v1";
@@ -10726,12 +10706,12 @@ function App() {
 							},
 							className: "inline-flex min-h-[38px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-700 whitespace-nowrap shrink-0",
 							children: adminSession ? "Kembali ke Aplikasi →" : "Login Admin →"
-						}) : !adminSession ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						}) : !adminSession ? unauthView === "connect" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
-							onClick: () => setUnauthView((prev) => prev === "connect" ? "login" : "connect"),
+							onClick: () => setUnauthView("login"),
 							className: "inline-flex min-h-[38px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-700 whitespace-nowrap shrink-0",
-							children: unauthView === "connect" ? "Login Admin →" : "← Hubungkan Supabase"
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							children: "Login Admin →"
+						}) : null : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => route === "pusat-coin" ? navigateTo("admin", "dashboard") : navigateTo("pusat-coin"),
 							className: "inline-flex min-h-[38px] items-center justify-center rounded-xl bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-800 whitespace-nowrap shrink-0",

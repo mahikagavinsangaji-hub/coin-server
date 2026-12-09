@@ -662,13 +662,15 @@ export default function App() {
                   {adminSession ? 'Kembali ke Aplikasi →' : 'Login Admin →'}
                 </button>
               ) : !adminSession ? (
-                <button
-                  type="button"
-                  onClick={() => setUnauthView((prev) => (prev === 'connect' ? 'login' : 'connect'))}
-                  className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-700 whitespace-nowrap shrink-0"
-                >
-                  {unauthView === 'connect' ? 'Login Admin →' : '← Hubungkan Supabase'}
-                </button>
+                unauthView === 'connect' ? (
+                  <button
+                    type="button"
+                    onClick={() => setUnauthView('login')}
+                    className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-700 whitespace-nowrap shrink-0"
+                  >
+                    Login Admin →
+                  </button>
+                ) : null
               ) : (
                 <>
                   <button

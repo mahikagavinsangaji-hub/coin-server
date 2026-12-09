@@ -1,19 +1,18 @@
 import {
   AlertCircle,
   CheckCircle2,
-  Database,
   Eye,
   EyeOff,
   Globe,
   Lock,
   RefreshCw,
+  Settings,
   ShieldCheck,
   User,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { adminLogin, pingServerKeepalive, type ServerKeepaliveStatus } from '../lib/api';
 import {
-  getActiveSupabaseUrl,
   getApiBaseUrl,
   isCapacitorNative,
   isSupabaseReady,
@@ -37,7 +36,6 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [supabaseReady, setSupabaseReady] = useState<boolean>(() => isSupabaseReady());
-  const [supabaseUrlLabel, setSupabaseUrlLabel] = useState<string>(() => getActiveSupabaseUrl());
 
   const [checkingConn, setCheckingConn] = useState(false);
   const [connStatus, setConnStatus] = useState<ServerKeepaliveStatus | null>(null);
@@ -53,7 +51,6 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
       const res = await pingServerKeepalive();
       setConnStatus(res);
       setSupabaseReady(isSupabaseReady());
-      setSupabaseUrlLabel(getActiveSupabaseUrl());
       if (res.mode === 'unconfigured') {
         setShowServerConfig(true);
       }
@@ -66,7 +63,6 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
     void runHealthCheck();
     const unsub = subscribeSupabaseConfigChange(() => {
       setSupabaseReady(isSupabaseReady());
-      setSupabaseUrlLabel(getActiveSupabaseUrl());
     });
     return unsub;
   }, [runHealthCheck]);
@@ -151,19 +147,8 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {onOpenSupabaseConnect && (
-                <button
-                  type="button"
-                  onClick={onOpenSupabaseConnect}
-                  title="Kelola koneksi database Supabase"
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-800 transition-colors hover:bg-blue-100 whitespace-nowrap shrink-0"
-                >
-                  <Database className="h-3.5 w-3.5" />
-                  Supabase
-                </button>
-              )}
-              {!supabaseReady && (
+            {!supabaseReady && (
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowServerConfig((prev) => !prev)}
@@ -173,27 +158,9 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
                   <Globe className="h-3.5 w-3.5" />
                   Server
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
-
-          {supabaseUrlLabel && connStatus?.ok && (
-            <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[11px] text-emerald-900">
-              <span className="flex items-center gap-1.5 truncate font-medium">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
-                <span className="truncate font-mono">{supabaseUrlLabel}</span>
-              </span>
-              {onOpenSupabaseConnect && (
-                <button
-                  type="button"
-                  onClick={onOpenSupabaseConnect}
-                  className="font-semibold text-emerald-800 hover:underline whitespace-nowrap shrink-0"
-                >
-                  Ganti
-                </button>
-              )}
-            </div>
-          )}
 
           {connStatus && !connStatus.ok && (
             <div
@@ -217,16 +184,6 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
                   <RefreshCw className={`h-3.5 w-3.5 ${checkingConn ? 'animate-spin' : ''}`} />
                   {checkingConn ? 'Memeriksa Koneksi...' : 'Cek Koneksi Server'}
                 </button>
-                {onOpenSupabaseConnect && (
-                  <button
-                    type="button"
-                    onClick={onOpenSupabaseConnect}
-                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-amber-700 px-3 py-1 text-[11px] font-semibold text-white hover:bg-amber-800"
-                  >
-                    <Database className="h-3.5 w-3.5" />
-                    Hubungkan Supabase
-                  </button>
-                )}
               </div>
             </div>
           )}
@@ -330,6 +287,19 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
               {loading ? 'Memproses Login...' : 'Masuk ke Panel Server'}
             </button>
           </form>
+
+          {onOpenSupabaseConnect && (
+            <div className="mt-4 flex justify-center border-t border-slate-100 pt-3">
+              <button
+                type="button"
+                onClick={onOpenSupabaseConnect}
+                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
+              >
+                <Settings className="h-3 w-3" />
+                <span>Setup</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
