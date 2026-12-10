@@ -376,9 +376,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   if (loading && !data) {
     return (
       <div className="space-y-5">
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
           {[1, 2, 3, 4, 5, 6].map((idx) => (
-            <div key={idx} className="h-[54px] rounded-xl border border-slate-200 bg-white px-2.5 py-2 sm:px-3" />
+            <div key={idx} className="h-[58px] rounded-xl border border-slate-200 bg-white px-3 py-2" />
           ))}
         </div>
         <div className="h-80 rounded-2xl border border-slate-200 bg-white p-6" />
@@ -404,9 +404,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         </div>
       )}
 
-      {/* Compact Clickable KPI Strip — 2 Baris 3 Kolom + Panel Drill-Down */}
+      {/* Compact Clickable KPI Strip — 2 Kolom Mobile, 3 Tablet, 6 Desktop + Panel Drill-Down */}
       <div ref={drilldownContainerRef} className="space-y-4">
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {kpiCards.map((card) => {
           const Icon = card.icon;
           const isSelected = selectedMetric === card.key;

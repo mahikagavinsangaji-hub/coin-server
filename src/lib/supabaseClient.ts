@@ -54,13 +54,43 @@ const TRANSIENT_CACHE_EXACT_KEYS = [
   'cs_active_client_wa_v2',
 ];
 
+const ADMIN_SESSION_KEY = 'cs_admin_session_v1';
+const ADMIN_SESSION_TARGET_KEY = 'cs_admin_session_supabase_url_v1';
+
+export function recordAdminSessionTarget(explicitUrl?: string): void {
+  if (typeof window === 'undefined') return;
+  const target = (explicitUrl ?? getActiveSupabaseUrl()).trim().replace(/\/+$/, '') || '__sandbox__';
+  try {
+    localStorage.setItem(ADMIN_SESSION_TARGET_KEY, target);
+  } catch {
+    // Abaikan jika WebView membatasi localStorage
+  }
+}
+
+export function clearStaleAdminSessionOnTargetChange(newUrl?: string): boolean {
+  if (typeof window === 'undefined') return false;
+  const nextTarget = (newUrl ?? getActiveSupabaseUrl()).trim().replace(/\/+$/, '') || '__sandbox__';
+  try {
+    const prevTarget = localStorage.getItem(ADMIN_SESSION_TARGET_KEY);
+    if (prevTarget && prevTarget !== nextTarget) {
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      localStorage.removeItem(ADMIN_SESSION_TARGET_KEY);
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      return true;
+    }
+  } catch {
+    // Abaikan
+  }
+  return false;
+}
+
 export function isDatabaseConnectionError(rawMessage: string): boolean {
   const msg = (rawMessage || '').trim();
   if (!msg) return false;
   const upper = msg.toUpperCase();
   const lower = msg.toLowerCase();
 
-  // Error validasi bisnis / kredensial berarti database sebenarnya terhubung
+  // Error validasi bisnis, kredensial, skema/parameter RPC, atau ukuran payload berarti server/database terhubung
   if (
     upper.includes('INVALID_CREDENTIALS') ||
     upper.includes('INVALID_OLD_PASSWORD') ||
@@ -70,10 +100,20 @@ export function isDatabaseConnectionError(rawMessage: string): boolean {
     upper.includes('NEXT_DAY_STOPPED') ||
     upper.includes('CLIENT_BLOCKED') ||
     upper.includes('INVALID_WA_NUMBER') ||
+    upper.includes('INVALID_ADMIN_WA') ||
+    upper.includes('INVALID_DELTA') ||
+    upper.includes('INVALID_BUCKET') ||
+    upper.includes('CUSTOMER_NOT_FOUND') ||
     upper.includes('ORDER_ALREADY_PROCESSED') ||
     upper.includes('ORDER_EXPIRED') ||
     upper.includes('PACKAGE_NOT_FOUND') ||
-    upper.includes('UNAUTHORIZED_CLIENT_BUILD')
+    upper.includes('UNAUTHORIZED_CLIENT_BUILD') ||
+    upper.includes('QR_IMAGE_TOO_LARGE') ||
+    upper.includes('POSTER_IMAGE_TOO_LARGE') ||
+    upper.includes('PAYLOAD_TOO_LARGE') ||
+    upper.includes('SCHEMA_NOT_READY') ||
+    upper.includes('PGRST202') ||
+    upper.includes('PGRST203')
   ) {
     return false;
   }
@@ -81,7 +121,6 @@ export function isDatabaseConnectionError(rawMessage: string): boolean {
   return (
     upper.includes('SERVER_UNREACHABLE') ||
     upper.includes('SUPABASE_CONFIG_ERROR') ||
-    upper.includes('SCHEMA_NOT_READY') ||
     upper.includes('APK_BACKEND_UNCONFIGURED') ||
     upper.includes('TIMEOUT_NETWORK') ||
     upper.includes('OFFLINE_NETWORK') ||
@@ -92,7 +131,6 @@ export function isDatabaseConnectionError(rawMessage: string): boolean {
     lower.includes('fetch failed') ||
     lower.includes('database tidak terhubung') ||
     lower.includes('sedang paused') ||
-    lower.includes('pgrst202') ||
     lower.includes('http 502') ||
     lower.includes('http 503') ||
     lower.includes('http 504')
@@ -146,7 +184,8 @@ export function clearAppCaches(options?: { preserveNavigation?: boolean; include
       keysToRemove.add('cs_active_admin_tab_v1');
     }
     if (includeAuth) {
-      keysToRemove.add('cs_admin_session_v1');
+      keysToRemove.add(ADMIN_SESSION_KEY);
+      keysToRemove.add(ADMIN_SESSION_TARGET_KEY);
     }
 
     for (let i = 0; i < localStorage.length; i++) {
@@ -393,6 +432,7 @@ export function setRuntimeSupabaseConfig(cfg: StoredRuntimeSupabaseCfg): boolean
     saveRecentSupabaseEmail(cleanEmail);
   }
   serverHydratedConfig = payload;
+  clearStaleAdminSessionOnTargetChange(url);
   notifySupabaseConfigChange();
   return true;
 }
@@ -404,6 +444,7 @@ export function clearRuntimeSupabaseConfig(): void {
     // Abaikan
   }
   serverHydratedConfig = null;
+  clearStaleAdminSessionOnTargetChange();
   notifySupabaseConfigChange();
 }
 
@@ -498,6 +539,7 @@ export async function hydrateSupabaseConfigFromServer(force = false): Promise<bo
         prevMeta.source !== 'runtime' &&
         (prevMeta.url !== serverHydratedConfig.url || prevMeta.anonKey !== serverHydratedConfig.anonKey)
       ) {
+        clearStaleAdminSessionOnTargetChange(serverHydratedConfig.url);
         notifySupabaseConfigChange();
       }
       return true;

@@ -286,6 +286,59 @@ CREATE TRIGGER trg_coin_orders_push_signal
 -- 6. INTERNAL SECURITY & CYCLE FUNCTIONS
 -- ============================================================================
 
+-- Bersihkan seluruh overload signature lama agar tidak pernah terjadi error PGRST203
+DO $$
+DECLARE
+  v_sig RECORD;
+BEGIN
+  FOR v_sig IN
+    SELECT n.nspname AS schema_name,
+           p.proname AS func_name,
+           pg_get_function_identity_arguments(p.oid) AS args
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.proname = ANY (ARRAY[
+        'fn_verify_admin_token',
+        'fn_check_client_integrity',
+        'fn_refresh_client_cycles',
+        'fn_compute_package_final_price',
+        'rpc_client_get_status',
+        'rpc_client_consume_coins',
+        'rpc_client_create_order',
+        'rpc_client_get_logs',
+        'rpc_admin_login',
+        'rpc_admin_change_credentials',
+        'rpc_admin_get_overview',
+        'rpc_admin_get_orders',
+        'rpc_admin_approve_order',
+        'rpc_admin_reject_order',
+        'rpc_admin_expire_stale_orders',
+        'rpc_admin_toggle_kill_switch',
+        'rpc_admin_update_settings',
+        'rpc_admin_manage_package',
+        'rpc_admin_toggle_client_block',
+        'rpc_admin_set_client_access',
+        'rpc_admin_get_customers',
+        'rpc_admin_upsert_customer',
+        'rpc_admin_delete_customer',
+        'rpc_admin_prune_inactive_customers',
+        'rpc_admin_adjust_customer_coins',
+        'rpc_admin_set_customer_unlimited',
+        'rpc_admin_get_customer_detail',
+        'rpc_admin_get_dashboard',
+        'rpc_keepalive_ping'
+      ])
+  LOOP
+    EXECUTE format(
+      'DROP FUNCTION IF EXISTS %I.%I(%s) CASCADE;',
+      v_sig.schema_name,
+      v_sig.func_name,
+      v_sig.args
+    );
+  END LOOP;
+END $$;
+
 CREATE OR REPLACE FUNCTION public.fn_verify_admin_token(p_token TEXT)
 RETURNS TEXT
 LANGUAGE plpgsql
@@ -1203,8 +1256,6 @@ BEGIN
 END;
 $$;
 
-DROP FUNCTION IF EXISTS public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT);
-
 CREATE OR REPLACE FUNCTION public.rpc_admin_manage_package(
   p_admin_token TEXT,
   p_id TEXT,
@@ -1816,7 +1867,7 @@ GRANT EXECUTE ON FUNCTION public.rpc_admin_expire_stale_orders(TEXT) TO anon, au
 GRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_kill_switch(TEXT, BOOLEAN, BOOLEAN) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_update_settings(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INT, INT, BOOLEAN, BOOLEAN, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_compute_package_final_price(BIGINT, NUMERIC, NUMERIC, NUMERIC) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT, NUMERIC, NUMERIC, NUMERIC, BOOLEAN, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT, NUMERIC, NUMERIC, NUMERIC, BOOLEAN, TEXT, INT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_client_block(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_set_client_access(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_get_customers(TEXT, TEXT, TEXT, INT, INT) TO anon, authenticated;
@@ -1826,6 +1877,7 @@ GRANT EXECUTE ON FUNCTION public.rpc_admin_prune_inactive_customers(TEXT, INT) T
 GRANT EXECUTE ON FUNCTION public.rpc_admin_adjust_customer_coins(TEXT, TEXT, TEXT, INT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_set_customer_unlimited(TEXT, TEXT, INT, BOOLEAN) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_get_customer_detail(TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_get_dashboard(TEXT, BOOLEAN) TO anon, authenticated;
 
 DO $$
 BEGIN

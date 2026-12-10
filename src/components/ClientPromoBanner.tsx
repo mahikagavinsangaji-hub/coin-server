@@ -148,29 +148,21 @@ export const ClientPromoBanner: React.FC<ClientPromoBannerProps> = ({ onSelectPr
 
   if (visiblePackages.length === 0) return null;
 
-  // Ulangi daftar poster minimal 6 item agar loop berjalan mulus dari kanan ke kiri tanpa celah
-  const baseSequence: CoinPackage[] = [];
-  const minItems = 6;
-  while (baseSequence.length < minItems) {
-    baseSequence.push(...visiblePackages);
-  }
-  const marqueeItems = [...baseSequence, ...baseSequence];
-
   return (
     <div
       role="region"
       aria-label="Notifikasi Poster Promosi Paket"
-      className="promo-marquee-container relative w-full overflow-hidden border-t border-slate-200 bg-slate-900 py-1.5"
+      className="promo-marquee-container relative w-full overflow-hidden border-t border-slate-200/70 bg-transparent py-1.5"
     >
-      <div className="promo-marquee-track items-center gap-3 px-2">
-        {marqueeItems.map((pkg, idx) => (
+      <div className="promo-marquee-track gap-6">
+        {visiblePackages.map((pkg) => (
           <button
-            key={`${pkg.id}-${idx}`}
+            key={pkg.id}
             type="button"
             onClick={() => onSelectPromoPackage(pkg)}
             title={`Klik untuk beli ${pkg.name}`}
             aria-label={`Promosi ${pkg.name} - Klik untuk menuju pembelian paket`}
-            className="group relative shrink-0 overflow-hidden rounded-lg ring-1 ring-white/20 transition-transform hover:scale-[1.03] focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="group relative shrink-0 overflow-hidden rounded-lg bg-transparent ring-1 ring-slate-200/80 transition-transform hover:scale-[1.03] focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <img
               src={pkg.promo_poster_url}
@@ -188,7 +180,7 @@ export const ClientPromoBanner: React.FC<ClientPromoBannerProps> = ({ onSelectPr
           onClick={handleDismissTimedPromos}
           aria-label="Tutup sementara banner promosi"
           title="Tutup sementara hingga jadwal berikutnya"
-          className="absolute right-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/80 text-white/90 ring-1 ring-white/25 hover:bg-slate-800"
+          className="absolute right-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-700 ring-1 ring-slate-300 shadow-xs hover:bg-slate-100"
         >
           <X className="h-3.5 w-3.5" />
         </button>

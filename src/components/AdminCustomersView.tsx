@@ -18,6 +18,7 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   adminAdjustCustomerCoins,
@@ -675,14 +676,125 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
           </div>
         </div>
 
-        {/* Tabel Pelanggan */}
+        {/* Daftar Pelanggan: Kartu Mobile (<md) + Tabel Desktop (md+) */}
         {customers.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-xs text-slate-500">
             Tidak ada pelanggan yang cocok dengan filter pencarian.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-xs">
+          <>
+            {/* Mobile Tap Cards */}
+            <div className="space-y-3 md:hidden">
+              {customers.map((c) => {
+                const isUnl = Boolean(c.unlimited_until && new Date(c.unlimited_until) > new Date());
+                const total = c.coin_free + c.coin_reguler + c.coin_cadangan;
+                return (
+                  <div
+                    key={c.no_wa}
+                    className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-slate-900">
+                          {c.customer_name || 'Tanpa Nama'}
+                        </p>
+                        <p className="font-mono text-xs font-semibold text-blue-700">
+                          {formatWhatsAppDisplay(c.no_wa)}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 text-xs font-bold ${
+                          c.is_blocked
+                            ? 'text-red-700'
+                            : isUnl
+                            ? 'text-blue-700'
+                            : c.stop_next_day || total <= 15
+                            ? 'text-amber-700'
+                            : 'text-emerald-700'
+                        }`}
+                      >
+                        {c.is_blocked
+                          ? 'Diblokir'
+                          : isUnl
+                          ? 'Unlimited'
+                          : c.stop_next_day
+                          ? 'Stop Besok'
+                          : total <= 15
+                          ? `Menipis (${total})`
+                          : 'Aktif'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-2 rounded-xl bg-slate-50 px-3 py-2 text-center font-mono">
+                      <div>
+                        <p className="text-[10px] font-sans text-slate-500">Free</p>
+                        <p className="text-xs font-bold tabular-nums text-slate-900">{c.coin_free}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-sans text-slate-500">Reguler</p>
+                        <p className="text-xs font-bold tabular-nums text-blue-700">{c.coin_reguler}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-sans text-slate-500">Cadangan</p>
+                        <p className="text-xs font-bold tabular-nums text-slate-900">{c.coin_cadangan}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-sans text-slate-500">Unit</p>
+                        <p className="text-xs font-bold tabular-nums text-slate-700">{c.server_purchase_units}</p>
+                      </div>
+                    </div>
+
+                    {c.customer_notes && (
+                      <p className="line-clamp-1 text-[11px] text-slate-500">{c.customer_notes}</p>
+                    )}
+
+                    <div className="flex items-center gap-1.5 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => openCustomerDetail(c.no_wa)}
+                        className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                      >
+                        <SlidersHorizontal className="h-3.5 w-3.5" />
+                        Kelola
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openWaTemplateModal(c)}
+                        className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        aria-label={`Kirim WA ke ${formatWhatsAppDisplay(c.no_wa)}`}
+                      >
+                        <MessageCircle className="h-3.5 w-3.5 text-emerald-700" />
+                        WA
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleBlock(c)}
+                        className={`inline-flex min-h-[40px] items-center justify-center rounded-xl px-3 py-2 text-xs font-semibold ${
+                          c.is_blocked
+                            ? 'bg-slate-900 text-white'
+                            : 'border border-amber-200 text-amber-800 hover:bg-amber-50'
+                        }`}
+                        aria-label={c.is_blocked ? 'Buka blokir' : 'Blokir'}
+                      >
+                        <Ban className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(c)}
+                        className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50"
+                        aria-label={`Hapus pelanggan ${formatWhatsAppDisplay(c.no_wa)}`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop High-Density Table */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[820px] text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500">
                   <th className="py-2.5 pr-4 font-semibold">Pelanggan & No. HP (08)</th>
@@ -786,7 +898,8 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
 
         {hasMore && (
@@ -804,19 +917,34 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
       </div>
 
       {/* Modal Tambah Pelanggan Baru */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900">Tambah Pelanggan Baru</h3>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      <AnimatePresence>
+        {showAddModal && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !savingNew) setShowAddModal(false);
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full max-w-md rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:rounded-2xl"
+            >
+              <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-base font-bold text-slate-900">Tambah Pelanggan Baru</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             <form onSubmit={handleCreateCustomer} className="space-y-4">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -873,34 +1001,53 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
                 </button>
               </div>
             </form>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
-      {/* Drawer / Modal Kelola Pelanggan Lengkap */}
-      {selectedWa && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  Kelola Pelanggan · <span className="font-mono text-blue-700">{formatWhatsAppDisplay(selectedWa)}</span>
-                </h3>
-                <p className="text-xs text-slate-500">
-                  {detail?.customer.customer_name || 'Pelanggan Terdaftar'}
-                </p>
+      {/* Drawer / Sheet Kelola Pelanggan Lengkap */}
+      <AnimatePresence>
+        {selectedWa && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !busyAction) {
+                setSelectedWa(null);
+                setDetail(null);
+              }
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
+            >
+              <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />
+              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 sm:px-6 sm:py-4">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Kelola Pelanggan · <span className="font-mono text-blue-700">{formatWhatsAppDisplay(selectedWa)}</span>
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    {detail?.customer.customer_name || 'Pelanggan Terdaftar'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedWa(null);
+                    setDetail(null);
+                  }}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedWa(null);
-                  setDetail(null);
-                }}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
             <div className="flex gap-1 border-b border-slate-200 bg-slate-50 px-6 py-2">
               {(
@@ -1195,33 +1342,49 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
                 </>
               )}
             </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Modal Templat Pesan WhatsApp Pelanggan */}
-      {waTarget && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">Templat Pesan WhatsApp</h3>
-                <p className="text-xs text-slate-500">
-                  {waTarget.customer_name || 'Pelanggan'} ·{' '}
-                  <span className="font-mono text-blue-700">
-                    {formatWhatsAppDisplay(waTarget.no_wa)}
-                  </span>
-                </p>
+      <AnimatePresence>
+        {waTarget && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setWaTarget(null);
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
+            >
+              <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />
+              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 sm:px-6 sm:py-4">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Templat Pesan WhatsApp</h3>
+                  <p className="text-xs text-slate-500">
+                    {waTarget.customer_name || 'Pelanggan'} ·{' '}
+                    <span className="font-mono text-blue-700">
+                      {formatWhatsAppDisplay(waTarget.no_wa)}
+                    </span>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setWaTarget(null)}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
+                  aria-label="Tutup modal WhatsApp"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setWaTarget(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
-                aria-label="Tutup modal WhatsApp"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
             <div className="flex-1 space-y-4 overflow-y-auto p-6">
               <div>
@@ -1348,99 +1511,132 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
                 <ExternalLink className="h-3 w-3" />
               </button>
             </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Modal Konfirmasi Hapus Pelanggan */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
-                <AlertTriangle className="h-5 w-5" />
+      <AnimatePresence>
+        {deleteTarget && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !deletingCustomer) setDeleteTarget(null);
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full max-w-md rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:rounded-2xl"
+            >
+              <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                  <AlertTriangle className="h-5 w-5" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-base font-bold text-slate-900">Hapus Pelanggan Permanen?</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    Anda akan menghapus data pelanggan{' '}
+                    <span className="font-semibold text-slate-900">
+                      {deleteTarget.customer_name || 'Tanpa Nama'}
+                    </span>{' '}
+                    (<span className="font-mono font-semibold text-blue-700">{formatWhatsAppDisplay(deleteTarget.no_wa)}</span>).
+                  </p>
+                  <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-800">
+                    Seluruh saldo coin ({deleteTarget.coin_free + deleteTarget.coin_reguler + deleteTarget.coin_cadangan} coin), riwayat order, dan log mutasi pelanggan ini akan ikut terhapus permanen dan tidak dapat dikembalikan.
+                  </p>
+                </div>
               </div>
-              <div className="flex-1">
-                <h3 className="text-base font-bold text-slate-900">Hapus Pelanggan Permanen?</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Anda akan menghapus data pelanggan{' '}
-                  <span className="font-semibold text-slate-900">
-                    {deleteTarget.customer_name || 'Tanpa Nama'}
-                  </span>{' '}
-                  (<span className="font-mono font-semibold text-blue-700">{formatWhatsAppDisplay(deleteTarget.no_wa)}</span>).
-                </p>
-                <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-800">
-                  Seluruh saldo coin ({deleteTarget.coin_free + deleteTarget.coin_reguler + deleteTarget.coin_cadangan} coin), riwayat order, dan log mutasi pelanggan ini akan ikut terhapus permanen dan tidak dapat dikembalikan.
-                </p>
-              </div>
-            </div>
 
-            <div className="mt-5 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                disabled={deletingCustomer}
-                onClick={() => setDeleteTarget(null)}
-                className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={deletingCustomer}
-                onClick={handleConfirmDeleteCustomer}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                {deletingCustomer ? 'Menghapus...' : 'Ya, Hapus Permanen'}
-              </button>
-            </div>
+              <div className="mt-5 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={deletingCustomer}
+                  onClick={() => setDeleteTarget(null)}
+                  className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={deletingCustomer}
+                  onClick={handleConfirmDeleteCustomer}
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {deletingCustomer ? 'Menghapus...' : 'Ya, Hapus Permanen'}
+                </button>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Modal Konfirmasi Hapus Otomatis Pelanggan Nonaktif >30 Hari */}
-      {showPruneModal && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
-                <AlertTriangle className="h-5 w-5" />
+      <AnimatePresence>
+        {showPruneModal && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !pruningInactive) setShowPruneModal(false);
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full max-w-md rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:rounded-2xl"
+            >
+              <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                  <AlertTriangle className="h-5 w-5" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-base font-bold text-slate-900">
+                    Hapus Pelanggan Nonaktif (&gt;30 Hari)?
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    Sistem akan memindai database dan menghapus otomatis semua pelanggan yang sudah terdaftar lebih dari <strong>30 hari</strong>, tidak memiliki transaksi atau penggunaan koin, serta <strong>tidak terhubung ke paket Unlimited</strong> dalam 30 hari terakhir.
+                  </p>
+                  <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-800">
+                    Seluruh data di database untuk pelanggan tersebut (profil pelanggan, saldo coin, riwayat order, dan log mutasi) ikut terhapus permanen.
+                  </p>
+                </div>
               </div>
-              <div className="flex-1">
-                <h3 className="text-base font-bold text-slate-900">
-                  Hapus Pelanggan Nonaktif (&gt;30 Hari)?
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Sistem akan memindai database dan menghapus otomatis semua pelanggan yang sudah terdaftar lebih dari <strong>30 hari</strong>, tidak memiliki transaksi atau penggunaan koin, serta <strong>tidak terhubung ke paket Unlimited</strong> dalam 30 hari terakhir.
-                </p>
-                <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-800">
-                  Seluruh data di database untuk pelanggan tersebut (profil pelanggan, saldo coin, riwayat order, dan log mutasi) ikut terhapus permanen.
-                </p>
-              </div>
-            </div>
 
-            <div className="mt-5 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                disabled={pruningInactive}
-                onClick={() => setShowPruneModal(false)}
-                className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={pruningInactive}
-                onClick={handleConfirmPruneInactive}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                {pruningInactive ? 'Memproses...' : 'Hapus Pelanggan >30 Hari'}
-              </button>
-            </div>
+              <div className="mt-5 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={pruningInactive}
+                  onClick={() => setShowPruneModal(false)}
+                  className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={pruningInactive}
+                  onClick={handleConfirmPruneInactive}
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {pruningInactive ? 'Memproses...' : 'Hapus Pelanggan >30 Hari'}
+                </button>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 };

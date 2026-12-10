@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/DCX3zZ8v.js","assets/IU03mCrw.js","assets/C-nO3EKH.js","assets/DHmA3ytV.js","assets/HzhJjcRS.js","assets/QOU9Wz8X.js","assets/BzWnIOcj.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/V0lJd-pe.js","assets/IU03mCrw.js","assets/C-nO3EKH.js","assets/DefP3c5t.js","assets/HzhJjcRS.js","assets/D4UfGv4S.js","assets/CzaYZnM1.js"])))=>i.map(i=>d[i]);
 import { a as __toESM } from "./IU03mCrw.js";
 import { n as require_client, r as require_react, t as require_jsx_runtime } from "./C-nO3EKH.js";
 import { a as PresenceContext, c as LayoutGroupContext, i as isHTMLElement, n as usePresence, o as useIsomorphicLayoutEffect, r as MotionConfigContext, s as useConstant, t as motion } from "./HzhJjcRS.js";
@@ -768,6 +768,26 @@ var Mail = createLucideIcon("mail", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Megaphone = createLucideIcon("megaphone", [
+	["path", {
+		d: "M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
+		key: "q8bfy3"
+	}],
+	["path", {
+		d: "M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14",
+		key: "1853fq"
+	}],
+	["path", {
+		d: "M8 6v8",
+		key: "15ugcq"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Menu = createLucideIcon("menu", [
 	["path", {
 		d: "M4 5h16",
@@ -844,6 +864,19 @@ var Package = createLucideIcon("package", [
 		key: "1c824w"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Pencil = createLucideIcon("pencil", [["path", {
+	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+	key: "1a8usu"
+}], ["path", {
+	d: "m15 5 4 4",
+	key: "1mk7zo"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -2002,7 +2035,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./CQJ96fqM.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./DswKKlPR.js").then((m) => new m.AppWeb()), []) });
 // node_modules/framer-motion/dist/es/utils/use-composed-ref.mjs
 /**
 * Taken from https://github.com/radix-ui/primitives/blob/main/packages/react/compose-refs/src/compose-refs.tsx
@@ -2368,7 +2401,7 @@ var AnimatePresence = ({ children, custom, initial = true, onExitComplete, prese
 	}) });
 };
 // supabase/schema.sql?raw
-var schema_default = "-- ============================================================================\n-- COIN SERVER & CLIENT PLATFORM - SUPABASE COMPLETE SCHEMA & ATOMIC RPC SCRIPT\n-- Timezone Acuan: Asia/Jakarta (WIB)\n-- Format Nomor HP/WA: Standar tunggal 08xxxxxxxxxx\n-- Keamanan: pgcrypto bcrypt hashing, Admin Session Token, Rate Limit Login,\n--           RLS Ketat (Zero direct table write from anon), Atomic Row Locking\n-- ============================================================================\n\n-- 1. EXTENSIONS\nCREATE EXTENSION IF NOT EXISTS pgcrypto;\nSET search_path TO public, extensions;\n\n-- 2. HELPER FUNCTIONS (WAKTU ASIA/JAKARTA & NORMALISASI WA 08)\nCREATE OR REPLACE FUNCTION public.fn_jakarta_now()\nRETURNS TIMESTAMPTZ\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT now();\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_jakarta_date()\nRETURNS DATE\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT (now() AT TIME ZONE 'Asia/Jakarta')::date;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_jakarta_ym()\nRETURNS TEXT\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM');\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_normalize_wa(p_raw TEXT)\nRETURNS TEXT\nLANGUAGE plpgsql\nIMMUTABLE\nAS $$\nDECLARE\n  v_clean TEXT;\nBEGIN\n  IF p_raw IS NULL THEN\n    RETURN NULL;\n  END IF;\n  -- Hapus spasi, tanda +, -, kurung, dan karakter non-angka\n  v_clean := regexp_replace(p_raw, '[^0-9]', '', 'g');\n  IF v_clean = '' THEN\n    RETURN NULL;\n  END IF;\n  -- Konversi awalan 62 atau 8 menjadi 08\n  IF left(v_clean, 2) = '62' THEN\n    v_clean := '0' || substr(v_clean, 3);\n  ELSIF left(v_clean, 1) = '8' THEN\n    v_clean := '0' || v_clean;\n  END IF;\n  -- Validasi standar 08xxxxxxxxxx (10-14 digit)\n  IF left(v_clean, 2) <> '08' OR length(v_clean) < 10 OR length(v_clean) > 14 THEN\n    RETURN NULL;\n  END IF;\n  RETURN v_clean;\nEND;\n$$;\n\n-- ============================================================================\n-- 3. TABEL KONFIGURASI KECIL (LOW-CHURN, CACHEABLE)\n-- ============================================================================\n\nCREATE TABLE IF NOT EXISTS public.server_settings (\n  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  server_code TEXT NOT NULL DEFAULT 'SRV-CSH-2026-MAIN',\n  admin_wa TEXT NOT NULL DEFAULT '081234567890',\n  bank_name TEXT NOT NULL DEFAULT 'BCA',\n  bank_account_no TEXT NOT NULL DEFAULT '1234567890',\n  bank_account_name TEXT NOT NULL DEFAULT 'PT Coin Server Nusantara',\n  qr_code_url TEXT NOT NULL DEFAULT '',\n  default_free_coins INT NOT NULL DEFAULT 300 CHECK (default_free_coins >= 0),\n  default_cadangan_coins INT NOT NULL DEFAULT 100 CHECK (default_cadangan_coins >= 0),\n  maintenance_mode BOOLEAN NOT NULL DEFAULT FALSE,\n  block_unauthorized_client BOOLEAN NOT NULL DEFAULT FALSE,\n  client_app_signature TEXT NOT NULL DEFAULT 'CS-WEB-APK-2026-SIG',\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.server_settings ADD COLUMN IF NOT EXISTS server_code TEXT NOT NULL DEFAULT 'SRV-CSH-2026-MAIN';\n\nINSERT INTO public.server_settings (id)\nVALUES (1)\nON CONFLICT (id) DO NOTHING;\n\nCREATE TABLE IF NOT EXISTS public.admin_credentials (\n  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  username TEXT NOT NULL UNIQUE,\n  password_hash TEXT NOT NULL,\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\n-- Kredensial default: username = 'admin', password = 'admin123' (di-hash bcrypt)\nINSERT INTO public.admin_credentials (id, username, password_hash)\nVALUES (1, 'admin', crypt('admin123', gen_salt('bf', 10)))\nON CONFLICT (id) DO NOTHING;\n\nCREATE TABLE IF NOT EXISTS public.admin_sessions (\n  token_hash TEXT PRIMARY KEY,\n  admin_username TEXT NOT NULL,\n  expires_at TIMESTAMPTZ NOT NULL,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.admin_login_attempts (\n  attempt_key TEXT PRIMARY KEY,\n  fail_count INT NOT NULL DEFAULT 0,\n  locked_until TIMESTAMPTZ,\n  last_attempt_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.coin_packages (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  package_type TEXT NOT NULL CHECK (package_type IN ('COIN', 'UNLIMITED', 'NEGO')),\n  coin_amount INT NOT NULL DEFAULT 0 CHECK (coin_amount >= 0),\n  duration_months INT NOT NULL DEFAULT 0 CHECK (duration_months >= 0),\n  price_idr BIGINT NOT NULL DEFAULT 0 CHECK (price_idr >= 0),\n  service_fee_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (service_fee_percent >= 0 AND service_fee_percent <= 100),\n  tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (tax_percent >= 0 AND tax_percent <= 100),\n  discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (discount_percent >= 0 AND discount_percent <= 100),\n  promo_active BOOLEAN NOT NULL DEFAULT FALSE,\n  promo_poster_url TEXT NOT NULL DEFAULT '',\n  promo_interval_minutes INT NOT NULL DEFAULT 0 CHECK (promo_interval_minutes >= 0),\n  description TEXT NOT NULL DEFAULT '',\n  qr_code_url TEXT NOT NULL DEFAULT '',\n  is_active BOOLEAN NOT NULL DEFAULT TRUE,\n  sort_order INT NOT NULL DEFAULT 10,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS qr_code_url TEXT NOT NULL DEFAULT '';\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS service_fee_percent NUMERIC(5,2) NOT NULL DEFAULT 0;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_active BOOLEAN NOT NULL DEFAULT FALSE;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_poster_url TEXT NOT NULL DEFAULT '';\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_interval_minutes INT NOT NULL DEFAULT 0;\n\nINSERT INTO public.coin_packages (id, name, package_type, coin_amount, duration_months, price_idr, description, is_active, sort_order)\nVALUES\n  ('pkg-300', 'Paket 300 Coin', 'COIN', 300, 0, 30000, '300 Coin Reguler aktif bulanan tanpa masa hangus', TRUE, 1),\n  ('pkg-600', 'Paket 600 Coin', 'COIN', 600, 0, 50000, '600 Coin Reguler hemat untuk operasional rutin', TRUE, 2),\n  ('pkg-1200', 'Paket 1.200 Coin', 'COIN', 1200, 0, 100000, '1.200 Coin Reguler kapasitas besar dan ekonomis', TRUE, 3),\n  ('pkg-unl-1m', 'Paket 1 Bulan Unlimited Coin', 'UNLIMITED', 0, 1, 45000, 'Transaksi & ekspor tanpa potong saldo selama 1 bulan', TRUE, 4),\n  ('pkg-unl-3m', 'Paket 3 Bulan Unlimited Coin', 'UNLIMITED', 0, 3, 149000, 'Transaksi & ekspor tanpa batas selama 3 bulan penuh', TRUE, 5),\n  ('pkg-unl-1y', 'Paket 1 Tahun Unlimited Coin', 'NEGO', 0, 12, 0, 'Nego langsung via WhatsApp Admin Server. Harga pasti lebih terjangkau dibanding langganan jangka pendek berulang.', TRUE, 6)\nON CONFLICT (id) DO NOTHING;\n\n-- ============================================================================\n-- 4. TABEL BERTUMBUH BESAR (INDEXED UNTUK QUERY CEPAT & HEMAT EGRESS)\n-- ============================================================================\n\nCREATE TABLE IF NOT EXISTS public.clients (\n  no_wa TEXT PRIMARY KEY,\n  customer_name TEXT NOT NULL DEFAULT '',\n  customer_notes TEXT NOT NULL DEFAULT '',\n  coin_free INT NOT NULL DEFAULT 300 CHECK (coin_free >= 0),\n  coin_reguler INT NOT NULL DEFAULT 0 CHECK (coin_reguler >= 0),\n  coin_cadangan INT NOT NULL DEFAULT 100 CHECK (coin_cadangan >= 0),\n  cadangan_terpakai INT NOT NULL DEFAULT 0 CHECK (cadangan_terpakai >= 0),\n  reguler_monthly_quota INT NOT NULL DEFAULT 0 CHECK (reguler_monthly_quota >= 0),\n  free_reset_month TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM'),\n  reguler_reset_month TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM'),\n  cadangan_reset_at DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Jakarta')::date,\n  unlimited_until TIMESTAMPTZ,\n  stop_next_day BOOLEAN NOT NULL DEFAULT FALSE,\n  stop_triggered_date DATE,\n  used_coin_accumulator INT NOT NULL DEFAULT 0 CHECK (used_coin_accumulator >= 0),\n  server_purchase_units INT NOT NULL DEFAULT 0 CHECK (server_purchase_units >= 0),\n  is_blocked BOOLEAN NOT NULL DEFAULT FALSE,\n  block_reason TEXT NOT NULL DEFAULT '',\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.clients ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';\nALTER TABLE public.clients ADD COLUMN IF NOT EXISTS customer_notes TEXT NOT NULL DEFAULT '';\n\nCREATE INDEX IF NOT EXISTS idx_clients_blocked ON public.clients (is_blocked);\nCREATE INDEX IF NOT EXISTS idx_clients_updated ON public.clients (updated_at DESC);\n\nCREATE TABLE IF NOT EXISTS public.coin_orders (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  order_code TEXT NOT NULL UNIQUE,\n  no_wa TEXT NOT NULL REFERENCES public.clients(no_wa) ON DELETE CASCADE,\n  package_id TEXT NOT NULL REFERENCES public.coin_packages(id),\n  package_name TEXT NOT NULL,\n  package_type TEXT NOT NULL,\n  coin_amount INT NOT NULL DEFAULT 0,\n  duration_months INT NOT NULL DEFAULT 0,\n  amount_idr BIGINT NOT NULL DEFAULT 0,\n  status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'EXPIRED')),\n  expires_at TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '24 hours'),\n  processed_at TIMESTAMPTZ,\n  processed_by TEXT,\n  notes TEXT NOT NULL DEFAULT '',\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_orders_status_created ON public.coin_orders (status, created_at DESC);\nCREATE INDEX IF NOT EXISTS idx_orders_no_wa_created ON public.coin_orders (no_wa, created_at DESC);\nCREATE INDEX IF NOT EXISTS idx_orders_pending_exp ON public.coin_orders (expires_at) WHERE status = 'PENDING';\n\nCREATE TABLE IF NOT EXISTS public.coin_logs (\n  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  no_wa TEXT NOT NULL REFERENCES public.clients(no_wa) ON DELETE CASCADE,\n  tipe_mutasi TEXT NOT NULL,\n  perubahan_coin INT NOT NULL,\n  saldo_setelah INT NOT NULL,\n  referensi_kode TEXT NOT NULL DEFAULT '',\n  waktu TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_logs_no_wa_waktu ON public.coin_logs (no_wa, waktu DESC);\nCREATE INDEX IF NOT EXISTS idx_logs_waktu ON public.coin_logs (waktu DESC);\n\nCREATE TABLE IF NOT EXISTS public.order_push_signals (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  order_id UUID NOT NULL,\n  order_code TEXT NOT NULL,\n  package_name TEXT NOT NULL,\n  amount_idr BIGINT NOT NULL DEFAULT 0,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_order_push_signals_created ON public.order_push_signals (created_at DESC);\n\n-- ============================================================================\n-- 5. ROW LEVEL SECURITY (RLS) - STRICT DENY BY DEFAULT\n-- ============================================================================\n\nALTER TABLE public.server_settings ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_credentials ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_sessions ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_login_attempts ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_packages ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.clients ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_orders ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_logs ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.order_push_signals ENABLE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"public_read_active_packages\" ON public.coin_packages;\nCREATE POLICY \"public_read_active_packages\"\n  ON public.coin_packages FOR SELECT\n  TO anon, authenticated\n  USING (is_active = TRUE);\n\nDROP POLICY IF EXISTS \"public_read_order_push_signals\" ON public.order_push_signals;\nCREATE POLICY \"public_read_order_push_signals\"\n  ON public.order_push_signals FOR SELECT\n  TO anon, authenticated\n  USING (created_at >= now() - interval '24 hours');\n\nCREATE OR REPLACE FUNCTION public.fn_notify_new_order_signal()\nRETURNS TRIGGER\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  IF NEW.status = 'PENDING' THEN\n    DELETE FROM public.order_push_signals WHERE created_at < now() - interval '24 hours';\n    INSERT INTO public.order_push_signals (order_id, order_code, package_name, amount_idr)\n    VALUES (NEW.id, NEW.order_code, NEW.package_name, coalesce(NEW.amount_idr, 0));\n  END IF;\n  RETURN NEW;\nEND;\n$$;\n\nDROP TRIGGER IF EXISTS trg_coin_orders_push_signal ON public.coin_orders;\nCREATE TRIGGER trg_coin_orders_push_signal\n  AFTER INSERT ON public.coin_orders\n  FOR EACH ROW\n  EXECUTE FUNCTION public.fn_notify_new_order_signal();\n\n-- ============================================================================\n-- 6. INTERNAL SECURITY & CYCLE FUNCTIONS\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.fn_verify_admin_token(p_token TEXT)\nRETURNS TEXT\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_hash TEXT;\n  v_user TEXT;\nBEGIN\n  IF p_token IS NOT NULL AND length(p_token) >= 16 THEN\n    v_hash := encode(digest(p_token, 'sha256'), 'hex');\n    DELETE FROM public.admin_sessions WHERE expires_at <= now();\n    SELECT admin_username INTO v_user\n    FROM public.admin_sessions\n    WHERE token_hash = v_hash AND expires_at > now();\n    IF v_user IS NOT NULL THEN\n      UPDATE public.admin_sessions\n      SET expires_at = now() + interval '365 days'\n      WHERE token_hash = v_hash;\n    END IF;\n  END IF;\n\n  IF v_user IS NULL THEN\n    RAISE EXCEPTION 'UNAUTHORIZED_ADMIN_SESSION: Sesi admin tidak valid atau sudah berakhir. Silakan login ulang.';\n  END IF;\n  RETURN v_user;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_check_client_integrity(p_no_wa TEXT, p_app_signature TEXT)\nRETURNS VOID\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_settings public.server_settings%ROWTYPE;\n  v_blocked BOOLEAN;\n  v_reason TEXT;\nBEGIN\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  -- Catatan: Ketika maintenance_mode aktif, transaksi client TIDAK dihentikan melainkan dibebaskan (0 coin)\n  IF v_settings.block_unauthorized_client AND coalesce(p_app_signature, '') <> v_settings.client_app_signature THEN\n    RAISE EXCEPTION 'UNAUTHORIZED_CLIENT_BUILD: Aplikasi tidak terotorisasi atau signature integritas tidak valid.';\n  END IF;\n\n  IF p_no_wa IS NOT NULL THEN\n    SELECT is_blocked, block_reason INTO v_blocked, v_reason\n    FROM public.clients WHERE no_wa = p_no_wa;\n    IF coalesce(v_blocked, FALSE) THEN\n      RAISE EXCEPTION 'CLIENT_BLOCKED: Akun client diblokir (%).', coalesce(nullif(v_reason, ''), 'Hubungi Admin Server');\n    END IF;\n  END IF;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_refresh_client_cycles(p_no_wa TEXT)\nRETURNS public.clients\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_settings public.server_settings%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_ym TEXT := public.fn_jakarta_ym();\n  v_today DATE := public.fn_jakarta_date();\n  v_settle INT;\n  v_total INT;\nBEGIN\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  INSERT INTO public.clients (\n    no_wa, coin_free, coin_reguler, coin_cadangan,\n    free_reset_month, reguler_reset_month, cadangan_reset_at\n  )\n  VALUES (\n    p_no_wa, v_settings.default_free_coins, 0, v_settings.default_cadangan_coins,\n    v_ym, v_ym, v_today\n  )\n  ON CONFLICT (no_wa) DO NOTHING;\n\n  SELECT * INTO v_client FROM public.clients WHERE no_wa = p_no_wa FOR UPDATE;\n\n  IF v_client.free_reset_month <> v_ym THEN\n    v_client.coin_free := v_settings.default_free_coins;\n    v_client.free_reset_month := v_ym;\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (p_no_wa, 'RESET_BULANAN_FREE', v_settings.default_free_coins, v_total, 'CYCLE-' || v_ym);\n  END IF;\n\n  IF v_client.reguler_reset_month <> v_ym THEN\n    v_client.reguler_reset_month := v_ym;\n    IF v_client.reguler_monthly_quota > 0 THEN\n      v_client.coin_reguler := v_client.coin_reguler + v_client.reguler_monthly_quota;\n      IF v_client.cadangan_terpakai > 0 THEN\n        v_settle := LEAST(v_client.cadangan_terpakai, v_client.coin_reguler);\n        v_client.coin_reguler := v_client.coin_reguler - v_settle;\n        v_client.cadangan_terpakai := v_client.cadangan_terpakai - v_settle;\n        v_client.coin_cadangan := LEAST(v_settings.default_cadangan_coins, v_client.coin_cadangan + v_settle);\n        IF v_settle > 0 THEN\n          v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n          INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n          VALUES (p_no_wa, 'PELUNASAN_CADANGAN', -v_settle, v_total, 'CYCLE-' || v_ym);\n        END IF;\n      END IF;\n    END IF;\n  END IF;\n\n  IF v_today >= (v_client.cadangan_reset_at + interval '3 months')::date THEN\n    v_client.coin_cadangan := v_settings.default_cadangan_coins;\n    v_client.cadangan_reset_at := v_today;\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (p_no_wa, 'RESET_3BULAN_CADANGAN', v_settings.default_cadangan_coins, v_total, 'QTR-' || v_today::text);\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total > 0 OR (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now()) THEN\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET\n    coin_free = v_client.coin_free,\n    coin_reguler = v_client.coin_reguler,\n    coin_cadangan = v_client.coin_cadangan,\n    cadangan_terpakai = v_client.cadangan_terpakai,\n    free_reset_month = v_client.free_reset_month,\n    reguler_reset_month = v_client.reguler_reset_month,\n    cadangan_reset_at = v_client.cadangan_reset_at,\n    stop_next_day = v_client.stop_next_day,\n    stop_triggered_date = v_client.stop_triggered_date,\n    updated_at = now()\n  WHERE no_wa = p_no_wa;\n\n  RETURN v_client;\nEND;\n$$;\n\n-- ============================================================================\n-- 7. CLIENT RPCs (HEMAT EGRESS, TRANSAKSI ATOMIK)\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.rpc_client_get_status(\n  p_no_wa TEXT,\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_today DATE := public.fn_jakarta_date();\n  v_total INT;\n  v_is_unlimited BOOLEAN;\n  v_blocked_next_day BOOLEAN;\n  v_orders JSONB;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08 (10-14 digit).';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE no_wa = v_wa AND status = 'PENDING' AND expires_at <= now();\n\n  v_client := public.fn_refresh_client_cycles(v_wa);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  v_is_unlimited := (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now());\n  v_blocked_next_day := (v_client.stop_next_day AND v_client.stop_triggered_date IS NOT NULL AND v_today > v_client.stop_triggered_date AND NOT v_is_unlimited AND v_total <= 0);\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, package_id, package_name, package_type, coin_amount, duration_months, amount_idr, status, expires_at, created_at\n    FROM public.coin_orders\n    WHERE no_wa = v_wa\n    ORDER BY created_at DESC\n    LIMIT 5\n  ) o;\n\n  RETURN jsonb_build_object(\n    'client', jsonb_build_object(\n      'no_wa', v_client.no_wa,\n      'customer_name', v_client.customer_name,\n      'coin_free', v_client.coin_free,\n      'coin_reguler', v_client.coin_reguler,\n      'coin_cadangan', v_client.coin_cadangan,\n      'total_coins', v_total,\n      'cadangan_terpakai', v_client.cadangan_terpakai,\n      'unlimited_until', v_client.unlimited_until,\n      'is_unlimited', v_is_unlimited,\n      'stop_next_day', v_client.stop_next_day,\n      'stop_triggered_date', v_client.stop_triggered_date,\n      'is_blocked_next_day', v_blocked_next_day,\n      'low_coin_warning', (NOT v_is_unlimited AND v_total <= 15),\n      'used_coin_accumulator', v_client.used_coin_accumulator,\n      'server_purchase_units', v_client.server_purchase_units,\n      'free_reset_month', v_client.free_reset_month,\n      'cadangan_reset_at', v_client.cadangan_reset_at,\n      'maintenance_mode', v_settings.maintenance_mode\n    ),\n    'maintenance_mode', v_settings.maintenance_mode,\n    'payment_info', jsonb_build_object(\n      'admin_wa', v_settings.admin_wa,\n      'bank_name', v_settings.bank_name,\n      'bank_account_no', v_settings.bank_account_no,\n      'bank_account_name', v_settings.bank_account_name,\n      'qr_code_url', v_settings.qr_code_url,\n      'default_free_coins', v_settings.default_free_coins,\n      'default_cadangan_coins', v_settings.default_cadangan_coins,\n      'config_updated_at', v_settings.updated_at\n    ),\n    'recent_orders', v_orders,\n    'server_time_jakarta', to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_consume_coins(\n  p_no_wa TEXT,\n  p_action_type TEXT,\n  p_ref_code TEXT DEFAULT '',\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_cost INT;\n  v_settings public.server_settings%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_today DATE := public.fn_jakarta_date();\n  v_is_unlimited BOOLEAN;\n  v_total INT;\n  v_rem INT;\n  v_take_free INT := 0;\n  v_take_reg INT := 0;\n  v_take_cad INT := 0;\n  v_new_acc INT;\n  v_added_units INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA tidak valid.';\n  END IF;\n\n  IF p_action_type = 'TRANSAKSI' THEN\n    v_cost := 1;\n  ELSIF p_action_type = 'EKSPOR' THEN\n    v_cost := 50;\n  ELSE\n    RAISE EXCEPTION 'INVALID_ACTION_TYPE: Gunakan TRANSAKSI atau EKSPOR.';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  v_is_unlimited := (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now());\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n\n  -- Jika Maintenance Mode aktif: transaksi client dibebaskan (0 coin) tanpa mengganggu operasional client\n  IF v_settings.maintenance_mode THEN\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_wa, 'MAINTENANCE_FREE_' || p_action_type, 0, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n    RETURN jsonb_build_object(\n      'success', TRUE,\n      'cost', 0,\n      'maintenance_free', TRUE,\n      'is_unlimited', v_is_unlimited,\n      'total_coins', v_total,\n      'added_server_units', 0,\n      'server_purchase_units', v_client.server_purchase_units\n    );\n  END IF;\n\n  IF v_client.stop_next_day AND v_client.stop_triggered_date IS NOT NULL AND v_today > v_client.stop_triggered_date AND NOT v_is_unlimited AND v_total < v_cost THEN\n    RAISE EXCEPTION 'NEXT_DAY_STOPPED: Transaksi dihentikan mulai hari berikutnya karena saldo coin habis. Silakan beli paket coin.';\n  END IF;\n\n  v_new_acc := v_client.used_coin_accumulator + v_cost;\n  v_added_units := floor(v_new_acc / 3);\n  v_client.used_coin_accumulator := v_new_acc % 3;\n  v_client.server_purchase_units := v_client.server_purchase_units + v_added_units;\n\n  IF v_is_unlimited THEN\n    UPDATE public.clients\n    SET used_coin_accumulator = v_client.used_coin_accumulator,\n        server_purchase_units = v_client.server_purchase_units,\n        updated_at = now()\n    WHERE no_wa = v_wa;\n\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_wa, 'UNLIMITED_' || p_action_type, 0, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n    RETURN jsonb_build_object(\n      'success', TRUE,\n      'cost', 0,\n      'is_unlimited', TRUE,\n      'total_coins', v_total,\n      'added_server_units', v_added_units,\n      'server_purchase_units', v_client.server_purchase_units\n    );\n  END IF;\n\n  IF v_total < v_cost THEN\n    UPDATE public.clients\n    SET stop_next_day = TRUE,\n        stop_triggered_date = coalesce(stop_triggered_date, v_today),\n        updated_at = now()\n    WHERE no_wa = v_wa;\n\n    RAISE EXCEPTION 'INSUFFICIENT_COINS: Saldo coin tidak mencukupi (butuh %, sisa %). Transaksi akan dihentikan mulai hari berikutnya bila saldo belum diisi.', v_cost, v_total;\n  END IF;\n\n  v_rem := v_cost;\n  IF v_client.coin_free > 0 AND v_rem > 0 THEN\n    v_take_free := LEAST(v_client.coin_free, v_rem);\n    v_client.coin_free := v_client.coin_free - v_take_free;\n    v_rem := v_rem - v_take_free;\n  END IF;\n\n  IF v_client.coin_reguler > 0 AND v_rem > 0 THEN\n    v_take_reg := LEAST(v_client.coin_reguler, v_rem);\n    v_client.coin_reguler := v_client.coin_reguler - v_take_reg;\n    v_rem := v_rem - v_take_reg;\n  END IF;\n\n  IF v_client.coin_cadangan > 0 AND v_rem > 0 THEN\n    v_take_cad := LEAST(v_client.coin_cadangan, v_rem);\n    v_client.coin_cadangan := v_client.coin_cadangan - v_take_cad;\n    v_client.cadangan_terpakai := v_client.cadangan_terpakai + v_take_cad;\n    v_rem := v_rem - v_take_cad;\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total = 0 THEN\n    v_client.stop_next_day := TRUE;\n    v_client.stop_triggered_date := coalesce(v_client.stop_triggered_date, v_today);\n  END IF;\n\n  UPDATE public.clients\n  SET coin_free = v_client.coin_free,\n      coin_reguler = v_client.coin_reguler,\n      coin_cadangan = v_client.coin_cadangan,\n      cadangan_terpakai = v_client.cadangan_terpakai,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      used_coin_accumulator = v_client.used_coin_accumulator,\n      server_purchase_units = v_client.server_purchase_units,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (v_wa, p_action_type, -v_cost, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'cost', v_cost,\n    'deducted_free', v_take_free,\n    'deducted_reguler', v_take_reg,\n    'deducted_cadangan', v_take_cad,\n    'coin_free', v_client.coin_free,\n    'coin_reguler', v_client.coin_reguler,\n    'coin_cadangan', v_client.coin_cadangan,\n    'cadangan_terpakai', v_client.cadangan_terpakai,\n    'total_coins', v_total,\n    'low_coin_warning', (v_total <= 15),\n    'stop_next_day', v_client.stop_next_day,\n    'added_server_units', v_added_units,\n    'server_purchase_units', v_client.server_purchase_units\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_compute_package_final_price(\n  p_price_idr BIGINT,\n  p_service_fee_percent NUMERIC DEFAULT 0,\n  p_tax_percent NUMERIC DEFAULT 0,\n  p_discount_percent NUMERIC DEFAULT 0\n)\nRETURNS BIGINT\nLANGUAGE plpgsql\nIMMUTABLE\nAS $$\nDECLARE\n  v_base NUMERIC := GREATEST(coalesce(p_price_idr, 0), 0);\n  v_disc NUMERIC := LEAST(GREATEST(coalesce(p_discount_percent, 0), 0), 100);\n  v_serv NUMERIC := LEAST(GREATEST(coalesce(p_service_fee_percent, 0), 0), 100);\n  v_tax  NUMERIC := LEAST(GREATEST(coalesce(p_tax_percent, 0), 0), 100);\n  v_disc_amt BIGINT := round(v_base * (v_disc / 100.0))::bigint;\n  v_serv_amt BIGINT := round(v_base * (v_serv / 100.0))::bigint;\n  v_tax_amt  BIGINT := round(v_base * (v_tax / 100.0))::bigint;\nBEGIN\n  RETURN GREATEST(0, p_price_idr - v_disc_amt + v_serv_amt + v_tax_amt);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_create_order(\n  p_no_wa TEXT,\n  p_package_id TEXT,\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_pkg public.coin_packages%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_order_code TEXT;\n  v_order_id UUID;\n  v_date_str TEXT := to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYYMMDD');\n  v_rand TEXT;\n  v_effective_qr TEXT;\n  v_final_amount_idr BIGINT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n  PERFORM public.fn_refresh_client_cycles(v_wa);\n\n  SELECT * INTO v_pkg FROM public.coin_packages WHERE id = p_package_id AND is_active = TRUE;\n  IF v_pkg.id IS NULL THEN\n    RAISE EXCEPTION 'PACKAGE_NOT_FOUND: Paket tidak ditemukan atau nonaktif.';\n  END IF;\n\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n  v_effective_qr := coalesce(nullif(v_pkg.qr_code_url, ''), v_settings.qr_code_url);\n\n  IF v_pkg.package_type = 'NEGO' THEN\n    v_final_amount_idr := 0;\n  ELSE\n    v_final_amount_idr := public.fn_compute_package_final_price(\n      v_pkg.price_idr,\n      v_pkg.service_fee_percent,\n      v_pkg.tax_percent,\n      v_pkg.discount_percent\n    );\n  END IF;\n\n  v_rand := upper(substr(md5(gen_random_uuid()::text), 1, 4));\n  v_order_code := 'ORD-' || v_date_str || '-' || v_rand;\n\n  INSERT INTO public.coin_orders (\n    order_code, no_wa, package_id, package_name, package_type,\n    coin_amount, duration_months, amount_idr, status, expires_at\n  )\n  VALUES (\n    v_order_code, v_wa, v_pkg.id, v_pkg.name, v_pkg.package_type,\n    v_pkg.coin_amount, v_pkg.duration_months, v_final_amount_idr, 'PENDING', now() + interval '24 hours'\n  )\n  RETURNING id INTO v_order_id;\n\n  RETURN jsonb_build_object(\n    'order', jsonb_build_object(\n      'id', v_order_id,\n      'order_code', v_order_code,\n      'no_wa', v_wa,\n      'package_id', v_pkg.id,\n      'package_name', v_pkg.name,\n      'package_type', v_pkg.package_type,\n      'coin_amount', v_pkg.coin_amount,\n      'duration_months', v_pkg.duration_months,\n      'amount_idr', v_final_amount_idr,\n      'qr_code_url', v_effective_qr,\n      'status', 'PENDING',\n      'expires_at', now() + interval '24 hours'\n    ),\n    'payment_info', jsonb_build_object(\n      'admin_wa', v_settings.admin_wa,\n      'bank_name', v_settings.bank_name,\n      'bank_account_no', v_settings.bank_account_no,\n      'bank_account_name', v_settings.bank_account_name,\n      'qr_code_url', v_effective_qr\n    )\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_get_logs(\n  p_no_wa TEXT,\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0,\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_rows JSONB;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n\n  SELECT coalesce(jsonb_agg(row_to_json(l)), '[]'::jsonb) INTO v_rows\n  FROM (\n    SELECT id, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode, waktu\n    FROM public.coin_logs\n    WHERE no_wa = v_wa\n    ORDER BY waktu DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) l;\n\n  RETURN v_rows;\nEND;\n$$;\n\n-- ============================================================================\n-- 8. ADMIN SERVER RPCs & MANAJEMEN PELANGGAN PROFESIONAL\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_login(\n  p_username TEXT,\n  p_password TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cred public.admin_credentials%ROWTYPE;\n  v_token TEXT;\n  v_hash TEXT;\n  v_expires TIMESTAMPTZ := now() + interval '365 days';\nBEGIN\n  SELECT * INTO v_cred FROM public.admin_credentials WHERE id = 1;\n\n  IF v_cred.username = trim(coalesce(p_username, ''))\n     AND crypt(coalesce(p_password, ''), v_cred.password_hash) = v_cred.password_hash THEN\n    v_token := encode(gen_random_bytes(32), 'hex');\n    v_hash := encode(digest(v_token, 'sha256'), 'hex');\n    INSERT INTO public.admin_sessions (token_hash, admin_username, expires_at)\n    VALUES (v_hash, v_cred.username, v_expires);\n\n    RETURN jsonb_build_object(\n      'token', v_token,\n      'username', v_cred.username,\n      'expires_at', v_expires\n    );\n  ELSE\n    RAISE EXCEPTION 'INVALID_CREDENTIALS: Username atau password salah.';\n  END IF;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_change_credentials(\n  p_admin_token TEXT,\n  p_old_password TEXT,\n  p_new_username TEXT,\n  p_new_password TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cred public.admin_credentials%ROWTYPE;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  SELECT * INTO v_cred FROM public.admin_credentials WHERE id = 1 FOR UPDATE;\n\n  IF crypt(p_old_password, v_cred.password_hash) <> v_cred.password_hash THEN\n    RAISE EXCEPTION 'INVALID_OLD_PASSWORD: Password lama tidak sesuai.';\n  END IF;\n\n  IF length(trim(p_new_username)) < 3 OR length(p_new_password) < 6 THEN\n    RAISE EXCEPTION 'WEAK_CREDENTIALS: Username minimal 3 karakter dan password minimal 6 karakter.';\n  END IF;\n\n  UPDATE public.admin_credentials\n  SET username = trim(p_new_username),\n      password_hash = crypt(p_new_password, gen_salt('bf', 10)),\n      updated_at = now()\n  WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'username', trim(p_new_username));\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_overview(\n  p_admin_token TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_pending_count INT;\n  v_total_units INT;\n  v_settings public.server_settings%ROWTYPE;\n  v_packages JSONB;\n  v_clients JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT count(*) INTO v_pending_count FROM public.coin_orders WHERE status = 'PENDING';\n  SELECT coalesce(sum(server_purchase_units), 0) INTO v_total_units FROM public.clients;\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  SELECT coalesce(jsonb_agg(row_to_json(p)), '[]'::jsonb) INTO v_packages\n  FROM (SELECT * FROM public.coin_packages ORDER BY sort_order ASC, created_at ASC) p;\n\n  SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_clients\n  FROM (\n    SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan, cadangan_terpakai,\n           unlimited_until, stop_next_day, stop_triggered_date, server_purchase_units, used_coin_accumulator,\n           is_blocked, block_reason, updated_at\n    FROM public.clients\n    ORDER BY updated_at DESC\n    LIMIT 20\n  ) c;\n\n  RETURN jsonb_build_object(\n    'pending_count', v_pending_count,\n    'total_server_purchase_units', v_total_units,\n    'settings', row_to_json(v_settings),\n    'packages', v_packages,\n    'clients', v_clients\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_orders(\n  p_admin_token TEXT,\n  p_status TEXT DEFAULT 'ALL',\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_orders JSONB;\n  v_pending_count INT;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT count(*) INTO v_pending_count FROM public.coin_orders WHERE status = 'PENDING';\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, no_wa, package_id, package_name, package_type,\n           coin_amount, duration_months, amount_idr, status, expires_at,\n           processed_at, processed_by, notes, created_at\n    FROM public.coin_orders\n    WHERE (p_status = 'ALL' OR status = p_status)\n    ORDER BY created_at DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) o;\n\n  RETURN jsonb_build_object(\n    'pending_count', v_pending_count,\n    'orders', v_orders\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_approve_order(\n  p_admin_token TEXT,\n  p_order_id UUID\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT;\n  v_order public.coin_orders%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_settle INT := 0;\n  v_total INT;\nBEGIN\n  v_admin := public.fn_verify_admin_token(p_admin_token);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  SELECT * INTO v_order\n  FROM public.coin_orders\n  WHERE id = p_order_id AND status = 'PENDING'\n  FOR UPDATE;\n\n  IF v_order.id IS NULL THEN\n    RAISE EXCEPTION 'ORDER_ALREADY_PROCESSED: Order tidak ditemukan atau sudah diproses sebelumnya.';\n  END IF;\n\n  IF v_order.expires_at <= now() THEN\n    UPDATE public.coin_orders\n    SET status = 'EXPIRED', processed_at = now(), processed_by = v_admin\n    WHERE id = p_order_id;\n    RAISE EXCEPTION 'ORDER_EXPIRED: Order sudah melewati batas waktu 24 jam.';\n  END IF;\n\n  v_client := public.fn_refresh_client_cycles(v_order.no_wa);\n\n  IF v_order.package_type = 'COIN' THEN\n    v_client.coin_reguler := v_client.coin_reguler + v_order.coin_amount;\n\n    IF v_client.cadangan_terpakai > 0 THEN\n      v_settle := LEAST(v_client.cadangan_terpakai, v_client.coin_reguler);\n      v_client.coin_reguler := v_client.coin_reguler - v_settle;\n      v_client.cadangan_terpakai := v_client.cadangan_terpakai - v_settle;\n      v_client.coin_cadangan := LEAST(v_settings.default_cadangan_coins, v_client.coin_cadangan + v_settle);\n    END IF;\n\n    UPDATE public.clients\n    SET coin_reguler = v_client.coin_reguler,\n        cadangan_terpakai = v_client.cadangan_terpakai,\n        coin_cadangan = v_client.coin_cadangan,\n        stop_next_day = FALSE,\n        stop_triggered_date = NULL,\n        updated_at = now()\n    WHERE no_wa = v_order.no_wa;\n\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_order.no_wa, 'TOPUP_REGULER', v_order.coin_amount, v_total, v_order.order_code);\n\n    IF v_settle > 0 THEN\n      INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n      VALUES (v_order.no_wa, 'PELUNASAN_CADANGAN', -v_settle, v_total, v_order.order_code);\n    END IF;\n\n  ELSIF v_order.package_type IN ('UNLIMITED', 'NEGO') THEN\n    v_client.unlimited_until := GREATEST(coalesce(v_client.unlimited_until, now()), now()) + (v_order.duration_months || ' months')::interval;\n    UPDATE public.clients\n    SET unlimited_until = v_client.unlimited_until,\n        stop_next_day = FALSE,\n        stop_triggered_date = NULL,\n        updated_at = now()\n    WHERE no_wa = v_order.no_wa;\n\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_order.no_wa, 'AKTIVASI_UNLIMITED', 0, v_total, v_order.order_code);\n  END IF;\n\n  UPDATE public.coin_orders\n  SET status = 'APPROVED', processed_at = now(), processed_by = v_admin\n  WHERE id = p_order_id AND status = 'PENDING';\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'order_code', v_order.order_code,\n    'no_wa', v_order.no_wa,\n    'settled_cadangan', v_settle,\n    'package_name', v_order.package_name,\n    'package_type', v_order.package_type,\n    'coin_amount', v_order.coin_amount,\n    'duration_months', v_order.duration_months,\n    'total_coins', v_total\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_reject_order(\n  p_admin_token TEXT,\n  p_order_id UUID,\n  p_notes TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT;\n  v_updated INT;\nBEGIN\n  v_admin := public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.coin_orders\n  SET status = 'REJECTED', processed_at = now(), processed_by = v_admin, notes = coalesce(p_notes, '')\n  WHERE id = p_order_id AND status = 'PENDING';\n\n  GET DIAGNOSTICS v_updated = ROW_COUNT;\n  IF v_updated = 0 THEN\n    RAISE EXCEPTION 'ORDER_ALREADY_PROCESSED';\n  END IF;\n  RETURN jsonb_build_object('success', TRUE);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_expire_stale_orders(\n  p_admin_token TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_count INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n  GET DIAGNOSTICS v_count = ROW_COUNT;\n  RETURN jsonb_build_object('success', TRUE, 'expired_count', v_count);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_toggle_kill_switch(\n  p_admin_token TEXT,\n  p_maintenance_mode BOOLEAN,\n  p_block_unauthorized_client BOOLEAN\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.server_settings\n  SET maintenance_mode = coalesce(p_maintenance_mode, FALSE),\n      block_unauthorized_client = coalesce(p_block_unauthorized_client, FALSE),\n      updated_at = now()\n  WHERE id = 1;\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'maintenance_mode', coalesce(p_maintenance_mode, FALSE),\n    'block_unauthorized_client', coalesce(p_block_unauthorized_client, FALSE)\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_update_settings(\n  p_admin_token TEXT,\n  p_admin_wa TEXT,\n  p_bank_name TEXT,\n  p_bank_account_no TEXT,\n  p_bank_account_name TEXT,\n  p_qr_code_url TEXT,\n  p_default_free_coins INT,\n  p_default_cadangan_coins INT,\n  p_maintenance_mode BOOLEAN,\n  p_block_unauthorized_client BOOLEAN,\n  p_client_app_signature TEXT,\n  p_server_code TEXT DEFAULT 'SRV-CSH-2026-MAIN'\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_admin_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_ADMIN_WA: Nomor WhatsApp Admin harus berformat 08xxxxxxxxxx.';\n  END IF;\n  IF length(coalesce(p_qr_code_url, '')) > 450000 THEN\n    RAISE EXCEPTION 'QR_IMAGE_TOO_LARGE: Maksimal ukuran QR Code 300 KB.';\n  END IF;\n\n  UPDATE public.server_settings\n  SET server_code = coalesce(nullif(trim(p_server_code), ''), 'SRV-CSH-2026-MAIN'),\n      admin_wa = v_wa,\n      bank_name = trim(p_bank_name),\n      bank_account_no = trim(p_bank_account_no),\n      bank_account_name = trim(p_bank_account_name),\n      qr_code_url = coalesce(p_qr_code_url, ''),\n      default_free_coins = GREATEST(p_default_free_coins, 0),\n      default_cadangan_coins = GREATEST(p_default_cadangan_coins, 0),\n      maintenance_mode = coalesce(p_maintenance_mode, FALSE),\n      block_unauthorized_client = coalesce(p_block_unauthorized_client, FALSE),\n      client_app_signature = trim(p_client_app_signature),\n      updated_at = now()\n  WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'synced_at', now());\nEND;\n$$;\n\nDROP FUNCTION IF EXISTS public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT);\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_manage_package(\n  p_admin_token TEXT,\n  p_id TEXT,\n  p_name TEXT,\n  p_package_type TEXT,\n  p_coin_amount INT,\n  p_duration_months INT,\n  p_price_idr BIGINT,\n  p_description TEXT,\n  p_qr_code_url TEXT DEFAULT '',\n  p_is_active BOOLEAN DEFAULT TRUE,\n  p_sort_order INT DEFAULT 10,\n  p_service_fee_percent NUMERIC DEFAULT 0,\n  p_tax_percent NUMERIC DEFAULT 0,\n  p_discount_percent NUMERIC DEFAULT 0,\n  p_promo_active BOOLEAN DEFAULT FALSE,\n  p_promo_poster_url TEXT DEFAULT '',\n  p_promo_interval_minutes INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF length(coalesce(p_qr_code_url, '')) > 450000 THEN\n    RAISE EXCEPTION 'QR_IMAGE_TOO_LARGE: Maksimal ukuran QR Code paket 300 KB.';\n  END IF;\n  IF length(coalesce(p_promo_poster_url, '')) > 600000 THEN\n    RAISE EXCEPTION 'POSTER_IMAGE_TOO_LARGE: Maksimal ukuran Poster Promosi 400 KB.';\n  END IF;\n\n  INSERT INTO public.coin_packages (\n    id, name, package_type, coin_amount, duration_months, price_idr,\n    service_fee_percent, tax_percent, discount_percent, promo_active, promo_poster_url, promo_interval_minutes,\n    description, qr_code_url, is_active, sort_order\n  )\n  VALUES (\n    p_id,\n    trim(p_name),\n    p_package_type,\n    GREATEST(p_coin_amount, 0),\n    GREATEST(p_duration_months, 0),\n    GREATEST(p_price_idr, 0),\n    LEAST(GREATEST(coalesce(p_service_fee_percent, 0), 0), 100),\n    LEAST(GREATEST(coalesce(p_tax_percent, 0), 0), 100),\n    LEAST(GREATEST(coalesce(p_discount_percent, 0), 0), 100),\n    coalesce(p_promo_active, FALSE),\n    coalesce(p_promo_poster_url, ''),\n    GREATEST(coalesce(p_promo_interval_minutes, 0), 0),\n    coalesce(p_description, ''),\n    coalesce(p_qr_code_url, ''),\n    coalesce(p_is_active, TRUE),\n    coalesce(p_sort_order, 10)\n  )\n  ON CONFLICT (id) DO UPDATE\n  SET name = EXCLUDED.name,\n      package_type = EXCLUDED.package_type,\n      coin_amount = EXCLUDED.coin_amount,\n      duration_months = EXCLUDED.duration_months,\n      price_idr = EXCLUDED.price_idr,\n      service_fee_percent = EXCLUDED.service_fee_percent,\n      tax_percent = EXCLUDED.tax_percent,\n      discount_percent = EXCLUDED.discount_percent,\n      promo_active = EXCLUDED.promo_active,\n      promo_poster_url = EXCLUDED.promo_poster_url,\n      promo_interval_minutes = EXCLUDED.promo_interval_minutes,\n      description = EXCLUDED.description,\n      qr_code_url = EXCLUDED.qr_code_url,\n      is_active = EXCLUDED.is_active,\n      sort_order = EXCLUDED.sort_order;\n\n  UPDATE public.server_settings SET updated_at = now() WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'id', p_id, 'synced_at', now());\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_toggle_client_block(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_is_blocked BOOLEAN,\n  p_block_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.clients\n  SET is_blocked = p_is_blocked,\n      block_reason = coalesce(p_block_reason, ''),\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa, 'is_blocked', p_is_blocked);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_set_client_access(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_is_blocked BOOLEAN,\n  p_block_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  RETURN public.rpc_admin_toggle_client_block(p_admin_token, p_no_wa, p_is_blocked, p_block_reason);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_customers(\n  p_admin_token TEXT,\n  p_search TEXT DEFAULT '',\n  p_filter TEXT DEFAULT 'ALL',\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_q TEXT := lower(trim(coalesce(p_search, '')));\n  v_stats JSONB;\n  v_rows JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  SELECT jsonb_build_object(\n    'total_customers', count(*),\n    'active_unlimited', count(*) FILTER (WHERE unlimited_until IS NOT NULL AND unlimited_until > now()),\n    'low_coin_count', count(*) FILTER (WHERE (unlimited_until IS NULL OR unlimited_until <= now()) AND (coin_free + coin_reguler + coin_cadangan) <= 15),\n    'blocked_count', count(*) FILTER (WHERE is_blocked = TRUE),\n    'total_server_units', coalesce(sum(server_purchase_units), 0)\n  ) INTO v_stats\n  FROM public.clients;\n\n  SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_rows\n  FROM (\n    SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan,\n           cadangan_terpakai, unlimited_until, stop_next_day, stop_triggered_date,\n           server_purchase_units, used_coin_accumulator, is_blocked, block_reason,\n           created_at, updated_at\n    FROM public.clients\n    WHERE (\n      v_q = '' OR no_wa ILIKE '%' || v_q || '%' OR lower(customer_name) ILIKE '%' || v_q || '%' OR lower(customer_notes) ILIKE '%' || v_q || '%'\n    )\n    AND (\n      p_filter = 'ALL'\n      OR (p_filter = 'ACTIVE' AND is_blocked = FALSE AND stop_next_day = FALSE)\n      OR (p_filter = 'UNLIMITED' AND unlimited_until IS NOT NULL AND unlimited_until > now())\n      OR (p_filter = 'LOW_COIN' AND (unlimited_until IS NULL OR unlimited_until <= now()) AND (coin_free + coin_reguler + coin_cadangan) <= 15)\n      OR (p_filter = 'STOP_NEXT_DAY' AND stop_next_day = TRUE)\n      OR (p_filter = 'BLOCKED' AND is_blocked = TRUE)\n    )\n    ORDER BY updated_at DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) c;\n\n  RETURN jsonb_build_object('stats', v_stats, 'customers', v_rows);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_upsert_customer(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_customer_name TEXT DEFAULT '',\n  p_customer_notes TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  PERFORM public.fn_refresh_client_cycles(v_wa);\n\n  UPDATE public.clients\n  SET customer_name = trim(coalesce(p_customer_name, '')),\n      customer_notes = trim(coalesce(p_customer_notes, '')),\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_delete_customer(\n  p_admin_token TEXT,\n  p_no_wa TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_deleted INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  DELETE FROM public.order_push_signals\n  WHERE order_id IN (SELECT id FROM public.coin_orders WHERE no_wa = v_wa);\n  DELETE FROM public.coin_orders WHERE no_wa = v_wa;\n  DELETE FROM public.coin_logs WHERE no_wa = v_wa;\n  DELETE FROM public.clients WHERE no_wa = v_wa;\n  GET DIAGNOSTICS v_deleted = ROW_COUNT;\n\n  IF v_deleted = 0 THEN\n    RAISE EXCEPTION 'CUSTOMER_NOT_FOUND: Data pelanggan tidak ditemukan.';\n  END IF;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_prune_inactive_customers(\n  p_admin_token TEXT,\n  p_inactive_days INT DEFAULT 30\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_days INT := GREATEST(coalesce(p_inactive_days, 30), 1);\n  v_cutoff TIMESTAMPTZ := now() - (v_days || ' days')::interval;\n  v_target_was TEXT[] := ARRAY[]::TEXT[];\n  v_deleted INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  SELECT coalesce(array_agg(c.no_wa), ARRAY[]::TEXT[])\n  INTO v_target_was\n  FROM public.clients c\n  WHERE coalesce(c.created_at, c.updated_at) < v_cutoff\n    AND (c.unlimited_until IS NULL OR c.unlimited_until < v_cutoff)\n    AND NOT EXISTS (\n      SELECT 1 FROM public.coin_orders o\n      WHERE o.no_wa = c.no_wa\n        AND o.created_at >= v_cutoff\n    )\n    AND NOT EXISTS (\n      SELECT 1 FROM public.coin_logs l\n      WHERE l.no_wa = c.no_wa\n        AND l.waktu >= v_cutoff\n        AND (\n          l.tipe_mutasi IN (\n            'TRANSAKSI',\n            'EKSPOR',\n            'TOPUP_REGULER',\n            'AKTIVASI_UNLIMITED',\n            'ADMIN_AKTIF_UNLIMITED',\n            'PELUNASAN_CADANGAN'\n          )\n          OR l.tipe_mutasi LIKE 'UNLIMITED_%'\n          OR l.tipe_mutasi LIKE 'MAINTENANCE_FREE_%'\n        )\n    );\n\n  IF array_length(v_target_was, 1) IS NOT NULL AND array_length(v_target_was, 1) > 0 THEN\n    DELETE FROM public.order_push_signals\n    WHERE order_id IN (SELECT id FROM public.coin_orders WHERE no_wa = ANY(v_target_was));\n    DELETE FROM public.coin_orders WHERE no_wa = ANY(v_target_was);\n    DELETE FROM public.coin_logs WHERE no_wa = ANY(v_target_was);\n    DELETE FROM public.clients WHERE no_wa = ANY(v_target_was);\n    GET DIAGNOSTICS v_deleted = ROW_COUNT;\n  END IF;\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'deleted_count', v_deleted,\n    'deleted_was', to_jsonb(v_target_was),\n    'inactive_days', v_days\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_adjust_customer_coins(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_bucket TEXT, -- 'FREE' | 'REGULER' | 'CADANGAN'\n  p_delta INT,\n  p_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT := public.fn_verify_admin_token(p_admin_token);\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_total INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  IF p_delta = 0 THEN\n    RAISE EXCEPTION 'INVALID_DELTA: Perubahan coin tidak boleh 0.';\n  END IF;\n\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  IF p_bucket = 'FREE' THEN\n    v_client.coin_free := GREATEST(v_client.coin_free + p_delta, 0);\n  ELSIF p_bucket = 'REGULER' THEN\n    v_client.coin_reguler := GREATEST(v_client.coin_reguler + p_delta, 0);\n  ELSIF p_bucket = 'CADANGAN' THEN\n    v_client.coin_cadangan := GREATEST(v_client.coin_cadangan + p_delta, 0);\n  ELSE\n    RAISE EXCEPTION 'INVALID_BUCKET';\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total > 0 THEN\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET coin_free = v_client.coin_free,\n      coin_reguler = v_client.coin_reguler,\n      coin_cadangan = v_client.coin_cadangan,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (v_wa, 'ADMIN_ADJUST_' || p_bucket, p_delta, v_total, coalesce(nullif(trim(p_reason), ''), 'BY-' || v_admin));\n\n  RETURN jsonb_build_object('success', TRUE, 'total_coins', v_total);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_set_customer_unlimited(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_months INT DEFAULT 1,\n  p_clear BOOLEAN DEFAULT FALSE\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT := public.fn_verify_admin_token(p_admin_token);\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_total INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  IF p_clear THEN\n    v_client.unlimited_until := NULL;\n  ELSE\n    v_client.unlimited_until := GREATEST(coalesce(v_client.unlimited_until, now()), now()) + (GREATEST(p_months, 1) || ' months')::interval;\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET unlimited_until = v_client.unlimited_until,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (\n    v_wa,\n    CASE WHEN p_clear THEN 'ADMIN_CABUT_UNLIMITED' ELSE 'ADMIN_AKTIF_UNLIMITED' END,\n    0,\n    v_total,\n    CASE WHEN p_clear THEN 'BY-' || v_admin ELSE p_months || 'BLN-' || v_admin END\n  );\n\n  RETURN jsonb_build_object('success', TRUE, 'unlimited_until', v_client.unlimited_until);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_customer_detail(\n  p_admin_token TEXT,\n  p_no_wa TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_orders JSONB;\n  v_logs JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, package_name, package_type, coin_amount, duration_months, amount_idr, status, expires_at, created_at\n    FROM public.coin_orders WHERE no_wa = v_wa ORDER BY created_at DESC LIMIT 10\n  ) o;\n\n  SELECT coalesce(jsonb_agg(row_to_json(l)), '[]'::jsonb) INTO v_logs\n  FROM (\n    SELECT id, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode, waktu\n    FROM public.coin_logs WHERE no_wa = v_wa ORDER BY waktu DESC LIMIT 20\n  ) l;\n\n  RETURN jsonb_build_object(\n    'customer', row_to_json(v_client),\n    'orders', v_orders,\n    'logs', v_logs\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_dashboard(\n  p_admin_token TEXT,\n  p_include_lists BOOLEAN DEFAULT FALSE\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cur_week_start DATE := date_trunc('week', (now() AT TIME ZONE 'Asia/Jakarta'))::date;\n  v_cur_month_start DATE := date_trunc('month', (now() AT TIME ZONE 'Asia/Jakarta'))::date;\n  v_stats JSONB;\n  v_weekly JSONB;\n  v_monthly JSONB;\n  v_clients JSONB := '[]'::jsonb;\n  v_orders JSONB := '[]'::jsonb;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT jsonb_build_object(\n    'total_customers', count(*),\n    'active_customers', count(*) FILTER (WHERE NOT is_blocked AND NOT stop_next_day),\n    'active_unlimited', count(*) FILTER (WHERE unlimited_until IS NOT NULL AND unlimited_until > now()),\n    'low_coin_count', count(*) FILTER (\n      WHERE (unlimited_until IS NULL OR unlimited_until <= now())\n        AND (coin_free + coin_reguler + coin_cadangan) <= 15\n    ),\n    'blocked_or_stopped_count', count(*) FILTER (WHERE is_blocked OR stop_next_day),\n    'pending_orders_count', (SELECT count(*) FROM public.coin_orders WHERE status = 'PENDING'),\n    'approved_orders_count', (SELECT count(*) FROM public.coin_orders WHERE status = 'APPROVED'),\n    'approved_revenue_idr', (SELECT coalesce(sum(amount_idr), 0) FROM public.coin_orders WHERE status = 'APPROVED'),\n    'total_server_units', coalesce(sum(server_purchase_units), 0)\n  ) INTO v_stats\n  FROM public.clients;\n\n  SELECT coalesce(jsonb_agg(row_to_json(w) ORDER BY w.week_start ASC), '[]'::jsonb) INTO v_weekly\n  FROM (\n    SELECT\n      to_char(gs.week_start::date, 'YYYY-\"W\"IW') AS key,\n      to_char(gs.week_start::date, 'DD Mon') AS label,\n      to_char(gs.week_start::date, 'DD Mon') || ' - ' || to_char((gs.week_start::date + 6), 'DD Mon') AS range_label,\n      gs.week_start::date AS week_start,\n      count(o.id)::int AS total,\n      count(o.id) FILTER (WHERE o.status = 'APPROVED')::int AS approved,\n      count(o.id) FILTER (WHERE o.status = 'PENDING')::int AS pending,\n      count(o.id) FILTER (WHERE o.status IN ('REJECTED', 'EXPIRED'))::int AS other,\n      coalesce(sum(o.amount_idr) FILTER (WHERE o.status = 'APPROVED'), 0)::bigint AS revenue_idr\n    FROM generate_series(\n      (v_cur_week_start - interval '7 weeks')::timestamp,\n      v_cur_week_start::timestamp,\n      interval '1 week'\n    ) AS gs(week_start)\n    LEFT JOIN public.coin_orders o\n      ON (o.created_at AT TIME ZONE 'Asia/Jakarta')::date >= gs.week_start::date\n     AND (o.created_at AT TIME ZONE 'Asia/Jakarta')::date < (gs.week_start::date + 7)\n    GROUP BY gs.week_start::date\n  ) w;\n\n  SELECT coalesce(jsonb_agg(row_to_json(m) ORDER BY m.month_start ASC), '[]'::jsonb) INTO v_monthly\n  FROM (\n    SELECT\n      to_char(gs.month_start::date, 'YYYY-MM') AS key,\n      to_char(gs.month_start::date, 'Mon YY') AS label,\n      trim(to_char(gs.month_start::date, 'Month')) || ' ' || to_char(gs.month_start::date, 'YYYY') AS range_label,\n      gs.month_start::date AS month_start,\n      count(o.id)::int AS total,\n      count(o.id) FILTER (WHERE o.status = 'APPROVED')::int AS approved,\n      count(o.id) FILTER (WHERE o.status = 'PENDING')::int AS pending,\n      count(o.id) FILTER (WHERE o.status IN ('REJECTED', 'EXPIRED'))::int AS other,\n      coalesce(sum(o.amount_idr) FILTER (WHERE o.status = 'APPROVED'), 0)::bigint AS revenue_idr\n    FROM generate_series(\n      (v_cur_month_start - interval '5 months')::timestamp,\n      v_cur_month_start::timestamp,\n      interval '1 month'\n    ) AS gs(month_start)\n    LEFT JOIN public.coin_orders o\n      ON date_trunc('month', o.created_at AT TIME ZONE 'Asia/Jakarta')::date = gs.month_start::date\n    GROUP BY gs.month_start::date\n  ) m;\n\n  IF coalesce(p_include_lists, FALSE) THEN\n    SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_clients\n    FROM (\n      SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan, cadangan_terpakai,\n             unlimited_until, stop_next_day, stop_triggered_date, server_purchase_units, used_coin_accumulator,\n             is_blocked, block_reason, updated_at\n      FROM public.clients\n      ORDER BY updated_at DESC\n      LIMIT 50\n    ) c;\n\n    SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n    FROM (\n      SELECT id, order_code, no_wa, package_id, package_name, package_type, coin_amount, duration_months,\n             amount_idr, status, expires_at, processed_at, processed_by, notes, created_at\n      FROM public.coin_orders\n      ORDER BY created_at DESC\n      LIMIT 50\n    ) o;\n  END IF;\n\n  RETURN jsonb_build_object(\n    'stats', v_stats,\n    'weekly_orders', v_weekly,\n    'monthly_orders', v_monthly,\n    'clients', v_clients,\n    'recent_orders', v_orders\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_keepalive_ping()\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_active_packages INT := 0;\n  v_total_clients INT := 0;\nBEGIN\n  SELECT count(*)::int INTO v_active_packages FROM public.coin_packages WHERE is_active = TRUE;\n  SELECT count(*)::int INTO v_total_clients FROM public.clients;\n  DELETE FROM public.order_push_signals WHERE created_at < now() - interval '24 hours';\n\n  RETURN jsonb_build_object(\n    'ok', TRUE,\n    'mode', 'supabase',\n    'server_time_jakarta', to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS'),\n    'active_packages', v_active_packages,\n    'total_clients', v_total_clients\n  );\nEND;\n$$;\n\nGRANT USAGE ON SCHEMA public TO anon, authenticated;\nGRANT SELECT ON public.coin_packages TO anon, authenticated;\nGRANT SELECT ON public.order_push_signals TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_keepalive_ping() TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_get_status(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_consume_coins(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_create_order(TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_get_logs(TEXT, INT, INT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_login(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_change_credentials(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_overview(TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_orders(TEXT, TEXT, INT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_approve_order(TEXT, UUID) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_reject_order(TEXT, UUID, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_expire_stale_orders(TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_kill_switch(TEXT, BOOLEAN, BOOLEAN) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_update_settings(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INT, INT, BOOLEAN, BOOLEAN, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.fn_compute_package_final_price(BIGINT, NUMERIC, NUMERIC, NUMERIC) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT, NUMERIC, NUMERIC, NUMERIC, BOOLEAN, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_client_block(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_set_client_access(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_customers(TEXT, TEXT, TEXT, INT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_upsert_customer(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_delete_customer(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_prune_inactive_customers(TEXT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_adjust_customer_coins(TEXT, TEXT, TEXT, INT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_set_customer_unlimited(TEXT, TEXT, INT, BOOLEAN) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_customer_detail(TEXT, TEXT) TO anon, authenticated;\n\nDO $$\nBEGIN\n  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN\n    BEGIN\n      ALTER PUBLICATION supabase_realtime ADD TABLE public.coin_packages;\n    EXCEPTION\n      WHEN duplicate_object THEN NULL;\n      WHEN OTHERS THEN NULL;\n    END;\n\n    BEGIN\n      ALTER PUBLICATION supabase_realtime ADD TABLE public.order_push_signals;\n    EXCEPTION\n      WHEN duplicate_object THEN NULL;\n      WHEN OTHERS THEN NULL;\n    END;\n  END IF;\nEND $$;\n\nNOTIFY pgrst, 'reload schema';\n";
+var schema_default = "-- ============================================================================\n-- COIN SERVER & CLIENT PLATFORM - SUPABASE COMPLETE SCHEMA & ATOMIC RPC SCRIPT\n-- Timezone Acuan: Asia/Jakarta (WIB)\n-- Format Nomor HP/WA: Standar tunggal 08xxxxxxxxxx\n-- Keamanan: pgcrypto bcrypt hashing, Admin Session Token, Rate Limit Login,\n--           RLS Ketat (Zero direct table write from anon), Atomic Row Locking\n-- ============================================================================\n\n-- 1. EXTENSIONS\nCREATE EXTENSION IF NOT EXISTS pgcrypto;\nSET search_path TO public, extensions;\n\n-- 2. HELPER FUNCTIONS (WAKTU ASIA/JAKARTA & NORMALISASI WA 08)\nCREATE OR REPLACE FUNCTION public.fn_jakarta_now()\nRETURNS TIMESTAMPTZ\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT now();\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_jakarta_date()\nRETURNS DATE\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT (now() AT TIME ZONE 'Asia/Jakarta')::date;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_jakarta_ym()\nRETURNS TEXT\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM');\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_normalize_wa(p_raw TEXT)\nRETURNS TEXT\nLANGUAGE plpgsql\nIMMUTABLE\nAS $$\nDECLARE\n  v_clean TEXT;\nBEGIN\n  IF p_raw IS NULL THEN\n    RETURN NULL;\n  END IF;\n  -- Hapus spasi, tanda +, -, kurung, dan karakter non-angka\n  v_clean := regexp_replace(p_raw, '[^0-9]', '', 'g');\n  IF v_clean = '' THEN\n    RETURN NULL;\n  END IF;\n  -- Konversi awalan 62 atau 8 menjadi 08\n  IF left(v_clean, 2) = '62' THEN\n    v_clean := '0' || substr(v_clean, 3);\n  ELSIF left(v_clean, 1) = '8' THEN\n    v_clean := '0' || v_clean;\n  END IF;\n  -- Validasi standar 08xxxxxxxxxx (10-14 digit)\n  IF left(v_clean, 2) <> '08' OR length(v_clean) < 10 OR length(v_clean) > 14 THEN\n    RETURN NULL;\n  END IF;\n  RETURN v_clean;\nEND;\n$$;\n\n-- ============================================================================\n-- 3. TABEL KONFIGURASI KECIL (LOW-CHURN, CACHEABLE)\n-- ============================================================================\n\nCREATE TABLE IF NOT EXISTS public.server_settings (\n  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  server_code TEXT NOT NULL DEFAULT 'SRV-CSH-2026-MAIN',\n  admin_wa TEXT NOT NULL DEFAULT '081234567890',\n  bank_name TEXT NOT NULL DEFAULT 'BCA',\n  bank_account_no TEXT NOT NULL DEFAULT '1234567890',\n  bank_account_name TEXT NOT NULL DEFAULT 'PT Coin Server Nusantara',\n  qr_code_url TEXT NOT NULL DEFAULT '',\n  default_free_coins INT NOT NULL DEFAULT 300 CHECK (default_free_coins >= 0),\n  default_cadangan_coins INT NOT NULL DEFAULT 100 CHECK (default_cadangan_coins >= 0),\n  maintenance_mode BOOLEAN NOT NULL DEFAULT FALSE,\n  block_unauthorized_client BOOLEAN NOT NULL DEFAULT FALSE,\n  client_app_signature TEXT NOT NULL DEFAULT 'CS-WEB-APK-2026-SIG',\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.server_settings ADD COLUMN IF NOT EXISTS server_code TEXT NOT NULL DEFAULT 'SRV-CSH-2026-MAIN';\n\nINSERT INTO public.server_settings (id)\nVALUES (1)\nON CONFLICT (id) DO NOTHING;\n\nCREATE TABLE IF NOT EXISTS public.admin_credentials (\n  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  username TEXT NOT NULL UNIQUE,\n  password_hash TEXT NOT NULL,\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\n-- Kredensial default: username = 'admin', password = 'admin123' (di-hash bcrypt)\nINSERT INTO public.admin_credentials (id, username, password_hash)\nVALUES (1, 'admin', crypt('admin123', gen_salt('bf', 10)))\nON CONFLICT (id) DO NOTHING;\n\nCREATE TABLE IF NOT EXISTS public.admin_sessions (\n  token_hash TEXT PRIMARY KEY,\n  admin_username TEXT NOT NULL,\n  expires_at TIMESTAMPTZ NOT NULL,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.admin_login_attempts (\n  attempt_key TEXT PRIMARY KEY,\n  fail_count INT NOT NULL DEFAULT 0,\n  locked_until TIMESTAMPTZ,\n  last_attempt_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.coin_packages (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  package_type TEXT NOT NULL CHECK (package_type IN ('COIN', 'UNLIMITED', 'NEGO')),\n  coin_amount INT NOT NULL DEFAULT 0 CHECK (coin_amount >= 0),\n  duration_months INT NOT NULL DEFAULT 0 CHECK (duration_months >= 0),\n  price_idr BIGINT NOT NULL DEFAULT 0 CHECK (price_idr >= 0),\n  service_fee_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (service_fee_percent >= 0 AND service_fee_percent <= 100),\n  tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (tax_percent >= 0 AND tax_percent <= 100),\n  discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (discount_percent >= 0 AND discount_percent <= 100),\n  promo_active BOOLEAN NOT NULL DEFAULT FALSE,\n  promo_poster_url TEXT NOT NULL DEFAULT '',\n  promo_interval_minutes INT NOT NULL DEFAULT 0 CHECK (promo_interval_minutes >= 0),\n  description TEXT NOT NULL DEFAULT '',\n  qr_code_url TEXT NOT NULL DEFAULT '',\n  is_active BOOLEAN NOT NULL DEFAULT TRUE,\n  sort_order INT NOT NULL DEFAULT 10,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS qr_code_url TEXT NOT NULL DEFAULT '';\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS service_fee_percent NUMERIC(5,2) NOT NULL DEFAULT 0;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_active BOOLEAN NOT NULL DEFAULT FALSE;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_poster_url TEXT NOT NULL DEFAULT '';\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_interval_minutes INT NOT NULL DEFAULT 0;\n\nINSERT INTO public.coin_packages (id, name, package_type, coin_amount, duration_months, price_idr, description, is_active, sort_order)\nVALUES\n  ('pkg-300', 'Paket 300 Coin', 'COIN', 300, 0, 30000, '300 Coin Reguler aktif bulanan tanpa masa hangus', TRUE, 1),\n  ('pkg-600', 'Paket 600 Coin', 'COIN', 600, 0, 50000, '600 Coin Reguler hemat untuk operasional rutin', TRUE, 2),\n  ('pkg-1200', 'Paket 1.200 Coin', 'COIN', 1200, 0, 100000, '1.200 Coin Reguler kapasitas besar dan ekonomis', TRUE, 3),\n  ('pkg-unl-1m', 'Paket 1 Bulan Unlimited Coin', 'UNLIMITED', 0, 1, 45000, 'Transaksi & ekspor tanpa potong saldo selama 1 bulan', TRUE, 4),\n  ('pkg-unl-3m', 'Paket 3 Bulan Unlimited Coin', 'UNLIMITED', 0, 3, 149000, 'Transaksi & ekspor tanpa batas selama 3 bulan penuh', TRUE, 5),\n  ('pkg-unl-1y', 'Paket 1 Tahun Unlimited Coin', 'NEGO', 0, 12, 0, 'Nego langsung via WhatsApp Admin Server. Harga pasti lebih terjangkau dibanding langganan jangka pendek berulang.', TRUE, 6)\nON CONFLICT (id) DO NOTHING;\n\n-- ============================================================================\n-- 4. TABEL BERTUMBUH BESAR (INDEXED UNTUK QUERY CEPAT & HEMAT EGRESS)\n-- ============================================================================\n\nCREATE TABLE IF NOT EXISTS public.clients (\n  no_wa TEXT PRIMARY KEY,\n  customer_name TEXT NOT NULL DEFAULT '',\n  customer_notes TEXT NOT NULL DEFAULT '',\n  coin_free INT NOT NULL DEFAULT 300 CHECK (coin_free >= 0),\n  coin_reguler INT NOT NULL DEFAULT 0 CHECK (coin_reguler >= 0),\n  coin_cadangan INT NOT NULL DEFAULT 100 CHECK (coin_cadangan >= 0),\n  cadangan_terpakai INT NOT NULL DEFAULT 0 CHECK (cadangan_terpakai >= 0),\n  reguler_monthly_quota INT NOT NULL DEFAULT 0 CHECK (reguler_monthly_quota >= 0),\n  free_reset_month TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM'),\n  reguler_reset_month TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM'),\n  cadangan_reset_at DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Jakarta')::date,\n  unlimited_until TIMESTAMPTZ,\n  stop_next_day BOOLEAN NOT NULL DEFAULT FALSE,\n  stop_triggered_date DATE,\n  used_coin_accumulator INT NOT NULL DEFAULT 0 CHECK (used_coin_accumulator >= 0),\n  server_purchase_units INT NOT NULL DEFAULT 0 CHECK (server_purchase_units >= 0),\n  is_blocked BOOLEAN NOT NULL DEFAULT FALSE,\n  block_reason TEXT NOT NULL DEFAULT '',\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.clients ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';\nALTER TABLE public.clients ADD COLUMN IF NOT EXISTS customer_notes TEXT NOT NULL DEFAULT '';\n\nCREATE INDEX IF NOT EXISTS idx_clients_blocked ON public.clients (is_blocked);\nCREATE INDEX IF NOT EXISTS idx_clients_updated ON public.clients (updated_at DESC);\n\nCREATE TABLE IF NOT EXISTS public.coin_orders (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  order_code TEXT NOT NULL UNIQUE,\n  no_wa TEXT NOT NULL REFERENCES public.clients(no_wa) ON DELETE CASCADE,\n  package_id TEXT NOT NULL REFERENCES public.coin_packages(id),\n  package_name TEXT NOT NULL,\n  package_type TEXT NOT NULL,\n  coin_amount INT NOT NULL DEFAULT 0,\n  duration_months INT NOT NULL DEFAULT 0,\n  amount_idr BIGINT NOT NULL DEFAULT 0,\n  status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'EXPIRED')),\n  expires_at TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '24 hours'),\n  processed_at TIMESTAMPTZ,\n  processed_by TEXT,\n  notes TEXT NOT NULL DEFAULT '',\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_orders_status_created ON public.coin_orders (status, created_at DESC);\nCREATE INDEX IF NOT EXISTS idx_orders_no_wa_created ON public.coin_orders (no_wa, created_at DESC);\nCREATE INDEX IF NOT EXISTS idx_orders_pending_exp ON public.coin_orders (expires_at) WHERE status = 'PENDING';\n\nCREATE TABLE IF NOT EXISTS public.coin_logs (\n  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  no_wa TEXT NOT NULL REFERENCES public.clients(no_wa) ON DELETE CASCADE,\n  tipe_mutasi TEXT NOT NULL,\n  perubahan_coin INT NOT NULL,\n  saldo_setelah INT NOT NULL,\n  referensi_kode TEXT NOT NULL DEFAULT '',\n  waktu TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_logs_no_wa_waktu ON public.coin_logs (no_wa, waktu DESC);\nCREATE INDEX IF NOT EXISTS idx_logs_waktu ON public.coin_logs (waktu DESC);\n\nCREATE TABLE IF NOT EXISTS public.order_push_signals (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  order_id UUID NOT NULL,\n  order_code TEXT NOT NULL,\n  package_name TEXT NOT NULL,\n  amount_idr BIGINT NOT NULL DEFAULT 0,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_order_push_signals_created ON public.order_push_signals (created_at DESC);\n\n-- ============================================================================\n-- 5. ROW LEVEL SECURITY (RLS) - STRICT DENY BY DEFAULT\n-- ============================================================================\n\nALTER TABLE public.server_settings ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_credentials ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_sessions ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_login_attempts ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_packages ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.clients ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_orders ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_logs ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.order_push_signals ENABLE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"public_read_active_packages\" ON public.coin_packages;\nCREATE POLICY \"public_read_active_packages\"\n  ON public.coin_packages FOR SELECT\n  TO anon, authenticated\n  USING (is_active = TRUE);\n\nDROP POLICY IF EXISTS \"public_read_order_push_signals\" ON public.order_push_signals;\nCREATE POLICY \"public_read_order_push_signals\"\n  ON public.order_push_signals FOR SELECT\n  TO anon, authenticated\n  USING (created_at >= now() - interval '24 hours');\n\nCREATE OR REPLACE FUNCTION public.fn_notify_new_order_signal()\nRETURNS TRIGGER\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  IF NEW.status = 'PENDING' THEN\n    DELETE FROM public.order_push_signals WHERE created_at < now() - interval '24 hours';\n    INSERT INTO public.order_push_signals (order_id, order_code, package_name, amount_idr)\n    VALUES (NEW.id, NEW.order_code, NEW.package_name, coalesce(NEW.amount_idr, 0));\n  END IF;\n  RETURN NEW;\nEND;\n$$;\n\nDROP TRIGGER IF EXISTS trg_coin_orders_push_signal ON public.coin_orders;\nCREATE TRIGGER trg_coin_orders_push_signal\n  AFTER INSERT ON public.coin_orders\n  FOR EACH ROW\n  EXECUTE FUNCTION public.fn_notify_new_order_signal();\n\n-- ============================================================================\n-- 6. INTERNAL SECURITY & CYCLE FUNCTIONS\n-- ============================================================================\n\n-- Bersihkan seluruh overload signature lama agar tidak pernah terjadi error PGRST203\nDO $$\nDECLARE\n  v_sig RECORD;\nBEGIN\n  FOR v_sig IN\n    SELECT n.nspname AS schema_name,\n           p.proname AS func_name,\n           pg_get_function_identity_arguments(p.oid) AS args\n    FROM pg_proc p\n    JOIN pg_namespace n ON n.oid = p.pronamespace\n    WHERE n.nspname = 'public'\n      AND p.proname = ANY (ARRAY[\n        'fn_verify_admin_token',\n        'fn_check_client_integrity',\n        'fn_refresh_client_cycles',\n        'fn_compute_package_final_price',\n        'rpc_client_get_status',\n        'rpc_client_consume_coins',\n        'rpc_client_create_order',\n        'rpc_client_get_logs',\n        'rpc_admin_login',\n        'rpc_admin_change_credentials',\n        'rpc_admin_get_overview',\n        'rpc_admin_get_orders',\n        'rpc_admin_approve_order',\n        'rpc_admin_reject_order',\n        'rpc_admin_expire_stale_orders',\n        'rpc_admin_toggle_kill_switch',\n        'rpc_admin_update_settings',\n        'rpc_admin_manage_package',\n        'rpc_admin_toggle_client_block',\n        'rpc_admin_set_client_access',\n        'rpc_admin_get_customers',\n        'rpc_admin_upsert_customer',\n        'rpc_admin_delete_customer',\n        'rpc_admin_prune_inactive_customers',\n        'rpc_admin_adjust_customer_coins',\n        'rpc_admin_set_customer_unlimited',\n        'rpc_admin_get_customer_detail',\n        'rpc_admin_get_dashboard',\n        'rpc_keepalive_ping'\n      ])\n  LOOP\n    EXECUTE format(\n      'DROP FUNCTION IF EXISTS %I.%I(%s) CASCADE;',\n      v_sig.schema_name,\n      v_sig.func_name,\n      v_sig.args\n    );\n  END LOOP;\nEND $$;\n\nCREATE OR REPLACE FUNCTION public.fn_verify_admin_token(p_token TEXT)\nRETURNS TEXT\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_hash TEXT;\n  v_user TEXT;\nBEGIN\n  IF p_token IS NOT NULL AND length(p_token) >= 16 THEN\n    v_hash := encode(digest(p_token, 'sha256'), 'hex');\n    DELETE FROM public.admin_sessions WHERE expires_at <= now();\n    SELECT admin_username INTO v_user\n    FROM public.admin_sessions\n    WHERE token_hash = v_hash AND expires_at > now();\n    IF v_user IS NOT NULL THEN\n      UPDATE public.admin_sessions\n      SET expires_at = now() + interval '365 days'\n      WHERE token_hash = v_hash;\n    END IF;\n  END IF;\n\n  IF v_user IS NULL THEN\n    RAISE EXCEPTION 'UNAUTHORIZED_ADMIN_SESSION: Sesi admin tidak valid atau sudah berakhir. Silakan login ulang.';\n  END IF;\n  RETURN v_user;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_check_client_integrity(p_no_wa TEXT, p_app_signature TEXT)\nRETURNS VOID\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_settings public.server_settings%ROWTYPE;\n  v_blocked BOOLEAN;\n  v_reason TEXT;\nBEGIN\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  -- Catatan: Ketika maintenance_mode aktif, transaksi client TIDAK dihentikan melainkan dibebaskan (0 coin)\n  IF v_settings.block_unauthorized_client AND coalesce(p_app_signature, '') <> v_settings.client_app_signature THEN\n    RAISE EXCEPTION 'UNAUTHORIZED_CLIENT_BUILD: Aplikasi tidak terotorisasi atau signature integritas tidak valid.';\n  END IF;\n\n  IF p_no_wa IS NOT NULL THEN\n    SELECT is_blocked, block_reason INTO v_blocked, v_reason\n    FROM public.clients WHERE no_wa = p_no_wa;\n    IF coalesce(v_blocked, FALSE) THEN\n      RAISE EXCEPTION 'CLIENT_BLOCKED: Akun client diblokir (%).', coalesce(nullif(v_reason, ''), 'Hubungi Admin Server');\n    END IF;\n  END IF;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_refresh_client_cycles(p_no_wa TEXT)\nRETURNS public.clients\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_settings public.server_settings%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_ym TEXT := public.fn_jakarta_ym();\n  v_today DATE := public.fn_jakarta_date();\n  v_settle INT;\n  v_total INT;\nBEGIN\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  INSERT INTO public.clients (\n    no_wa, coin_free, coin_reguler, coin_cadangan,\n    free_reset_month, reguler_reset_month, cadangan_reset_at\n  )\n  VALUES (\n    p_no_wa, v_settings.default_free_coins, 0, v_settings.default_cadangan_coins,\n    v_ym, v_ym, v_today\n  )\n  ON CONFLICT (no_wa) DO NOTHING;\n\n  SELECT * INTO v_client FROM public.clients WHERE no_wa = p_no_wa FOR UPDATE;\n\n  IF v_client.free_reset_month <> v_ym THEN\n    v_client.coin_free := v_settings.default_free_coins;\n    v_client.free_reset_month := v_ym;\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (p_no_wa, 'RESET_BULANAN_FREE', v_settings.default_free_coins, v_total, 'CYCLE-' || v_ym);\n  END IF;\n\n  IF v_client.reguler_reset_month <> v_ym THEN\n    v_client.reguler_reset_month := v_ym;\n    IF v_client.reguler_monthly_quota > 0 THEN\n      v_client.coin_reguler := v_client.coin_reguler + v_client.reguler_monthly_quota;\n      IF v_client.cadangan_terpakai > 0 THEN\n        v_settle := LEAST(v_client.cadangan_terpakai, v_client.coin_reguler);\n        v_client.coin_reguler := v_client.coin_reguler - v_settle;\n        v_client.cadangan_terpakai := v_client.cadangan_terpakai - v_settle;\n        v_client.coin_cadangan := LEAST(v_settings.default_cadangan_coins, v_client.coin_cadangan + v_settle);\n        IF v_settle > 0 THEN\n          v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n          INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n          VALUES (p_no_wa, 'PELUNASAN_CADANGAN', -v_settle, v_total, 'CYCLE-' || v_ym);\n        END IF;\n      END IF;\n    END IF;\n  END IF;\n\n  IF v_today >= (v_client.cadangan_reset_at + interval '3 months')::date THEN\n    v_client.coin_cadangan := v_settings.default_cadangan_coins;\n    v_client.cadangan_reset_at := v_today;\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (p_no_wa, 'RESET_3BULAN_CADANGAN', v_settings.default_cadangan_coins, v_total, 'QTR-' || v_today::text);\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total > 0 OR (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now()) THEN\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET\n    coin_free = v_client.coin_free,\n    coin_reguler = v_client.coin_reguler,\n    coin_cadangan = v_client.coin_cadangan,\n    cadangan_terpakai = v_client.cadangan_terpakai,\n    free_reset_month = v_client.free_reset_month,\n    reguler_reset_month = v_client.reguler_reset_month,\n    cadangan_reset_at = v_client.cadangan_reset_at,\n    stop_next_day = v_client.stop_next_day,\n    stop_triggered_date = v_client.stop_triggered_date,\n    updated_at = now()\n  WHERE no_wa = p_no_wa;\n\n  RETURN v_client;\nEND;\n$$;\n\n-- ============================================================================\n-- 7. CLIENT RPCs (HEMAT EGRESS, TRANSAKSI ATOMIK)\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.rpc_client_get_status(\n  p_no_wa TEXT,\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_today DATE := public.fn_jakarta_date();\n  v_total INT;\n  v_is_unlimited BOOLEAN;\n  v_blocked_next_day BOOLEAN;\n  v_orders JSONB;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08 (10-14 digit).';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE no_wa = v_wa AND status = 'PENDING' AND expires_at <= now();\n\n  v_client := public.fn_refresh_client_cycles(v_wa);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  v_is_unlimited := (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now());\n  v_blocked_next_day := (v_client.stop_next_day AND v_client.stop_triggered_date IS NOT NULL AND v_today > v_client.stop_triggered_date AND NOT v_is_unlimited AND v_total <= 0);\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, package_id, package_name, package_type, coin_amount, duration_months, amount_idr, status, expires_at, created_at\n    FROM public.coin_orders\n    WHERE no_wa = v_wa\n    ORDER BY created_at DESC\n    LIMIT 5\n  ) o;\n\n  RETURN jsonb_build_object(\n    'client', jsonb_build_object(\n      'no_wa', v_client.no_wa,\n      'customer_name', v_client.customer_name,\n      'coin_free', v_client.coin_free,\n      'coin_reguler', v_client.coin_reguler,\n      'coin_cadangan', v_client.coin_cadangan,\n      'total_coins', v_total,\n      'cadangan_terpakai', v_client.cadangan_terpakai,\n      'unlimited_until', v_client.unlimited_until,\n      'is_unlimited', v_is_unlimited,\n      'stop_next_day', v_client.stop_next_day,\n      'stop_triggered_date', v_client.stop_triggered_date,\n      'is_blocked_next_day', v_blocked_next_day,\n      'low_coin_warning', (NOT v_is_unlimited AND v_total <= 15),\n      'used_coin_accumulator', v_client.used_coin_accumulator,\n      'server_purchase_units', v_client.server_purchase_units,\n      'free_reset_month', v_client.free_reset_month,\n      'cadangan_reset_at', v_client.cadangan_reset_at,\n      'maintenance_mode', v_settings.maintenance_mode\n    ),\n    'maintenance_mode', v_settings.maintenance_mode,\n    'payment_info', jsonb_build_object(\n      'admin_wa', v_settings.admin_wa,\n      'bank_name', v_settings.bank_name,\n      'bank_account_no', v_settings.bank_account_no,\n      'bank_account_name', v_settings.bank_account_name,\n      'qr_code_url', v_settings.qr_code_url,\n      'default_free_coins', v_settings.default_free_coins,\n      'default_cadangan_coins', v_settings.default_cadangan_coins,\n      'config_updated_at', v_settings.updated_at\n    ),\n    'recent_orders', v_orders,\n    'server_time_jakarta', to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_consume_coins(\n  p_no_wa TEXT,\n  p_action_type TEXT,\n  p_ref_code TEXT DEFAULT '',\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_cost INT;\n  v_settings public.server_settings%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_today DATE := public.fn_jakarta_date();\n  v_is_unlimited BOOLEAN;\n  v_total INT;\n  v_rem INT;\n  v_take_free INT := 0;\n  v_take_reg INT := 0;\n  v_take_cad INT := 0;\n  v_new_acc INT;\n  v_added_units INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA tidak valid.';\n  END IF;\n\n  IF p_action_type = 'TRANSAKSI' THEN\n    v_cost := 1;\n  ELSIF p_action_type = 'EKSPOR' THEN\n    v_cost := 50;\n  ELSE\n    RAISE EXCEPTION 'INVALID_ACTION_TYPE: Gunakan TRANSAKSI atau EKSPOR.';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  v_is_unlimited := (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now());\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n\n  -- Jika Maintenance Mode aktif: transaksi client dibebaskan (0 coin) tanpa mengganggu operasional client\n  IF v_settings.maintenance_mode THEN\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_wa, 'MAINTENANCE_FREE_' || p_action_type, 0, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n    RETURN jsonb_build_object(\n      'success', TRUE,\n      'cost', 0,\n      'maintenance_free', TRUE,\n      'is_unlimited', v_is_unlimited,\n      'total_coins', v_total,\n      'added_server_units', 0,\n      'server_purchase_units', v_client.server_purchase_units\n    );\n  END IF;\n\n  IF v_client.stop_next_day AND v_client.stop_triggered_date IS NOT NULL AND v_today > v_client.stop_triggered_date AND NOT v_is_unlimited AND v_total < v_cost THEN\n    RAISE EXCEPTION 'NEXT_DAY_STOPPED: Transaksi dihentikan mulai hari berikutnya karena saldo coin habis. Silakan beli paket coin.';\n  END IF;\n\n  v_new_acc := v_client.used_coin_accumulator + v_cost;\n  v_added_units := floor(v_new_acc / 3);\n  v_client.used_coin_accumulator := v_new_acc % 3;\n  v_client.server_purchase_units := v_client.server_purchase_units + v_added_units;\n\n  IF v_is_unlimited THEN\n    UPDATE public.clients\n    SET used_coin_accumulator = v_client.used_coin_accumulator,\n        server_purchase_units = v_client.server_purchase_units,\n        updated_at = now()\n    WHERE no_wa = v_wa;\n\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_wa, 'UNLIMITED_' || p_action_type, 0, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n    RETURN jsonb_build_object(\n      'success', TRUE,\n      'cost', 0,\n      'is_unlimited', TRUE,\n      'total_coins', v_total,\n      'added_server_units', v_added_units,\n      'server_purchase_units', v_client.server_purchase_units\n    );\n  END IF;\n\n  IF v_total < v_cost THEN\n    UPDATE public.clients\n    SET stop_next_day = TRUE,\n        stop_triggered_date = coalesce(stop_triggered_date, v_today),\n        updated_at = now()\n    WHERE no_wa = v_wa;\n\n    RAISE EXCEPTION 'INSUFFICIENT_COINS: Saldo coin tidak mencukupi (butuh %, sisa %). Transaksi akan dihentikan mulai hari berikutnya bila saldo belum diisi.', v_cost, v_total;\n  END IF;\n\n  v_rem := v_cost;\n  IF v_client.coin_free > 0 AND v_rem > 0 THEN\n    v_take_free := LEAST(v_client.coin_free, v_rem);\n    v_client.coin_free := v_client.coin_free - v_take_free;\n    v_rem := v_rem - v_take_free;\n  END IF;\n\n  IF v_client.coin_reguler > 0 AND v_rem > 0 THEN\n    v_take_reg := LEAST(v_client.coin_reguler, v_rem);\n    v_client.coin_reguler := v_client.coin_reguler - v_take_reg;\n    v_rem := v_rem - v_take_reg;\n  END IF;\n\n  IF v_client.coin_cadangan > 0 AND v_rem > 0 THEN\n    v_take_cad := LEAST(v_client.coin_cadangan, v_rem);\n    v_client.coin_cadangan := v_client.coin_cadangan - v_take_cad;\n    v_client.cadangan_terpakai := v_client.cadangan_terpakai + v_take_cad;\n    v_rem := v_rem - v_take_cad;\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total = 0 THEN\n    v_client.stop_next_day := TRUE;\n    v_client.stop_triggered_date := coalesce(v_client.stop_triggered_date, v_today);\n  END IF;\n\n  UPDATE public.clients\n  SET coin_free = v_client.coin_free,\n      coin_reguler = v_client.coin_reguler,\n      coin_cadangan = v_client.coin_cadangan,\n      cadangan_terpakai = v_client.cadangan_terpakai,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      used_coin_accumulator = v_client.used_coin_accumulator,\n      server_purchase_units = v_client.server_purchase_units,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (v_wa, p_action_type, -v_cost, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'cost', v_cost,\n    'deducted_free', v_take_free,\n    'deducted_reguler', v_take_reg,\n    'deducted_cadangan', v_take_cad,\n    'coin_free', v_client.coin_free,\n    'coin_reguler', v_client.coin_reguler,\n    'coin_cadangan', v_client.coin_cadangan,\n    'cadangan_terpakai', v_client.cadangan_terpakai,\n    'total_coins', v_total,\n    'low_coin_warning', (v_total <= 15),\n    'stop_next_day', v_client.stop_next_day,\n    'added_server_units', v_added_units,\n    'server_purchase_units', v_client.server_purchase_units\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_compute_package_final_price(\n  p_price_idr BIGINT,\n  p_service_fee_percent NUMERIC DEFAULT 0,\n  p_tax_percent NUMERIC DEFAULT 0,\n  p_discount_percent NUMERIC DEFAULT 0\n)\nRETURNS BIGINT\nLANGUAGE plpgsql\nIMMUTABLE\nAS $$\nDECLARE\n  v_base NUMERIC := GREATEST(coalesce(p_price_idr, 0), 0);\n  v_disc NUMERIC := LEAST(GREATEST(coalesce(p_discount_percent, 0), 0), 100);\n  v_serv NUMERIC := LEAST(GREATEST(coalesce(p_service_fee_percent, 0), 0), 100);\n  v_tax  NUMERIC := LEAST(GREATEST(coalesce(p_tax_percent, 0), 0), 100);\n  v_disc_amt BIGINT := round(v_base * (v_disc / 100.0))::bigint;\n  v_serv_amt BIGINT := round(v_base * (v_serv / 100.0))::bigint;\n  v_tax_amt  BIGINT := round(v_base * (v_tax / 100.0))::bigint;\nBEGIN\n  RETURN GREATEST(0, p_price_idr - v_disc_amt + v_serv_amt + v_tax_amt);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_create_order(\n  p_no_wa TEXT,\n  p_package_id TEXT,\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_pkg public.coin_packages%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_order_code TEXT;\n  v_order_id UUID;\n  v_date_str TEXT := to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYYMMDD');\n  v_rand TEXT;\n  v_effective_qr TEXT;\n  v_final_amount_idr BIGINT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n  PERFORM public.fn_refresh_client_cycles(v_wa);\n\n  SELECT * INTO v_pkg FROM public.coin_packages WHERE id = p_package_id AND is_active = TRUE;\n  IF v_pkg.id IS NULL THEN\n    RAISE EXCEPTION 'PACKAGE_NOT_FOUND: Paket tidak ditemukan atau nonaktif.';\n  END IF;\n\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n  v_effective_qr := coalesce(nullif(v_pkg.qr_code_url, ''), v_settings.qr_code_url);\n\n  IF v_pkg.package_type = 'NEGO' THEN\n    v_final_amount_idr := 0;\n  ELSE\n    v_final_amount_idr := public.fn_compute_package_final_price(\n      v_pkg.price_idr,\n      v_pkg.service_fee_percent,\n      v_pkg.tax_percent,\n      v_pkg.discount_percent\n    );\n  END IF;\n\n  v_rand := upper(substr(md5(gen_random_uuid()::text), 1, 4));\n  v_order_code := 'ORD-' || v_date_str || '-' || v_rand;\n\n  INSERT INTO public.coin_orders (\n    order_code, no_wa, package_id, package_name, package_type,\n    coin_amount, duration_months, amount_idr, status, expires_at\n  )\n  VALUES (\n    v_order_code, v_wa, v_pkg.id, v_pkg.name, v_pkg.package_type,\n    v_pkg.coin_amount, v_pkg.duration_months, v_final_amount_idr, 'PENDING', now() + interval '24 hours'\n  )\n  RETURNING id INTO v_order_id;\n\n  RETURN jsonb_build_object(\n    'order', jsonb_build_object(\n      'id', v_order_id,\n      'order_code', v_order_code,\n      'no_wa', v_wa,\n      'package_id', v_pkg.id,\n      'package_name', v_pkg.name,\n      'package_type', v_pkg.package_type,\n      'coin_amount', v_pkg.coin_amount,\n      'duration_months', v_pkg.duration_months,\n      'amount_idr', v_final_amount_idr,\n      'qr_code_url', v_effective_qr,\n      'status', 'PENDING',\n      'expires_at', now() + interval '24 hours'\n    ),\n    'payment_info', jsonb_build_object(\n      'admin_wa', v_settings.admin_wa,\n      'bank_name', v_settings.bank_name,\n      'bank_account_no', v_settings.bank_account_no,\n      'bank_account_name', v_settings.bank_account_name,\n      'qr_code_url', v_effective_qr\n    )\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_get_logs(\n  p_no_wa TEXT,\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0,\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_rows JSONB;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n\n  SELECT coalesce(jsonb_agg(row_to_json(l)), '[]'::jsonb) INTO v_rows\n  FROM (\n    SELECT id, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode, waktu\n    FROM public.coin_logs\n    WHERE no_wa = v_wa\n    ORDER BY waktu DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) l;\n\n  RETURN v_rows;\nEND;\n$$;\n\n-- ============================================================================\n-- 8. ADMIN SERVER RPCs & MANAJEMEN PELANGGAN PROFESIONAL\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_login(\n  p_username TEXT,\n  p_password TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cred public.admin_credentials%ROWTYPE;\n  v_token TEXT;\n  v_hash TEXT;\n  v_expires TIMESTAMPTZ := now() + interval '365 days';\nBEGIN\n  SELECT * INTO v_cred FROM public.admin_credentials WHERE id = 1;\n\n  IF v_cred.username = trim(coalesce(p_username, ''))\n     AND crypt(coalesce(p_password, ''), v_cred.password_hash) = v_cred.password_hash THEN\n    v_token := encode(gen_random_bytes(32), 'hex');\n    v_hash := encode(digest(v_token, 'sha256'), 'hex');\n    INSERT INTO public.admin_sessions (token_hash, admin_username, expires_at)\n    VALUES (v_hash, v_cred.username, v_expires);\n\n    RETURN jsonb_build_object(\n      'token', v_token,\n      'username', v_cred.username,\n      'expires_at', v_expires\n    );\n  ELSE\n    RAISE EXCEPTION 'INVALID_CREDENTIALS: Username atau password salah.';\n  END IF;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_change_credentials(\n  p_admin_token TEXT,\n  p_old_password TEXT,\n  p_new_username TEXT,\n  p_new_password TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cred public.admin_credentials%ROWTYPE;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  SELECT * INTO v_cred FROM public.admin_credentials WHERE id = 1 FOR UPDATE;\n\n  IF crypt(p_old_password, v_cred.password_hash) <> v_cred.password_hash THEN\n    RAISE EXCEPTION 'INVALID_OLD_PASSWORD: Password lama tidak sesuai.';\n  END IF;\n\n  IF length(trim(p_new_username)) < 3 OR length(p_new_password) < 6 THEN\n    RAISE EXCEPTION 'WEAK_CREDENTIALS: Username minimal 3 karakter dan password minimal 6 karakter.';\n  END IF;\n\n  UPDATE public.admin_credentials\n  SET username = trim(p_new_username),\n      password_hash = crypt(p_new_password, gen_salt('bf', 10)),\n      updated_at = now()\n  WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'username', trim(p_new_username));\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_overview(\n  p_admin_token TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_pending_count INT;\n  v_total_units INT;\n  v_settings public.server_settings%ROWTYPE;\n  v_packages JSONB;\n  v_clients JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT count(*) INTO v_pending_count FROM public.coin_orders WHERE status = 'PENDING';\n  SELECT coalesce(sum(server_purchase_units), 0) INTO v_total_units FROM public.clients;\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  SELECT coalesce(jsonb_agg(row_to_json(p)), '[]'::jsonb) INTO v_packages\n  FROM (SELECT * FROM public.coin_packages ORDER BY sort_order ASC, created_at ASC) p;\n\n  SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_clients\n  FROM (\n    SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan, cadangan_terpakai,\n           unlimited_until, stop_next_day, stop_triggered_date, server_purchase_units, used_coin_accumulator,\n           is_blocked, block_reason, updated_at\n    FROM public.clients\n    ORDER BY updated_at DESC\n    LIMIT 20\n  ) c;\n\n  RETURN jsonb_build_object(\n    'pending_count', v_pending_count,\n    'total_server_purchase_units', v_total_units,\n    'settings', row_to_json(v_settings),\n    'packages', v_packages,\n    'clients', v_clients\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_orders(\n  p_admin_token TEXT,\n  p_status TEXT DEFAULT 'ALL',\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_orders JSONB;\n  v_pending_count INT;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT count(*) INTO v_pending_count FROM public.coin_orders WHERE status = 'PENDING';\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, no_wa, package_id, package_name, package_type,\n           coin_amount, duration_months, amount_idr, status, expires_at,\n           processed_at, processed_by, notes, created_at\n    FROM public.coin_orders\n    WHERE (p_status = 'ALL' OR status = p_status)\n    ORDER BY created_at DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) o;\n\n  RETURN jsonb_build_object(\n    'pending_count', v_pending_count,\n    'orders', v_orders\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_approve_order(\n  p_admin_token TEXT,\n  p_order_id UUID\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT;\n  v_order public.coin_orders%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_settle INT := 0;\n  v_total INT;\nBEGIN\n  v_admin := public.fn_verify_admin_token(p_admin_token);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  SELECT * INTO v_order\n  FROM public.coin_orders\n  WHERE id = p_order_id AND status = 'PENDING'\n  FOR UPDATE;\n\n  IF v_order.id IS NULL THEN\n    RAISE EXCEPTION 'ORDER_ALREADY_PROCESSED: Order tidak ditemukan atau sudah diproses sebelumnya.';\n  END IF;\n\n  IF v_order.expires_at <= now() THEN\n    UPDATE public.coin_orders\n    SET status = 'EXPIRED', processed_at = now(), processed_by = v_admin\n    WHERE id = p_order_id;\n    RAISE EXCEPTION 'ORDER_EXPIRED: Order sudah melewati batas waktu 24 jam.';\n  END IF;\n\n  v_client := public.fn_refresh_client_cycles(v_order.no_wa);\n\n  IF v_order.package_type = 'COIN' THEN\n    v_client.coin_reguler := v_client.coin_reguler + v_order.coin_amount;\n\n    IF v_client.cadangan_terpakai > 0 THEN\n      v_settle := LEAST(v_client.cadangan_terpakai, v_client.coin_reguler);\n      v_client.coin_reguler := v_client.coin_reguler - v_settle;\n      v_client.cadangan_terpakai := v_client.cadangan_terpakai - v_settle;\n      v_client.coin_cadangan := LEAST(v_settings.default_cadangan_coins, v_client.coin_cadangan + v_settle);\n    END IF;\n\n    UPDATE public.clients\n    SET coin_reguler = v_client.coin_reguler,\n        cadangan_terpakai = v_client.cadangan_terpakai,\n        coin_cadangan = v_client.coin_cadangan,\n        stop_next_day = FALSE,\n        stop_triggered_date = NULL,\n        updated_at = now()\n    WHERE no_wa = v_order.no_wa;\n\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_order.no_wa, 'TOPUP_REGULER', v_order.coin_amount, v_total, v_order.order_code);\n\n    IF v_settle > 0 THEN\n      INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n      VALUES (v_order.no_wa, 'PELUNASAN_CADANGAN', -v_settle, v_total, v_order.order_code);\n    END IF;\n\n  ELSIF v_order.package_type IN ('UNLIMITED', 'NEGO') THEN\n    v_client.unlimited_until := GREATEST(coalesce(v_client.unlimited_until, now()), now()) + (v_order.duration_months || ' months')::interval;\n    UPDATE public.clients\n    SET unlimited_until = v_client.unlimited_until,\n        stop_next_day = FALSE,\n        stop_triggered_date = NULL,\n        updated_at = now()\n    WHERE no_wa = v_order.no_wa;\n\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_order.no_wa, 'AKTIVASI_UNLIMITED', 0, v_total, v_order.order_code);\n  END IF;\n\n  UPDATE public.coin_orders\n  SET status = 'APPROVED', processed_at = now(), processed_by = v_admin\n  WHERE id = p_order_id AND status = 'PENDING';\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'order_code', v_order.order_code,\n    'no_wa', v_order.no_wa,\n    'settled_cadangan', v_settle,\n    'package_name', v_order.package_name,\n    'package_type', v_order.package_type,\n    'coin_amount', v_order.coin_amount,\n    'duration_months', v_order.duration_months,\n    'total_coins', v_total\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_reject_order(\n  p_admin_token TEXT,\n  p_order_id UUID,\n  p_notes TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT;\n  v_updated INT;\nBEGIN\n  v_admin := public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.coin_orders\n  SET status = 'REJECTED', processed_at = now(), processed_by = v_admin, notes = coalesce(p_notes, '')\n  WHERE id = p_order_id AND status = 'PENDING';\n\n  GET DIAGNOSTICS v_updated = ROW_COUNT;\n  IF v_updated = 0 THEN\n    RAISE EXCEPTION 'ORDER_ALREADY_PROCESSED';\n  END IF;\n  RETURN jsonb_build_object('success', TRUE);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_expire_stale_orders(\n  p_admin_token TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_count INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n  GET DIAGNOSTICS v_count = ROW_COUNT;\n  RETURN jsonb_build_object('success', TRUE, 'expired_count', v_count);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_toggle_kill_switch(\n  p_admin_token TEXT,\n  p_maintenance_mode BOOLEAN,\n  p_block_unauthorized_client BOOLEAN\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.server_settings\n  SET maintenance_mode = coalesce(p_maintenance_mode, FALSE),\n      block_unauthorized_client = coalesce(p_block_unauthorized_client, FALSE),\n      updated_at = now()\n  WHERE id = 1;\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'maintenance_mode', coalesce(p_maintenance_mode, FALSE),\n    'block_unauthorized_client', coalesce(p_block_unauthorized_client, FALSE)\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_update_settings(\n  p_admin_token TEXT,\n  p_admin_wa TEXT,\n  p_bank_name TEXT,\n  p_bank_account_no TEXT,\n  p_bank_account_name TEXT,\n  p_qr_code_url TEXT,\n  p_default_free_coins INT,\n  p_default_cadangan_coins INT,\n  p_maintenance_mode BOOLEAN,\n  p_block_unauthorized_client BOOLEAN,\n  p_client_app_signature TEXT,\n  p_server_code TEXT DEFAULT 'SRV-CSH-2026-MAIN'\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_admin_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_ADMIN_WA: Nomor WhatsApp Admin harus berformat 08xxxxxxxxxx.';\n  END IF;\n  IF length(coalesce(p_qr_code_url, '')) > 450000 THEN\n    RAISE EXCEPTION 'QR_IMAGE_TOO_LARGE: Maksimal ukuran QR Code 300 KB.';\n  END IF;\n\n  UPDATE public.server_settings\n  SET server_code = coalesce(nullif(trim(p_server_code), ''), 'SRV-CSH-2026-MAIN'),\n      admin_wa = v_wa,\n      bank_name = trim(p_bank_name),\n      bank_account_no = trim(p_bank_account_no),\n      bank_account_name = trim(p_bank_account_name),\n      qr_code_url = coalesce(p_qr_code_url, ''),\n      default_free_coins = GREATEST(p_default_free_coins, 0),\n      default_cadangan_coins = GREATEST(p_default_cadangan_coins, 0),\n      maintenance_mode = coalesce(p_maintenance_mode, FALSE),\n      block_unauthorized_client = coalesce(p_block_unauthorized_client, FALSE),\n      client_app_signature = trim(p_client_app_signature),\n      updated_at = now()\n  WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'synced_at', now());\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_manage_package(\n  p_admin_token TEXT,\n  p_id TEXT,\n  p_name TEXT,\n  p_package_type TEXT,\n  p_coin_amount INT,\n  p_duration_months INT,\n  p_price_idr BIGINT,\n  p_description TEXT,\n  p_qr_code_url TEXT DEFAULT '',\n  p_is_active BOOLEAN DEFAULT TRUE,\n  p_sort_order INT DEFAULT 10,\n  p_service_fee_percent NUMERIC DEFAULT 0,\n  p_tax_percent NUMERIC DEFAULT 0,\n  p_discount_percent NUMERIC DEFAULT 0,\n  p_promo_active BOOLEAN DEFAULT FALSE,\n  p_promo_poster_url TEXT DEFAULT '',\n  p_promo_interval_minutes INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF length(coalesce(p_qr_code_url, '')) > 450000 THEN\n    RAISE EXCEPTION 'QR_IMAGE_TOO_LARGE: Maksimal ukuran QR Code paket 300 KB.';\n  END IF;\n  IF length(coalesce(p_promo_poster_url, '')) > 600000 THEN\n    RAISE EXCEPTION 'POSTER_IMAGE_TOO_LARGE: Maksimal ukuran Poster Promosi 400 KB.';\n  END IF;\n\n  INSERT INTO public.coin_packages (\n    id, name, package_type, coin_amount, duration_months, price_idr,\n    service_fee_percent, tax_percent, discount_percent, promo_active, promo_poster_url, promo_interval_minutes,\n    description, qr_code_url, is_active, sort_order\n  )\n  VALUES (\n    p_id,\n    trim(p_name),\n    p_package_type,\n    GREATEST(p_coin_amount, 0),\n    GREATEST(p_duration_months, 0),\n    GREATEST(p_price_idr, 0),\n    LEAST(GREATEST(coalesce(p_service_fee_percent, 0), 0), 100),\n    LEAST(GREATEST(coalesce(p_tax_percent, 0), 0), 100),\n    LEAST(GREATEST(coalesce(p_discount_percent, 0), 0), 100),\n    coalesce(p_promo_active, FALSE),\n    coalesce(p_promo_poster_url, ''),\n    GREATEST(coalesce(p_promo_interval_minutes, 0), 0),\n    coalesce(p_description, ''),\n    coalesce(p_qr_code_url, ''),\n    coalesce(p_is_active, TRUE),\n    coalesce(p_sort_order, 10)\n  )\n  ON CONFLICT (id) DO UPDATE\n  SET name = EXCLUDED.name,\n      package_type = EXCLUDED.package_type,\n      coin_amount = EXCLUDED.coin_amount,\n      duration_months = EXCLUDED.duration_months,\n      price_idr = EXCLUDED.price_idr,\n      service_fee_percent = EXCLUDED.service_fee_percent,\n      tax_percent = EXCLUDED.tax_percent,\n      discount_percent = EXCLUDED.discount_percent,\n      promo_active = EXCLUDED.promo_active,\n      promo_poster_url = EXCLUDED.promo_poster_url,\n      promo_interval_minutes = EXCLUDED.promo_interval_minutes,\n      description = EXCLUDED.description,\n      qr_code_url = EXCLUDED.qr_code_url,\n      is_active = EXCLUDED.is_active,\n      sort_order = EXCLUDED.sort_order;\n\n  UPDATE public.server_settings SET updated_at = now() WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'id', p_id, 'synced_at', now());\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_toggle_client_block(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_is_blocked BOOLEAN,\n  p_block_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.clients\n  SET is_blocked = p_is_blocked,\n      block_reason = coalesce(p_block_reason, ''),\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa, 'is_blocked', p_is_blocked);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_set_client_access(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_is_blocked BOOLEAN,\n  p_block_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  RETURN public.rpc_admin_toggle_client_block(p_admin_token, p_no_wa, p_is_blocked, p_block_reason);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_customers(\n  p_admin_token TEXT,\n  p_search TEXT DEFAULT '',\n  p_filter TEXT DEFAULT 'ALL',\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_q TEXT := lower(trim(coalesce(p_search, '')));\n  v_stats JSONB;\n  v_rows JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  SELECT jsonb_build_object(\n    'total_customers', count(*),\n    'active_unlimited', count(*) FILTER (WHERE unlimited_until IS NOT NULL AND unlimited_until > now()),\n    'low_coin_count', count(*) FILTER (WHERE (unlimited_until IS NULL OR unlimited_until <= now()) AND (coin_free + coin_reguler + coin_cadangan) <= 15),\n    'blocked_count', count(*) FILTER (WHERE is_blocked = TRUE),\n    'total_server_units', coalesce(sum(server_purchase_units), 0)\n  ) INTO v_stats\n  FROM public.clients;\n\n  SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_rows\n  FROM (\n    SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan,\n           cadangan_terpakai, unlimited_until, stop_next_day, stop_triggered_date,\n           server_purchase_units, used_coin_accumulator, is_blocked, block_reason,\n           created_at, updated_at\n    FROM public.clients\n    WHERE (\n      v_q = '' OR no_wa ILIKE '%' || v_q || '%' OR lower(customer_name) ILIKE '%' || v_q || '%' OR lower(customer_notes) ILIKE '%' || v_q || '%'\n    )\n    AND (\n      p_filter = 'ALL'\n      OR (p_filter = 'ACTIVE' AND is_blocked = FALSE AND stop_next_day = FALSE)\n      OR (p_filter = 'UNLIMITED' AND unlimited_until IS NOT NULL AND unlimited_until > now())\n      OR (p_filter = 'LOW_COIN' AND (unlimited_until IS NULL OR unlimited_until <= now()) AND (coin_free + coin_reguler + coin_cadangan) <= 15)\n      OR (p_filter = 'STOP_NEXT_DAY' AND stop_next_day = TRUE)\n      OR (p_filter = 'BLOCKED' AND is_blocked = TRUE)\n    )\n    ORDER BY updated_at DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) c;\n\n  RETURN jsonb_build_object('stats', v_stats, 'customers', v_rows);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_upsert_customer(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_customer_name TEXT DEFAULT '',\n  p_customer_notes TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  PERFORM public.fn_refresh_client_cycles(v_wa);\n\n  UPDATE public.clients\n  SET customer_name = trim(coalesce(p_customer_name, '')),\n      customer_notes = trim(coalesce(p_customer_notes, '')),\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_delete_customer(\n  p_admin_token TEXT,\n  p_no_wa TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_deleted INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  DELETE FROM public.order_push_signals\n  WHERE order_id IN (SELECT id FROM public.coin_orders WHERE no_wa = v_wa);\n  DELETE FROM public.coin_orders WHERE no_wa = v_wa;\n  DELETE FROM public.coin_logs WHERE no_wa = v_wa;\n  DELETE FROM public.clients WHERE no_wa = v_wa;\n  GET DIAGNOSTICS v_deleted = ROW_COUNT;\n\n  IF v_deleted = 0 THEN\n    RAISE EXCEPTION 'CUSTOMER_NOT_FOUND: Data pelanggan tidak ditemukan.';\n  END IF;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_prune_inactive_customers(\n  p_admin_token TEXT,\n  p_inactive_days INT DEFAULT 30\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_days INT := GREATEST(coalesce(p_inactive_days, 30), 1);\n  v_cutoff TIMESTAMPTZ := now() - (v_days || ' days')::interval;\n  v_target_was TEXT[] := ARRAY[]::TEXT[];\n  v_deleted INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  SELECT coalesce(array_agg(c.no_wa), ARRAY[]::TEXT[])\n  INTO v_target_was\n  FROM public.clients c\n  WHERE coalesce(c.created_at, c.updated_at) < v_cutoff\n    AND (c.unlimited_until IS NULL OR c.unlimited_until < v_cutoff)\n    AND NOT EXISTS (\n      SELECT 1 FROM public.coin_orders o\n      WHERE o.no_wa = c.no_wa\n        AND o.created_at >= v_cutoff\n    )\n    AND NOT EXISTS (\n      SELECT 1 FROM public.coin_logs l\n      WHERE l.no_wa = c.no_wa\n        AND l.waktu >= v_cutoff\n        AND (\n          l.tipe_mutasi IN (\n            'TRANSAKSI',\n            'EKSPOR',\n            'TOPUP_REGULER',\n            'AKTIVASI_UNLIMITED',\n            'ADMIN_AKTIF_UNLIMITED',\n            'PELUNASAN_CADANGAN'\n          )\n          OR l.tipe_mutasi LIKE 'UNLIMITED_%'\n          OR l.tipe_mutasi LIKE 'MAINTENANCE_FREE_%'\n        )\n    );\n\n  IF array_length(v_target_was, 1) IS NOT NULL AND array_length(v_target_was, 1) > 0 THEN\n    DELETE FROM public.order_push_signals\n    WHERE order_id IN (SELECT id FROM public.coin_orders WHERE no_wa = ANY(v_target_was));\n    DELETE FROM public.coin_orders WHERE no_wa = ANY(v_target_was);\n    DELETE FROM public.coin_logs WHERE no_wa = ANY(v_target_was);\n    DELETE FROM public.clients WHERE no_wa = ANY(v_target_was);\n    GET DIAGNOSTICS v_deleted = ROW_COUNT;\n  END IF;\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'deleted_count', v_deleted,\n    'deleted_was', to_jsonb(v_target_was),\n    'inactive_days', v_days\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_adjust_customer_coins(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_bucket TEXT, -- 'FREE' | 'REGULER' | 'CADANGAN'\n  p_delta INT,\n  p_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT := public.fn_verify_admin_token(p_admin_token);\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_total INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  IF p_delta = 0 THEN\n    RAISE EXCEPTION 'INVALID_DELTA: Perubahan coin tidak boleh 0.';\n  END IF;\n\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  IF p_bucket = 'FREE' THEN\n    v_client.coin_free := GREATEST(v_client.coin_free + p_delta, 0);\n  ELSIF p_bucket = 'REGULER' THEN\n    v_client.coin_reguler := GREATEST(v_client.coin_reguler + p_delta, 0);\n  ELSIF p_bucket = 'CADANGAN' THEN\n    v_client.coin_cadangan := GREATEST(v_client.coin_cadangan + p_delta, 0);\n  ELSE\n    RAISE EXCEPTION 'INVALID_BUCKET';\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total > 0 THEN\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET coin_free = v_client.coin_free,\n      coin_reguler = v_client.coin_reguler,\n      coin_cadangan = v_client.coin_cadangan,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (v_wa, 'ADMIN_ADJUST_' || p_bucket, p_delta, v_total, coalesce(nullif(trim(p_reason), ''), 'BY-' || v_admin));\n\n  RETURN jsonb_build_object('success', TRUE, 'total_coins', v_total);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_set_customer_unlimited(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_months INT DEFAULT 1,\n  p_clear BOOLEAN DEFAULT FALSE\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT := public.fn_verify_admin_token(p_admin_token);\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_total INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  IF p_clear THEN\n    v_client.unlimited_until := NULL;\n  ELSE\n    v_client.unlimited_until := GREATEST(coalesce(v_client.unlimited_until, now()), now()) + (GREATEST(p_months, 1) || ' months')::interval;\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET unlimited_until = v_client.unlimited_until,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (\n    v_wa,\n    CASE WHEN p_clear THEN 'ADMIN_CABUT_UNLIMITED' ELSE 'ADMIN_AKTIF_UNLIMITED' END,\n    0,\n    v_total,\n    CASE WHEN p_clear THEN 'BY-' || v_admin ELSE p_months || 'BLN-' || v_admin END\n  );\n\n  RETURN jsonb_build_object('success', TRUE, 'unlimited_until', v_client.unlimited_until);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_customer_detail(\n  p_admin_token TEXT,\n  p_no_wa TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_orders JSONB;\n  v_logs JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, package_name, package_type, coin_amount, duration_months, amount_idr, status, expires_at, created_at\n    FROM public.coin_orders WHERE no_wa = v_wa ORDER BY created_at DESC LIMIT 10\n  ) o;\n\n  SELECT coalesce(jsonb_agg(row_to_json(l)), '[]'::jsonb) INTO v_logs\n  FROM (\n    SELECT id, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode, waktu\n    FROM public.coin_logs WHERE no_wa = v_wa ORDER BY waktu DESC LIMIT 20\n  ) l;\n\n  RETURN jsonb_build_object(\n    'customer', row_to_json(v_client),\n    'orders', v_orders,\n    'logs', v_logs\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_dashboard(\n  p_admin_token TEXT,\n  p_include_lists BOOLEAN DEFAULT FALSE\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cur_week_start DATE := date_trunc('week', (now() AT TIME ZONE 'Asia/Jakarta'))::date;\n  v_cur_month_start DATE := date_trunc('month', (now() AT TIME ZONE 'Asia/Jakarta'))::date;\n  v_stats JSONB;\n  v_weekly JSONB;\n  v_monthly JSONB;\n  v_clients JSONB := '[]'::jsonb;\n  v_orders JSONB := '[]'::jsonb;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT jsonb_build_object(\n    'total_customers', count(*),\n    'active_customers', count(*) FILTER (WHERE NOT is_blocked AND NOT stop_next_day),\n    'active_unlimited', count(*) FILTER (WHERE unlimited_until IS NOT NULL AND unlimited_until > now()),\n    'low_coin_count', count(*) FILTER (\n      WHERE (unlimited_until IS NULL OR unlimited_until <= now())\n        AND (coin_free + coin_reguler + coin_cadangan) <= 15\n    ),\n    'blocked_or_stopped_count', count(*) FILTER (WHERE is_blocked OR stop_next_day),\n    'pending_orders_count', (SELECT count(*) FROM public.coin_orders WHERE status = 'PENDING'),\n    'approved_orders_count', (SELECT count(*) FROM public.coin_orders WHERE status = 'APPROVED'),\n    'approved_revenue_idr', (SELECT coalesce(sum(amount_idr), 0) FROM public.coin_orders WHERE status = 'APPROVED'),\n    'total_server_units', coalesce(sum(server_purchase_units), 0)\n  ) INTO v_stats\n  FROM public.clients;\n\n  SELECT coalesce(jsonb_agg(row_to_json(w) ORDER BY w.week_start ASC), '[]'::jsonb) INTO v_weekly\n  FROM (\n    SELECT\n      to_char(gs.week_start::date, 'YYYY-\"W\"IW') AS key,\n      to_char(gs.week_start::date, 'DD Mon') AS label,\n      to_char(gs.week_start::date, 'DD Mon') || ' - ' || to_char((gs.week_start::date + 6), 'DD Mon') AS range_label,\n      gs.week_start::date AS week_start,\n      count(o.id)::int AS total,\n      count(o.id) FILTER (WHERE o.status = 'APPROVED')::int AS approved,\n      count(o.id) FILTER (WHERE o.status = 'PENDING')::int AS pending,\n      count(o.id) FILTER (WHERE o.status IN ('REJECTED', 'EXPIRED'))::int AS other,\n      coalesce(sum(o.amount_idr) FILTER (WHERE o.status = 'APPROVED'), 0)::bigint AS revenue_idr\n    FROM generate_series(\n      (v_cur_week_start - interval '7 weeks')::timestamp,\n      v_cur_week_start::timestamp,\n      interval '1 week'\n    ) AS gs(week_start)\n    LEFT JOIN public.coin_orders o\n      ON (o.created_at AT TIME ZONE 'Asia/Jakarta')::date >= gs.week_start::date\n     AND (o.created_at AT TIME ZONE 'Asia/Jakarta')::date < (gs.week_start::date + 7)\n    GROUP BY gs.week_start::date\n  ) w;\n\n  SELECT coalesce(jsonb_agg(row_to_json(m) ORDER BY m.month_start ASC), '[]'::jsonb) INTO v_monthly\n  FROM (\n    SELECT\n      to_char(gs.month_start::date, 'YYYY-MM') AS key,\n      to_char(gs.month_start::date, 'Mon YY') AS label,\n      trim(to_char(gs.month_start::date, 'Month')) || ' ' || to_char(gs.month_start::date, 'YYYY') AS range_label,\n      gs.month_start::date AS month_start,\n      count(o.id)::int AS total,\n      count(o.id) FILTER (WHERE o.status = 'APPROVED')::int AS approved,\n      count(o.id) FILTER (WHERE o.status = 'PENDING')::int AS pending,\n      count(o.id) FILTER (WHERE o.status IN ('REJECTED', 'EXPIRED'))::int AS other,\n      coalesce(sum(o.amount_idr) FILTER (WHERE o.status = 'APPROVED'), 0)::bigint AS revenue_idr\n    FROM generate_series(\n      (v_cur_month_start - interval '5 months')::timestamp,\n      v_cur_month_start::timestamp,\n      interval '1 month'\n    ) AS gs(month_start)\n    LEFT JOIN public.coin_orders o\n      ON date_trunc('month', o.created_at AT TIME ZONE 'Asia/Jakarta')::date = gs.month_start::date\n    GROUP BY gs.month_start::date\n  ) m;\n\n  IF coalesce(p_include_lists, FALSE) THEN\n    SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_clients\n    FROM (\n      SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan, cadangan_terpakai,\n             unlimited_until, stop_next_day, stop_triggered_date, server_purchase_units, used_coin_accumulator,\n             is_blocked, block_reason, updated_at\n      FROM public.clients\n      ORDER BY updated_at DESC\n      LIMIT 50\n    ) c;\n\n    SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n    FROM (\n      SELECT id, order_code, no_wa, package_id, package_name, package_type, coin_amount, duration_months,\n             amount_idr, status, expires_at, processed_at, processed_by, notes, created_at\n      FROM public.coin_orders\n      ORDER BY created_at DESC\n      LIMIT 50\n    ) o;\n  END IF;\n\n  RETURN jsonb_build_object(\n    'stats', v_stats,\n    'weekly_orders', v_weekly,\n    'monthly_orders', v_monthly,\n    'clients', v_clients,\n    'recent_orders', v_orders\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_keepalive_ping()\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_active_packages INT := 0;\n  v_total_clients INT := 0;\nBEGIN\n  SELECT count(*)::int INTO v_active_packages FROM public.coin_packages WHERE is_active = TRUE;\n  SELECT count(*)::int INTO v_total_clients FROM public.clients;\n  DELETE FROM public.order_push_signals WHERE created_at < now() - interval '24 hours';\n\n  RETURN jsonb_build_object(\n    'ok', TRUE,\n    'mode', 'supabase',\n    'server_time_jakarta', to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS'),\n    'active_packages', v_active_packages,\n    'total_clients', v_total_clients\n  );\nEND;\n$$;\n\nGRANT USAGE ON SCHEMA public TO anon, authenticated;\nGRANT SELECT ON public.coin_packages TO anon, authenticated;\nGRANT SELECT ON public.order_push_signals TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_keepalive_ping() TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_get_status(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_consume_coins(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_create_order(TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_get_logs(TEXT, INT, INT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_login(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_change_credentials(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_overview(TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_orders(TEXT, TEXT, INT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_approve_order(TEXT, UUID) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_reject_order(TEXT, UUID, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_expire_stale_orders(TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_kill_switch(TEXT, BOOLEAN, BOOLEAN) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_update_settings(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INT, INT, BOOLEAN, BOOLEAN, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.fn_compute_package_final_price(BIGINT, NUMERIC, NUMERIC, NUMERIC) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT, NUMERIC, NUMERIC, NUMERIC, BOOLEAN, TEXT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_client_block(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_set_client_access(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_customers(TEXT, TEXT, TEXT, INT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_upsert_customer(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_delete_customer(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_prune_inactive_customers(TEXT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_adjust_customer_coins(TEXT, TEXT, TEXT, INT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_set_customer_unlimited(TEXT, TEXT, INT, BOOLEAN) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_customer_detail(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_dashboard(TEXT, BOOLEAN) TO anon, authenticated;\n\nDO $$\nBEGIN\n  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN\n    BEGIN\n      ALTER PUBLICATION supabase_realtime ADD TABLE public.coin_packages;\n    EXCEPTION\n      WHEN duplicate_object THEN NULL;\n      WHEN OTHERS THEN NULL;\n    END;\n\n    BEGIN\n      ALTER PUBLICATION supabase_realtime ADD TABLE public.order_push_signals;\n    EXCEPTION\n      WHEN duplicate_object THEN NULL;\n      WHEN OTHERS THEN NULL;\n    END;\n  END IF;\nEND $$;\n\nNOTIFY pgrst, 'reload schema';\n";
 // src/lib/supabaseClient.ts
 var envSupabaseUrl = "https://sougwmixswttcmhmpkru.supabase.co".trim().replace(/\/+$/, "");
 var envSupabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvdWd3bWl4c3d0dGNtaG1wa3J1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MzE3NDQsImV4cCI6MjExMjIwNzc0NH0.VeNCIUmeKbXPFnsxAKqpMKjagnJKqlrkhDMKgnhQ1yM".trim();
@@ -2399,13 +2432,36 @@ var TRANSIENT_CACHE_EXACT_KEYS = [
 	"cs_active_client_wa_v1",
 	"cs_active_client_wa_v2"
 ];
+var ADMIN_SESSION_KEY = "cs_admin_session_v1";
+var ADMIN_SESSION_TARGET_KEY = "cs_admin_session_supabase_url_v1";
+function recordAdminSessionTarget(explicitUrl) {
+	if (typeof window === "undefined") return;
+	const target = (explicitUrl ?? getActiveSupabaseUrl()).trim().replace(/\/+$/, "") || "__sandbox__";
+	try {
+		localStorage.setItem(ADMIN_SESSION_TARGET_KEY, target);
+	} catch {}
+}
+function clearStaleAdminSessionOnTargetChange(newUrl) {
+	if (typeof window === "undefined") return false;
+	const nextTarget = (newUrl ?? getActiveSupabaseUrl()).trim().replace(/\/+$/, "") || "__sandbox__";
+	try {
+		const prevTarget = localStorage.getItem(ADMIN_SESSION_TARGET_KEY);
+		if (prevTarget && prevTarget !== nextTarget) {
+			localStorage.removeItem(ADMIN_SESSION_KEY);
+			localStorage.removeItem(ADMIN_SESSION_TARGET_KEY);
+			sessionStorage.removeItem(ADMIN_SESSION_KEY);
+			return true;
+		}
+	} catch {}
+	return false;
+}
 function isDatabaseConnectionError(rawMessage) {
 	const msg = (rawMessage || "").trim();
 	if (!msg) return false;
 	const upper = msg.toUpperCase();
 	const lower = msg.toLowerCase();
-	if (upper.includes("INVALID_CREDENTIALS") || upper.includes("INVALID_OLD_PASSWORD") || upper.includes("WEAK_CREDENTIALS") || upper.includes("UNAUTHORIZED_ADMIN_SESSION") || upper.includes("INSUFFICIENT_COINS") || upper.includes("NEXT_DAY_STOPPED") || upper.includes("CLIENT_BLOCKED") || upper.includes("INVALID_WA_NUMBER") || upper.includes("ORDER_ALREADY_PROCESSED") || upper.includes("ORDER_EXPIRED") || upper.includes("PACKAGE_NOT_FOUND") || upper.includes("UNAUTHORIZED_CLIENT_BUILD")) return false;
-	return upper.includes("SERVER_UNREACHABLE") || upper.includes("SUPABASE_CONFIG_ERROR") || upper.includes("SCHEMA_NOT_READY") || upper.includes("APK_BACKEND_UNCONFIGURED") || upper.includes("TIMEOUT_NETWORK") || upper.includes("OFFLINE_NETWORK") || upper.includes("SERVER_INVALID_RESPONSE") || lower.includes("failed to fetch") || lower.includes("networkerror") || lower.includes("load failed") || lower.includes("fetch failed") || lower.includes("database tidak terhubung") || lower.includes("sedang paused") || lower.includes("pgrst202") || lower.includes("http 502") || lower.includes("http 503") || lower.includes("http 504");
+	if (upper.includes("INVALID_CREDENTIALS") || upper.includes("INVALID_OLD_PASSWORD") || upper.includes("WEAK_CREDENTIALS") || upper.includes("UNAUTHORIZED_ADMIN_SESSION") || upper.includes("INSUFFICIENT_COINS") || upper.includes("NEXT_DAY_STOPPED") || upper.includes("CLIENT_BLOCKED") || upper.includes("INVALID_WA_NUMBER") || upper.includes("INVALID_ADMIN_WA") || upper.includes("INVALID_DELTA") || upper.includes("INVALID_BUCKET") || upper.includes("CUSTOMER_NOT_FOUND") || upper.includes("ORDER_ALREADY_PROCESSED") || upper.includes("ORDER_EXPIRED") || upper.includes("PACKAGE_NOT_FOUND") || upper.includes("UNAUTHORIZED_CLIENT_BUILD") || upper.includes("QR_IMAGE_TOO_LARGE") || upper.includes("POSTER_IMAGE_TOO_LARGE") || upper.includes("PAYLOAD_TOO_LARGE") || upper.includes("SCHEMA_NOT_READY") || upper.includes("PGRST202") || upper.includes("PGRST203")) return false;
+	return upper.includes("SERVER_UNREACHABLE") || upper.includes("SUPABASE_CONFIG_ERROR") || upper.includes("APK_BACKEND_UNCONFIGURED") || upper.includes("TIMEOUT_NETWORK") || upper.includes("OFFLINE_NETWORK") || upper.includes("SERVER_INVALID_RESPONSE") || lower.includes("failed to fetch") || lower.includes("networkerror") || lower.includes("load failed") || lower.includes("fetch failed") || lower.includes("database tidak terhubung") || lower.includes("sedang paused") || lower.includes("http 502") || lower.includes("http 503") || lower.includes("http 504");
 }
 function notifyDatabaseDisconnected(reason) {
 	const cleanReason = (reason || "").trim() || "Koneksi ke database Supabase terputus. Silakan periksa dan hubungkan kembali.";
@@ -2438,7 +2494,10 @@ function clearAppCaches(options) {
 			keysToRemove.add("cs_active_route_v1");
 			keysToRemove.add("cs_active_admin_tab_v1");
 		}
-		if (includeAuth) keysToRemove.add("cs_admin_session_v1");
+		if (includeAuth) {
+			keysToRemove.add(ADMIN_SESSION_KEY);
+			keysToRemove.add(ADMIN_SESSION_TARGET_KEY);
+		}
 		for (let i = 0; i < localStorage.length; i++) {
 			const k = localStorage.key(i);
 			if (!k) continue;
@@ -2605,6 +2664,7 @@ function setRuntimeSupabaseConfig(cfg) {
 	} catch {}
 	if (cleanEmail) saveRecentSupabaseEmail(cleanEmail);
 	serverHydratedConfig = payload;
+	clearStaleAdminSessionOnTargetChange(url);
 	notifySupabaseConfigChange();
 	return true;
 }
@@ -2613,6 +2673,7 @@ function clearRuntimeSupabaseConfig() {
 		localStorage.removeItem(RUNTIME_SUPABASE_CFG_KEY);
 	} catch {}
 	serverHydratedConfig = null;
+	clearStaleAdminSessionOnTargetChange();
 	notifySupabaseConfigChange();
 }
 function getSavedSupabaseEmails() {
@@ -2674,7 +2735,10 @@ async function hydrateSupabaseConfigFromServer(force = false) {
 				projectName: (data.projectName || "").trim(),
 				email: (data.email || "").trim().toLowerCase()
 			};
-			if (prevMeta.source !== "runtime" && (prevMeta.url !== serverHydratedConfig.url || prevMeta.anonKey !== serverHydratedConfig.anonKey)) notifySupabaseConfigChange();
+			if (prevMeta.source !== "runtime" && (prevMeta.url !== serverHydratedConfig.url || prevMeta.anonKey !== serverHydratedConfig.anonKey)) {
+				clearStaleAdminSessionOnTargetChange(serverHydratedConfig.url);
+				notifySupabaseConfigChange();
+			}
 			return true;
 		}
 		return isSupabaseReady();
@@ -3140,7 +3204,8 @@ function formatSupabaseRpcError(rawMessage) {
 	const lower = msg.toLowerCase();
 	if (lower.includes("failed to fetch") || lower.includes("networkerror") || lower.includes("load failed") || lower.includes("fetch failed")) return "SERVER_UNREACHABLE: Gagal terhubung ke server Supabase. Pastikan koneksi internet aktif dan proyek Supabase tidak sedang paused.";
 	if (lower.includes("invalid api key") || lower.includes("jwt")) return "SUPABASE_CONFIG_ERROR: Kunci API Supabase pada build aplikasi tidak valid atau kedaluwarsa.";
-	if (lower.includes("could not find the function") || lower.includes("pgrst202")) return "SCHEMA_NOT_READY: Fungsi RPC belum tersedia di Supabase. Jalankan ulang skrip supabase/schema.sql di SQL Editor Supabase.";
+	if (lower.includes("could not choose the best candidate function") || lower.includes("pgrst203")) return "SCHEMA_NOT_READY: Terdapat fungsi RPC ganda (overload) di Supabase. Jalankan ulang skrip supabase/schema.sql terbaru di SQL Editor Supabase.";
+	if (lower.includes("could not find the function") || lower.includes("pgrst202")) return "SCHEMA_NOT_READY: Fungsi RPC atau parameter di Supabase belum diperbarui. Jalankan ulang skrip supabase/schema.sql di SQL Editor Supabase.";
 	return msg;
 }
 async function callRpc(fnName, params = {}, adminToken) {
@@ -3173,7 +3238,7 @@ async function callRpc(fnName, params = {}, adminToken) {
 	const headers = { "Content-Type": "application/json" };
 	if (adminToken) headers["Authorization"] = `Bearer ${adminToken}`;
 	const controller = new AbortController();
-	const timeoutId = window.setTimeout(() => controller.abort(), 15e3);
+	const timeoutId = window.setTimeout(() => controller.abort(), 3e4);
 	let response;
 	try {
 		response = await fetch(resolveApiUrl(`/api/rpc/${encodeURIComponent(fnName)}`), {
@@ -3194,6 +3259,7 @@ async function callRpc(fnName, params = {}, adminToken) {
 	} finally {
 		window.clearTimeout(timeoutId);
 	}
+	if (response.status === 413) throw new Error("PAYLOAD_TOO_LARGE: Ukuran gambar QR/Poster melebihi batas pengiriman server. Silakan pilih gambar yang lebih kecil.");
 	const rawText = await response.text().catch(() => "");
 	const contentType = (response.headers.get("content-type") || "").toLowerCase();
 	const trimmed = rawText.trim();
@@ -3512,7 +3578,7 @@ async function probeSupabaseProjectDirect(supabaseUrl, anonKey) {
 		const pkgLower = (pkgRes.text || "").toLowerCase();
 		const pkgMissingTable = pkgRes.status === 404 || pkgRes.text.includes("PGRST205") || pkgLower.includes("relation") || pkgLower.includes("does not exist") || pkgLower.includes("schema cache");
 		const loginTxt = loginRes.text || "";
-		const schemaReady = pkgOk && !loginTxt.includes("PGRST202") && !loginTxt.toLowerCase().includes("could not find the function") && (loginRes.status === 200 || loginTxt.includes("INVALID_CREDENTIALS") || loginRes.status === 400);
+		const schemaReady = pkgOk && !loginTxt.includes("PGRST202") && !loginTxt.includes("PGRST203") && !loginTxt.toLowerCase().includes("could not find the function") && !loginTxt.toLowerCase().includes("could not choose the best candidate function") && (loginRes.status === 200 || loginTxt.includes("INVALID_CREDENTIALS") || loginRes.status === 400);
 		const reachable = pkgOk || pkgMissingTable;
 		return {
 			reachable,
@@ -4058,7 +4124,8 @@ async function buildDashboardFromLegacyRpcs(token) {
 }
 function isMissingRpcError(err) {
 	const msg = err instanceof Error ? err.message : "";
-	return msg.includes("schema cache") || msg.includes("Could not find the function") || msg.includes("PGRST202") || msg.includes("42883") || msg.includes("RPC tidak dikenal");
+	const lower = msg.toLowerCase();
+	return msg.includes("schema cache") || lower.includes("could not find the function") || lower.includes("could not choose the best candidate function") || msg.includes("PGRST202") || msg.includes("PGRST203") || msg.includes("SCHEMA_NOT_READY") || msg.includes("42883") || msg.includes("RPC tidak dikenal");
 }
 async function adminGetDashboard(token, forceRefresh = false) {
 	if (!forceRefresh) {
@@ -4173,8 +4240,7 @@ async function adminSetClientAccess(token, noWa, isBlocked, reason = "") {
 }
 async function adminUpdateSettings(token, settings) {
 	invalidatePackagesCache();
-	const res = await callRpc("rpc_admin_update_settings", {
-		p_server_code: settings.server_code || "SRV-CSH-2026-MAIN",
+	const baseParams = {
 		p_admin_wa: settings.admin_wa,
 		p_bank_name: settings.bank_name,
 		p_bank_account_no: settings.bank_account_no,
@@ -4185,7 +4251,17 @@ async function adminUpdateSettings(token, settings) {
 		p_maintenance_mode: settings.maintenance_mode,
 		p_block_unauthorized_client: settings.block_unauthorized_client,
 		p_client_app_signature: settings.client_app_signature
-	}, token);
+	};
+	let res;
+	try {
+		res = await callRpc("rpc_admin_update_settings", {
+			...baseParams,
+			p_server_code: settings.server_code || "SRV-CSH-2026-MAIN"
+		}, token);
+	} catch (err) {
+		if (!isMissingRpcError(err)) throw err;
+		res = await callRpc("rpc_admin_update_settings", baseParams, token);
+	}
 	const syncedAt = res.synced_at || (/* @__PURE__ */ new Date()).toISOString();
 	writeClientCloudSnapshot({
 		payment_info: {
@@ -4207,7 +4283,7 @@ async function adminUpdateSettings(token, settings) {
 }
 async function adminManagePackage(token, pkg) {
 	invalidatePackagesCache();
-	const res = await callRpc("rpc_admin_manage_package", {
+	const baseLegacyParams = {
 		p_id: pkg.id,
 		p_name: pkg.name,
 		p_package_type: pkg.package_type,
@@ -4217,14 +4293,31 @@ async function adminManagePackage(token, pkg) {
 		p_description: pkg.description,
 		p_qr_code_url: pkg.qr_code_url || "",
 		p_is_active: pkg.is_active,
-		p_sort_order: pkg.sort_order,
+		p_sort_order: pkg.sort_order
+	};
+	const v16Params = {
+		...baseLegacyParams,
 		p_service_fee_percent: Math.min(Math.max(Number(pkg.service_fee_percent) || 0, 0), 100),
 		p_tax_percent: Math.min(Math.max(Number(pkg.tax_percent) || 0, 0), 100),
 		p_discount_percent: Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 100),
 		p_promo_active: Boolean(pkg.promo_active),
-		p_promo_poster_url: pkg.promo_poster_url || "",
-		p_promo_interval_minutes: Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0)
-	}, token);
+		p_promo_poster_url: pkg.promo_poster_url || ""
+	};
+	let res;
+	try {
+		res = await callRpc("rpc_admin_manage_package", {
+			...v16Params,
+			p_promo_interval_minutes: Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0)
+		}, token);
+	} catch (err) {
+		if (!isMissingRpcError(err)) throw err;
+		try {
+			res = await callRpc("rpc_admin_manage_package", v16Params, token);
+		} catch (err2) {
+			if (!isMissingRpcError(err2)) throw err2;
+			res = await callRpc("rpc_admin_manage_package", baseLegacyParams, token);
+		}
+	}
 	try {
 		writeClientCloudSnapshot({
 			packages: await fetchActivePackages(true),
@@ -4340,91 +4433,114 @@ async function adminGetCustomerDetail(token, noWa) {
 		logs: Array.isArray(raw.logs) ? raw.logs : []
 	};
 }
-async function compressQrImageToDataUrl(file) {
-	if (!file.type.startsWith("image/")) throw new Error("File harus berupa gambar (PNG, JPG, atau WebP).");
-	const bitmap = await createImageBitmap(file);
-	const maxDim = 640;
-	let width = bitmap.width;
-	let height = bitmap.height;
-	if (width > maxDim || height > maxDim) {
-		const ratio = Math.min(maxDim / width, maxDim / height);
-		width = Math.round(width * ratio);
-		height = Math.round(height * ratio);
-	}
-	const canvas = document.createElement("canvas");
-	canvas.width = width;
-	canvas.height = height;
-	const ctx = canvas.getContext("2d");
-	if (!ctx) throw new Error("Gagal memproses kanvas gambar.");
-	ctx.fillStyle = "#ffffff";
-	ctx.fillRect(0, 0, width, height);
-	ctx.drawImage(bitmap, 0, 0, width, height);
-	bitmap.close();
-	for (const q of [
+async function loadImageSourceForCanvas(file) {
+	if (typeof createImageBitmap === "function") try {
+		const bitmap = await createImageBitmap(file);
+		return {
+			source: bitmap,
+			width: bitmap.width,
+			height: bitmap.height,
+			cleanup: () => {
+				try {
+					bitmap.close();
+				} catch {}
+			}
+		};
+	} catch {}
+	return await new Promise((resolve, reject) => {
+		const objectUrl = URL.createObjectURL(file);
+		const img = new Image();
+		img.onload = () => {
+			resolve({
+				source: img,
+				width: img.naturalWidth || img.width || 640,
+				height: img.naturalHeight || img.height || 640,
+				cleanup: () => URL.revokeObjectURL(objectUrl)
+			});
+		};
+		img.onerror = () => {
+			URL.revokeObjectURL(objectUrl);
+			reject(/* @__PURE__ */ new Error("File gambar tidak dapat dibaca oleh perangkat ini. Gunakan format PNG/JPG/WebP."));
+		};
+		img.src = objectUrl;
+	});
+}
+function isImageFileCompat(file) {
+	if (file.type && file.type.startsWith("image/")) return true;
+	return /\.(png|jpe?g|webp|gif|bmp|heic|heif|svg)$/i.test(file.name || "");
+}
+function encodeCanvasWithinLimit(source, srcWidth, srcHeight, dimSteps, maxBytes, maxCharLen) {
+	const qualities = [
 		.85,
 		.72,
 		.58,
-		.45
-	]) {
-		const dataUrl = canvas.toDataURL("image/webp", q);
-		const approxBytes = Math.ceil(dataUrl.length * 3 / 4);
-		if (approxBytes <= 307200) return {
-			dataUrl,
-			sizeKb: Math.round(approxBytes / 1024)
-		};
+		.45,
+		.35
+	];
+	for (const maxDim of dimSteps) {
+		let width = Math.max(srcWidth, 1);
+		let height = Math.max(srcHeight, 1);
+		if (width > maxDim || height > maxDim) {
+			const ratio = Math.min(maxDim / width, maxDim / height);
+			width = Math.max(Math.round(width * ratio), 1);
+			height = Math.max(Math.round(height * ratio), 1);
+		}
+		const canvas = document.createElement("canvas");
+		canvas.width = width;
+		canvas.height = height;
+		const ctx = canvas.getContext("2d");
+		if (!ctx) throw new Error("Gagal memproses kanvas gambar.");
+		ctx.fillStyle = "#ffffff";
+		ctx.fillRect(0, 0, width, height);
+		ctx.drawImage(source, 0, 0, width, height);
+		for (const mime of ["image/webp", "image/jpeg"]) for (const q of qualities) {
+			const dataUrl = canvas.toDataURL(mime, q);
+			if (mime === "image/webp" && !dataUrl.startsWith("data:image/webp")) break;
+			const approxBytes = Math.ceil(dataUrl.length * 3 / 4);
+			if (approxBytes <= maxBytes && dataUrl.length <= maxCharLen) return {
+				dataUrl,
+				sizeKb: Math.max(1, Math.round(approxBytes / 1024)),
+				width,
+				height
+			};
+		}
 	}
-	const fallbackJpeg = canvas.toDataURL("image/jpeg", .45);
-	const fallbackBytes = Math.ceil(fallbackJpeg.length * 3 / 4);
-	if (fallbackBytes > 307200) throw new Error("Ukuran gambar QR melebihi batas maksimal 300 KB setelah kompresi.");
-	return {
-		dataUrl: fallbackJpeg,
-		sizeKb: Math.round(fallbackBytes / 1024)
-	};
+	return null;
+}
+async function compressQrImageToDataUrl(file) {
+	if (!isImageFileCompat(file)) throw new Error("File harus berupa gambar (PNG, JPG, atau WebP).");
+	const loaded = await loadImageSourceForCanvas(file);
+	try {
+		const encoded = encodeCanvasWithinLimit(loaded.source, loaded.width, loaded.height, [
+			640,
+			480,
+			360,
+			280
+		], 307200, 42e4);
+		if (!encoded) throw new Error("Ukuran gambar QR melebihi batas maksimal 300 KB setelah kompresi.");
+		return {
+			dataUrl: encoded.dataUrl,
+			sizeKb: encoded.sizeKb
+		};
+	} finally {
+		loaded.cleanup();
+	}
 }
 async function compressPromoPosterToDataUrl(file) {
-	if (!file.type.startsWith("image/")) throw new Error("File harus berupa gambar poster (PNG, JPG, atau WebP).");
-	const bitmap = await createImageBitmap(file);
-	const maxDim = 1080;
-	let width = bitmap.width;
-	let height = bitmap.height;
-	if (width > maxDim || height > maxDim) {
-		const ratio = Math.min(maxDim / width, maxDim / height);
-		width = Math.round(width * ratio);
-		height = Math.round(height * ratio);
+	if (!isImageFileCompat(file)) throw new Error("File harus berupa gambar poster (PNG, JPG, atau WebP).");
+	const loaded = await loadImageSourceForCanvas(file);
+	try {
+		const encoded = encodeCanvasWithinLimit(loaded.source, loaded.width, loaded.height, [
+			1080,
+			840,
+			640,
+			480
+		], 389120, 55e4);
+		if (!encoded) throw new Error("Ukuran poster promosi melebihi batas maksimal 380 KB setelah kompresi.");
+		return encoded;
+	} finally {
+		loaded.cleanup();
 	}
-	const canvas = document.createElement("canvas");
-	canvas.width = width;
-	canvas.height = height;
-	const ctx = canvas.getContext("2d");
-	if (!ctx) throw new Error("Gagal memproses kanvas gambar poster.");
-	ctx.fillStyle = "#ffffff";
-	ctx.fillRect(0, 0, width, height);
-	ctx.drawImage(bitmap, 0, 0, width, height);
-	bitmap.close();
-	for (const q of [
-		.85,
-		.72,
-		.58,
-		.45
-	]) {
-		const dataUrl = canvas.toDataURL("image/webp", q);
-		const approxBytes = Math.ceil(dataUrl.length * 3 / 4);
-		if (approxBytes <= 389120) return {
-			dataUrl,
-			sizeKb: Math.round(approxBytes / 1024),
-			width,
-			height
-		};
-	}
-	const fallbackJpeg = canvas.toDataURL("image/jpeg", .5);
-	const fallbackBytes = Math.ceil(fallbackJpeg.length * 3 / 4);
-	if (fallbackBytes > 389120) throw new Error("Ukuran poster promosi melebihi batas maksimal 380 KB setelah kompresi.");
-	return {
-		dataUrl: fallbackJpeg,
-		sizeKb: Math.round(fallbackBytes / 1024),
-		width,
-		height
-	};
 }
 // src/components/AdminLoginView.tsx
 var AdminLoginView = ({ onLoginSuccess, onOpenSupabaseConnect }) => {
@@ -4699,7 +4815,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./CAjH8Cmx.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./F28BjCDy.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // src/lib/wa.ts
 /**
 * Normalisasi format Nomor HP / WhatsApp ke standar tunggal `08xxxxxxxxxx`
@@ -5971,8 +6087,104 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 					customers.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "rounded-xl border border-dashed border-slate-200 py-10 text-center text-xs text-slate-500",
 						children: "Tidak ada pelanggan yang cocok dengan filter pencarian."
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "overflow-x-auto",
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "space-y-3 md:hidden",
+						children: customers.map((c) => {
+							const isUnl = Boolean(c.unlimited_until && new Date(c.unlimited_until) > /* @__PURE__ */ new Date());
+							const total = c.coin_free + c.coin_reguler + c.coin_cadangan;
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-2xl border border-slate-200 bg-white p-4 space-y-3",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-start justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "truncate text-sm font-bold text-slate-900",
+												children: c.customer_name || "Tanpa Nama"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "font-mono text-xs font-semibold text-blue-700",
+												children: formatWhatsAppDisplay(c.no_wa)
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `shrink-0 text-xs font-bold ${c.is_blocked ? "text-red-700" : isUnl ? "text-blue-700" : c.stop_next_day || total <= 15 ? "text-amber-700" : "text-emerald-700"}`,
+											children: c.is_blocked ? "Diblokir" : isUnl ? "Unlimited" : c.stop_next_day ? "Stop Besok" : total <= 15 ? `Menipis (${total})` : "Aktif"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-4 gap-2 rounded-xl bg-slate-50 px-3 py-2 text-center font-mono",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[10px] font-sans text-slate-500",
+												children: "Free"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs font-bold tabular-nums text-slate-900",
+												children: c.coin_free
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[10px] font-sans text-slate-500",
+												children: "Reguler"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs font-bold tabular-nums text-blue-700",
+												children: c.coin_reguler
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[10px] font-sans text-slate-500",
+												children: "Cadangan"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs font-bold tabular-nums text-slate-900",
+												children: c.coin_cadangan
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[10px] font-sans text-slate-500",
+												children: "Unit"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs font-bold tabular-nums text-slate-700",
+												children: c.server_purchase_units
+											})] })
+										]
+									}),
+									c.customer_notes && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "line-clamp-1 text-[11px] text-slate-500",
+										children: c.customer_notes
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-1.5 pt-0.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => openCustomerDetail(c.no_wa),
+												className: "inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "h-3.5 w-3.5" }), "Kelola"]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => openWaTemplateModal(c),
+												className: "inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50",
+												"aria-label": `Kirim WA ke ${formatWhatsAppDisplay(c.no_wa)}`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageCircle, { className: "h-3.5 w-3.5 text-emerald-700" }), "WA"]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => handleToggleBlock(c),
+												className: `inline-flex min-h-[40px] items-center justify-center rounded-xl px-3 py-2 text-xs font-semibold ${c.is_blocked ? "bg-slate-900 text-white" : "border border-amber-200 text-amber-800 hover:bg-amber-50"}`,
+												"aria-label": c.is_blocked ? "Buka blokir" : "Blokir",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ban, { className: "h-3.5 w-3.5" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => setDeleteTarget(c),
+												className: "inline-flex min-h-[40px] items-center justify-center rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50",
+												"aria-label": `Hapus pelanggan ${formatWhatsAppDisplay(c.no_wa)}`,
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" })
+											})
+										]
+									})
+								]
+							}, c.no_wa);
+						})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "hidden overflow-x-auto md:block",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
 							className: "w-full min-w-[820px] text-left text-xs",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
@@ -6124,7 +6336,7 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 								})
 							})]
 						})
-					}),
+					})] }),
 					hasMore && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "flex justify-center pt-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -6137,81 +6349,147 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 					})
 				]
 			}),
-			showAddModal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mb-4 flex items-center justify-between",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-							className: "text-base font-bold text-slate-900",
-							children: "Tambah Pelanggan Baru"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => setShowAddModal(false),
-							className: "flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-						onSubmit: handleCreateCustomer,
-						className: "space-y-4",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block text-xs font-semibold text-slate-700",
-								children: "Nomor HP / WA (Format 08xxxxxxxxxx)"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "tel",
-								required: true,
-								value: newWa,
-								onChange: (e) => setNewWa(e.target.value),
-								placeholder: "081234567890",
-								className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block text-xs font-semibold text-slate-700",
-								children: "Nama Pelanggan / Usaha"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								value: newName,
-								onChange: (e) => setNewName(e.target.value),
-								placeholder: "Contoh: Toko Berkah Mandiri",
-								className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block text-xs font-semibold text-slate-700",
-								children: "Catatan Internal CRM"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-								rows: 2,
-								value: newNotes,
-								onChange: (e) => setNewNotes(e.target.value),
-								placeholder: "Wilayah, PIC, atau keterangan langganan",
-								className: "w-full rounded-xl border border-slate-300 p-3 text-sm"
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-end gap-2 pt-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setShowAddModal(false),
-									className: "min-h-[40px] rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700",
-									children: "Batal"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "submit",
-									disabled: savingNew,
-									className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-blue-700 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-800",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" }), savingNew ? "Menyimpan..." : "Simpan Pelanggan"]
-								})]
-							})
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: showAddModal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				role: "dialog",
+				"aria-modal": "true",
+				className: "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4",
+				onClick: (e) => {
+					if (e.target === e.currentTarget && !savingNew) setShowAddModal(false);
+				},
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
+					initial: {
+						opacity: 0,
+						y: 24,
+						scale: .98
+					},
+					animate: {
+						opacity: 1,
+						y: 0,
+						scale: 1
+					},
+					exit: {
+						opacity: 0,
+						y: 16,
+						scale: .98
+					},
+					transition: {
+						duration: .16,
+						ease: [
+							.16,
+							1,
+							.3,
+							1
 						]
-					})]
-				})
-			}),
-			selectedWa && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl",
+					},
+					className: "w-full max-w-md rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:rounded-2xl",
 					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between border-b border-slate-200 px-6 py-4",
+							className: "mb-4 flex items-center justify-between",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-base font-bold text-slate-900",
+								children: "Tambah Pelanggan Baru"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setShowAddModal(false),
+								className: "flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+							onSubmit: handleCreateCustomer,
+							className: "space-y-4",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "mb-1 block text-xs font-semibold text-slate-700",
+									children: "Nomor HP / WA (Format 08xxxxxxxxxx)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "tel",
+									required: true,
+									value: newWa,
+									onChange: (e) => setNewWa(e.target.value),
+									placeholder: "081234567890",
+									className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "mb-1 block text-xs font-semibold text-slate-700",
+									children: "Nama Pelanggan / Usaha"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: newName,
+									onChange: (e) => setNewName(e.target.value),
+									placeholder: "Contoh: Toko Berkah Mandiri",
+									className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "mb-1 block text-xs font-semibold text-slate-700",
+									children: "Catatan Internal CRM"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+									rows: 2,
+									value: newNotes,
+									onChange: (e) => setNewNotes(e.target.value),
+									placeholder: "Wilayah, PIC, atau keterangan langganan",
+									className: "w-full rounded-xl border border-slate-300 p-3 text-sm"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-end gap-2 pt-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setShowAddModal(false),
+										className: "min-h-[40px] rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700",
+										children: "Batal"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "submit",
+										disabled: savingNew,
+										className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-blue-700 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-800",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" }), savingNew ? "Menyimpan..." : "Simpan Pelanggan"]
+									})]
+								})
+							]
+						})
+					]
+				})
+			}) }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: selectedWa && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				role: "dialog",
+				"aria-modal": "true",
+				className: "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4",
+				onClick: (e) => {
+					if (e.target === e.currentTarget && !busyAction) {
+						setSelectedWa(null);
+						setDetail(null);
+					}
+				},
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
+					initial: {
+						opacity: 0,
+						y: 24,
+						scale: .98
+					},
+					animate: {
+						opacity: 1,
+						y: 0,
+						scale: 1
+					},
+					exit: {
+						opacity: 0,
+						y: 16,
+						scale: .98
+					},
+					transition: {
+						duration: .16,
+						ease: [
+							.16,
+							1,
+							.3,
+							1
+						]
+					},
+					className: "flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between border-b border-slate-200 px-5 py-3.5 sm:px-6 sm:py-4",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
 								className: "text-base font-bold text-slate-900",
 								children: ["Kelola Pelanggan · ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -6227,7 +6505,7 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 									setSelectedWa(null);
 									setDetail(null);
 								},
-								className: "flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100",
+								className: "flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
 							})]
 						}),
@@ -6555,14 +6833,44 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 						})
 					]
 				})
-			}),
-			waTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl",
+			}) }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: waTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				role: "dialog",
+				"aria-modal": "true",
+				className: "fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4",
+				onClick: (e) => {
+					if (e.target === e.currentTarget) setWaTarget(null);
+				},
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
+					initial: {
+						opacity: 0,
+						y: 24,
+						scale: .98
+					},
+					animate: {
+						opacity: 1,
+						y: 0,
+						scale: 1
+					},
+					exit: {
+						opacity: 0,
+						y: 16,
+						scale: .98
+					},
+					transition: {
+						duration: .16,
+						ease: [
+							.16,
+							1,
+							.3,
+							1
+						]
+					},
+					className: "flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl",
 					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between border-b border-slate-200 px-6 py-4",
+							className: "flex items-center justify-between border-b border-slate-200 px-5 py-3.5 sm:px-6 sm:py-4",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 								className: "text-base font-bold text-slate-900",
 								children: "Templat Pesan WhatsApp"
@@ -6580,7 +6888,7 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => setWaTarget(null),
-								className: "flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100",
+								className: "flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100",
 								"aria-label": "Tutup modal WhatsApp",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
 							})]
@@ -6689,119 +6997,185 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 						})
 					]
 				})
-			}),
-			deleteTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-start gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "h-5 w-5" })
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex-1",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "text-base font-bold text-slate-900",
-									children: "Hapus Pelanggan Permanen?"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "mt-1 text-xs leading-relaxed text-slate-600",
-									children: [
-										"Anda akan menghapus data pelanggan",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-semibold text-slate-900",
-											children: deleteTarget.customer_name || "Tanpa Nama"
-										}),
-										" ",
-										"(",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-mono font-semibold text-blue-700",
-											children: formatWhatsAppDisplay(deleteTarget.no_wa)
-										}),
-										")."
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-800",
-									children: [
-										"Seluruh saldo coin (",
-										deleteTarget.coin_free + deleteTarget.coin_reguler + deleteTarget.coin_cadangan,
-										" coin), riwayat order, dan log mutasi pelanggan ini akan ikut terhapus permanen dan tidak dapat dikembalikan."
-									]
-								})
-							]
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mt-5 flex items-center justify-end gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							disabled: deletingCustomer,
-							onClick: () => setDeleteTarget(null),
-							className: "min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50",
-							children: "Batal"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							disabled: deletingCustomer,
-							onClick: handleConfirmDeleteCustomer,
-							className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), deletingCustomer ? "Menghapus..." : "Ya, Hapus Permanen"]
-						})]
-					})]
+			}) }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: deleteTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				role: "dialog",
+				"aria-modal": "true",
+				className: "fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4",
+				onClick: (e) => {
+					if (e.target === e.currentTarget && !deletingCustomer) setDeleteTarget(null);
+				},
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
+					initial: {
+						opacity: 0,
+						y: 24,
+						scale: .98
+					},
+					animate: {
+						opacity: 1,
+						y: 0,
+						scale: 1
+					},
+					exit: {
+						opacity: 0,
+						y: 16,
+						scale: .98
+					},
+					transition: {
+						duration: .16,
+						ease: [
+							.16,
+							1,
+							.3,
+							1
+						]
+					},
+					className: "w-full max-w-md rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:rounded-2xl",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "h-5 w-5" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex-1",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+										className: "text-base font-bold text-slate-900",
+										children: "Hapus Pelanggan Permanen?"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "mt-1 text-xs leading-relaxed text-slate-600",
+										children: [
+											"Anda akan menghapus data pelanggan",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-semibold text-slate-900",
+												children: deleteTarget.customer_name || "Tanpa Nama"
+											}),
+											" ",
+											"(",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-mono font-semibold text-blue-700",
+												children: formatWhatsAppDisplay(deleteTarget.no_wa)
+											}),
+											")."
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-800",
+										children: [
+											"Seluruh saldo coin (",
+											deleteTarget.coin_free + deleteTarget.coin_reguler + deleteTarget.coin_cadangan,
+											" coin), riwayat order, dan log mutasi pelanggan ini akan ikut terhapus permanen dan tidak dapat dikembalikan."
+										]
+									})
+								]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-5 flex items-center justify-end gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: deletingCustomer,
+								onClick: () => setDeleteTarget(null),
+								className: "min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50",
+								children: "Batal"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: deletingCustomer,
+								onClick: handleConfirmDeleteCustomer,
+								className: "inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), deletingCustomer ? "Menghapus..." : "Ya, Hapus Permanen"]
+							})]
+						})
+					]
 				})
-			}),
-			showPruneModal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-start gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "h-5 w-5" })
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex-1",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "text-base font-bold text-slate-900",
-									children: "Hapus Pelanggan Nonaktif (>30 Hari)?"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "mt-1 text-xs leading-relaxed text-slate-600",
-									children: [
-										"Sistem akan memindai database dan menghapus otomatis semua pelanggan yang sudah terdaftar lebih dari ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "30 hari" }),
-										", tidak memiliki transaksi atau penggunaan koin, serta ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "tidak terhubung ke paket Unlimited" }),
-										" dalam 30 hari terakhir."
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-800",
-									children: "Seluruh data di database untuk pelanggan tersebut (profil pelanggan, saldo coin, riwayat order, dan log mutasi) ikut terhapus permanen."
-								})
-							]
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mt-5 flex items-center justify-end gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							disabled: pruningInactive,
-							onClick: () => setShowPruneModal(false),
-							className: "min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50",
-							children: "Batal"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							disabled: pruningInactive,
-							onClick: handleConfirmPruneInactive,
-							className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), pruningInactive ? "Memproses..." : "Hapus Pelanggan >30 Hari"]
-						})]
-					})]
+			}) }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: showPruneModal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				role: "dialog",
+				"aria-modal": "true",
+				className: "fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4",
+				onClick: (e) => {
+					if (e.target === e.currentTarget && !pruningInactive) setShowPruneModal(false);
+				},
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
+					initial: {
+						opacity: 0,
+						y: 24,
+						scale: .98
+					},
+					animate: {
+						opacity: 1,
+						y: 0,
+						scale: 1
+					},
+					exit: {
+						opacity: 0,
+						y: 16,
+						scale: .98
+					},
+					transition: {
+						duration: .16,
+						ease: [
+							.16,
+							1,
+							.3,
+							1
+						]
+					},
+					className: "w-full max-w-md rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:rounded-2xl",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "h-5 w-5" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex-1",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+										className: "text-base font-bold text-slate-900",
+										children: "Hapus Pelanggan Nonaktif (>30 Hari)?"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "mt-1 text-xs leading-relaxed text-slate-600",
+										children: [
+											"Sistem akan memindai database dan menghapus otomatis semua pelanggan yang sudah terdaftar lebih dari ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "30 hari" }),
+											", tidak memiliki transaksi atau penggunaan koin, serta ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "tidak terhubung ke paket Unlimited" }),
+											" dalam 30 hari terakhir."
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-800",
+										children: "Seluruh data di database untuk pelanggan tersebut (profil pelanggan, saldo coin, riwayat order, dan log mutasi) ikut terhapus permanen."
+									})
+								]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-5 flex items-center justify-end gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: pruningInactive,
+								onClick: () => setShowPruneModal(false),
+								className: "min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50",
+								children: "Batal"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: pruningInactive,
+								onClick: handleConfirmPruneInactive,
+								className: "inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), pruningInactive ? "Memproses..." : "Hapus Pelanggan >30 Hari"]
+							})]
+						})
+					]
 				})
-			})
+			}) })
 		]
 	});
 };
@@ -7586,7 +7960,7 @@ var AdminDashboardView = ({ token, refreshTrigger, processingOrderId, onApproveO
 	if (loading && !data) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-5",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "grid grid-cols-3 gap-2",
+			className: "grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6",
 			children: [
 				1,
 				2,
@@ -7594,7 +7968,7 @@ var AdminDashboardView = ({ token, refreshTrigger, processingOrderId, onApproveO
 				4,
 				5,
 				6
-			].map((idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[54px] rounded-xl border border-slate-200 bg-white px-2.5 py-2 sm:px-3" }, idx))
+			].map((idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[58px] rounded-xl border border-slate-200 bg-white px-3 py-2" }, idx))
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-80 rounded-2xl border border-slate-200 bg-white p-6" })]
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -7617,7 +7991,7 @@ var AdminDashboardView = ({ token, refreshTrigger, processingOrderId, onApproveO
 				ref: drilldownContainerRef,
 				className: "space-y-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "grid grid-cols-3 gap-2",
+					className: "grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6",
 					children: kpiCards.map((card) => {
 						const Icon = card.icon;
 						const isSelected = selectedMetric === card.key;
@@ -7924,6 +8298,7 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 	const [newPassword, setNewPassword] = (0, import_react.useState)("");
 	const [savingCreds, setSavingCreds] = (0, import_react.useState)(false);
 	const [editingPkg, setEditingPkg] = (0, import_react.useState)(null);
+	const [pkgModalTab, setPkgModalTab] = (0, import_react.useState)("details");
 	const [serviceFeeInput, setServiceFeeInput] = (0, import_react.useState)("");
 	const [taxInput, setTaxInput] = (0, import_react.useState)("");
 	const [discountInput, setDiscountInput] = (0, import_react.useState)("");
@@ -7966,14 +8341,33 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 			document.title = "Mahika Tech (Server Koin) — Server Koin & Aplikasi Client";
 		};
 	}, [pendingCount, onPendingCountChange]);
+	const closePackageModal = (0, import_react.useCallback)(() => {
+		setEditingPkg(null);
+		setPkgModalTab("details");
+		setServiceFeeInput("");
+		setTaxInput("");
+		setDiscountInput("");
+		setPromoIntervalInput("");
+		setPromoIntervalUnit("MINUTES");
+		setPkgQrNote("");
+		setPkgPosterNote("");
+		setPkgPosterMeta(null);
+	}, []);
 	(0, import_react.useEffect)(() => {
-		if (!popupOrder) return;
+		if (!popupOrder && !editingPkg) return;
 		const onKeyDown = (e) => {
-			if (e.key === "Escape") setPopupOrder(null);
+			if (e.key !== "Escape") return;
+			if (popupOrder) setPopupOrder(null);
+			else if (editingPkg && !savingPkg) closePackageModal();
 		};
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [popupOrder]);
+	}, [
+		popupOrder,
+		editingPkg,
+		savingPkg,
+		closePackageModal
+	]);
 	(0, import_react.useEffect)(() => {
 		setActiveTab(initialTab);
 	}, [initialTab]);
@@ -8021,7 +8415,7 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 			dispatchApkAndBrowserOrderNotification(newest, totalPending);
 		}
 	}, []);
-	const loadData = (0, import_react.useCallback)(async (filter = statusFilter, resetOffset = true) => {
+	const loadData = (0, import_react.useCallback)(async (filter = statusFilter, resetOffset = true, forceSyncSettingsForm = false) => {
 		setLoading(true);
 		try {
 			const [ov, ordRes] = await Promise.all([adminGetOverview(session.token), adminGetOrders(session.token, filter, 20, resetOffset ? 0 : ordersOffset)]);
@@ -8035,7 +8429,7 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 			const safeOrders = Array.isArray(ordRes?.orders) ? ordRes.orders : [];
 			const safePendingCount = Number(ordRes?.pending_count || 0);
 			setOverview(safeOverview);
-			setSettingsForm((prev) => prev ?? safeOverview.settings);
+			setSettingsForm((prev) => forceSyncSettingsForm || !prev ? safeOverview.settings : prev);
 			setPendingCount(safePendingCount);
 			if (resetOffset) {
 				setOrders(safeOrders);
@@ -8290,52 +8684,68 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 		}
 	};
 	const handleQrUpload = async (e) => {
-		const file = e.target.files?.[0];
-		if (!file || !settingsForm) return;
+		const input = e.target;
+		const file = input.files?.[0];
+		if (!file || !settingsForm) {
+			input.value = "";
+			return;
+		}
 		setFeedback(null);
 		try {
 			const { dataUrl, sizeKb } = await compressQrImageToDataUrl(file);
-			setSettingsForm({
-				...settingsForm,
+			setSettingsForm((prev) => prev ? {
+				...prev,
 				qr_code_url: dataUrl
-			});
-			setQrSizeNote(`QR global dikompresi otomatis ke ${sizeKb} KB (maks 300 KB).`);
+			} : prev);
+			setQrSizeNote(`QR global dikompresi otomatis ke ${sizeKb} KB (siap disimpan, maks 300 KB).`);
 		} catch (err) {
 			setFeedback({
 				type: "error",
 				text: err instanceof Error ? err.message : "Gagal memproses gambar QR Code."
 			});
+		} finally {
+			input.value = "";
 		}
 	};
 	const handlePackageQrUpload = async (e) => {
-		const file = e.target.files?.[0];
-		if (!file || !editingPkg) return;
+		const input = e.target;
+		const file = input.files?.[0];
+		if (!file || !editingPkg) {
+			input.value = "";
+			return;
+		}
 		setFeedback(null);
 		try {
 			const { dataUrl, sizeKb } = await compressQrImageToDataUrl(file);
-			setEditingPkg({
-				...editingPkg,
+			setEditingPkg((prev) => prev ? {
+				...prev,
 				qr_code_url: dataUrl
-			});
-			setPkgQrNote(`QR khusus paket dikompresi otomatis ke ${sizeKb} KB (maks 300 KB).`);
+			} : prev);
+			setPkgQrNote(`QR khusus paket dikompresi otomatis ke ${sizeKb} KB (siap disimpan, maks 300 KB).`);
 		} catch (err) {
 			setFeedback({
 				type: "error",
 				text: err instanceof Error ? err.message : "Gagal memproses gambar QR Code paket."
 			});
+		} finally {
+			input.value = "";
 		}
 	};
 	const handlePackagePosterUpload = async (e) => {
-		const file = e.target.files?.[0];
-		if (!file || !editingPkg) return;
+		const input = e.target;
+		const file = input.files?.[0];
+		if (!file || !editingPkg) {
+			input.value = "";
+			return;
+		}
 		setFeedback(null);
 		try {
 			const { dataUrl, sizeKb, width, height } = await compressPromoPosterToDataUrl(file);
-			setEditingPkg({
-				...editingPkg,
+			setEditingPkg((prev) => prev ? {
+				...prev,
 				promo_active: true,
 				promo_poster_url: dataUrl
-			});
+			} : prev);
 			setPkgPosterMeta({
 				width,
 				height,
@@ -8347,6 +8757,8 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 				type: "error",
 				text: err instanceof Error ? err.message : "Gagal memproses gambar poster promosi."
 			});
+		} finally {
+			input.value = "";
 		}
 	};
 	const syncPromoIntervalFromMinutes = (minutes) => {
@@ -8373,6 +8785,7 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 			setDiscountInput(pkg.discount_percent ? String(pkg.discount_percent) : "");
 			syncPromoIntervalFromMinutes(pkg.promo_interval_minutes);
 			setPkgPosterNote("Unggah gambar poster promosi terlebih dahulu agar Post Promosi bisa berjalan di header Client.");
+			setPkgModalTab("promo");
 			setEditingPkg({
 				...pkg,
 				service_fee_percent: pkg.service_fee_percent ?? 0,
@@ -8410,11 +8823,11 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 		setFeedback(null);
 		try {
 			await adminUpdateSettings(session.token, settingsForm);
+			await loadData(statusFilter, true, true);
 			setFeedback({
 				type: "success",
-				text: "Pengaturan pembayaran & server disimpan dan otomatis tersinkron ke cloud Client."
+				text: "Pengaturan pembayaran, QR Code & server berhasil disimpan ke database dan disinkronkan ke Client."
 			});
-			await loadData(statusFilter, true);
 		} catch (err) {
 			handleAuthError(err);
 		} finally {
@@ -8467,6 +8880,26 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 			setSavingPkg(false);
 		}
 	};
+	const openEditPackage = (pkg, initialModalTab = "details") => {
+		setPkgQrNote("");
+		setPkgPosterNote("");
+		setPkgPosterMeta(null);
+		setServiceFeeInput(pkg.service_fee_percent ? String(pkg.service_fee_percent) : "");
+		setTaxInput(pkg.tax_percent ? String(pkg.tax_percent) : "");
+		setDiscountInput(pkg.discount_percent ? String(pkg.discount_percent) : "");
+		syncPromoIntervalFromMinutes(pkg.promo_interval_minutes);
+		setPkgModalTab(initialModalTab);
+		setEditingPkg({
+			...pkg,
+			service_fee_percent: pkg.service_fee_percent ?? 0,
+			tax_percent: pkg.tax_percent ?? 0,
+			discount_percent: pkg.discount_percent ?? 0,
+			promo_active: Boolean(pkg.promo_active),
+			promo_poster_url: pkg.promo_poster_url || "",
+			promo_interval_minutes: pkg.promo_interval_minutes ?? 0,
+			qr_code_url: pkg.qr_code_url || ""
+		});
+	};
 	const openNewPackage = () => {
 		setPkgQrNote("");
 		setPkgPosterNote("");
@@ -8476,6 +8909,7 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 		setDiscountInput("");
 		setPromoIntervalInput("");
 		setPromoIntervalUnit("MINUTES");
+		setPkgModalTab("details");
 		setEditingPkg({
 			id: `pkg-${Date.now()}`,
 			name: "",
@@ -8498,16 +8932,6 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-5",
 		children: [
-			(activeTab === "connections" || activeTab === "packages" || activeTab === "settings") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "flex justify-end",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => loadData(statusFilter, true),
-					disabled: loading,
-					className: "inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${loading ? "animate-spin" : ""}` }), "Segarkan"]
-				})
-			}),
 			pendingCount > 0 && activeTab !== "orders" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				role: "status",
 				className: "flex flex-col gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between",
@@ -8790,998 +9214,1236 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 					]
 				})]
 			}),
-			activeTab === "connections" && overview && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminConnectionsView, {
-				token: session.token,
-				settings: overview.settings,
-				clients: Array.isArray(overview.clients) ? overview.clients : [],
-				onRefresh: () => loadData(statusFilter, true),
-				onAuthError: handleAuthError
+			activeTab === "connections" && overview && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "text-base font-bold text-slate-900",
+						children: "Koneksi Client & Integrasi"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-slate-500",
+						children: "Salin kredensial server, kelola status kontrol darurat, dan pantau akses aplikasi client."
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => loadData(statusFilter, true),
+						disabled: loading,
+						className: "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${loading ? "animate-spin" : ""}` }), "Segarkan"]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminConnectionsView, {
+					token: session.token,
+					settings: overview.settings,
+					clients: Array.isArray(overview.clients) ? overview.clients : [],
+					onRefresh: () => loadData(statusFilter, true),
+					onAuthError: handleAuthError
+				})]
 			}),
 			activeTab === "customers" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminCustomersView, {
 				token: session.token,
 				onAuthError: handleAuthError
 			}),
 			activeTab === "packages" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "space-y-4",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "text-base font-bold text-slate-900",
-							children: "Kelola Paket & QR Code Pembayaran Per Paket"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-xs text-slate-500",
-							children: "Unggah QR Code nominal berbeda untuk setiap paket. Saat client memilih paket, QR Code khusus paket tersebut akan muncul otomatis."
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				className: "space-y-5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "text-base font-bold text-slate-900",
+						children: "Kelola Paket & QR Pembayaran"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-slate-500",
+						children: "Atur harga, tarif %, poster promosi header, dan QR Code khusus tiap paket secara ringkas."
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2 shrink-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => loadData(statusFilter, true),
+							disabled: loading,
+							className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${loading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "hidden sm:inline",
+								children: "Segarkan"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: openNewPackage,
-							className: "inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 whitespace-nowrap shrink-0",
+							className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-800 whitespace-nowrap",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-4 w-4" }), "Tambah Paket"]
 						})]
-					}),
-					editingPkg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-						onSubmit: handleSavePackage,
-						className: "space-y-4 rounded-2xl border border-blue-200 bg-blue-50/40 p-5",
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3",
+					children: (overview?.packages || []).map((pkg) => {
+						const pricing = computePackagePricing(pkg);
+						const promoScheduleLabel = (pkg.promo_interval_minutes || 0) > 0 ? (pkg.promo_interval_minutes || 0) >= 60 && (pkg.promo_interval_minutes || 0) % 60 === 0 ? `Tiap ${(pkg.promo_interval_minutes || 0) / 60} jam` : `Tiap ${pkg.promo_interval_minutes} mnt` : "Selalu tampil";
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: `group flex flex-col justify-between rounded-2xl border bg-white p-5 transition-all hover:border-slate-300 hover:shadow-xs ${pkg.is_active ? "border-slate-200" : "border-slate-200/80 opacity-80"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[11px] font-semibold uppercase tracking-wide text-slate-400",
+											children: pkg.package_type === "COIN" ? `${pkg.coin_amount.toLocaleString("id-ID")} Coin Reguler` : pkg.package_type === "UNLIMITED" ? `${pkg.duration_months} Bulan Unlimited` : "Paket Kustom / Nego"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											className: "mt-0.5 truncate text-base font-bold text-slate-900",
+											children: pkg.name
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: `inline-flex items-center gap-1.5 text-[11px] font-semibold shrink-0 ${pkg.is_active ? "text-emerald-700" : "text-slate-400"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											"aria-hidden": "true",
+											className: `h-1.5 w-1.5 rounded-full ${pkg.is_active ? "bg-emerald-600" : "bg-slate-300"}`
+										}), pkg.is_active ? "Aktif" : "Nonaktif"]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "mt-3",
+									children: pkg.package_type === "NEGO" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "font-mono text-xl font-extrabold text-blue-700",
+										children: "Nego via WA Admin"
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+										pricing.hasAdjustments && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "font-mono text-xs text-slate-400 line-through tabular-nums",
+											children: formatIDR(pricing.basePrice)
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "font-mono text-2xl font-extrabold tracking-tight tabular-nums text-slate-900",
+											children: formatIDR(pricing.finalPrice)
+										}),
+										pricing.hasAdjustments && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "mt-0.5 text-[11px] font-medium text-slate-500",
+											children: [
+												pricing.discountPercent > 0 ? `Diskon ${pricing.discountPercent}%` : "",
+												pricing.discountPercent > 0 && (pricing.serviceFeePercent > 0 || pricing.taxPercent > 0) ? " · " : "",
+												pricing.serviceFeePercent > 0 ? `Layanan +${pricing.serviceFeePercent}%` : "",
+												pricing.serviceFeePercent > 0 && pricing.taxPercent > 0 ? " · " : "",
+												pricing.taxPercent > 0 ? `Pajak +${pricing.taxPercent}%` : ""
+											]
+										})
+									] })
+								}),
+								pkg.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500",
+									children: pkg.description
+								}),
+								pkg.promo_active && pkg.promo_poster_url || pkg.qr_code_url ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-3.5 space-y-2 border-t border-slate-100 pt-3",
+									children: [pkg.promo_active && pkg.promo_poster_url && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => openEditPackage(pkg, "promo"),
+										className: "flex w-full items-center gap-2.5 rounded-xl bg-slate-50 p-1.5 text-left transition-colors hover:bg-slate-100",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											src: pkg.promo_poster_url,
+											alt: `Poster ${pkg.name}`,
+											referrerPolicy: "no-referrer",
+											className: "h-9 w-20 shrink-0 rounded-lg border border-slate-200 bg-white object-cover"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0 flex-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "truncate text-[11px] font-semibold text-emerald-700",
+												children: "Poster Header Aktif"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "truncate text-[10.5px] text-slate-500",
+												children: promoScheduleLabel
+											})]
+										})]
+									}), pkg.qr_code_url && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => openEditPackage(pkg, "qr"),
+										className: "flex w-full items-center gap-2.5 rounded-xl bg-slate-50 p-1.5 text-left transition-colors hover:bg-slate-100",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											src: pkg.qr_code_url,
+											alt: `QR ${pkg.name}`,
+											referrerPolicy: "no-referrer",
+											className: "h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-0.5"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0 flex-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "truncate text-[11px] font-semibold text-slate-800",
+												children: "QR Khusus Paket Terpasang"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "truncate text-[10.5px] text-slate-500",
+												children: ["Nominal ", formatIDR(pricing.finalPrice)]
+											})]
+										})]
+									})]
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-3.5 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-[11px] text-slate-400",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pkg.package_type === "NEGO" ? "Pembelian via WhatsApp Admin" : "Menggunakan QR Global / Rekening" })]
+								})
+							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									role: "switch",
+									"aria-checked": Boolean(pkg.promo_active),
+									disabled: savingPkg,
+									onClick: () => handleQuickTogglePromo(pkg),
+									className: "inline-flex min-h-[38px] items-center gap-2 rounded-lg pr-2 text-left text-xs font-semibold text-slate-700 transition-opacity disabled:opacity-50",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: `relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${pkg.promo_active ? "bg-emerald-600" : "bg-slate-300"}`,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${pkg.promo_active ? "translate-x-4" : "translate-x-0.5"}` })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: pkg.promo_active ? "text-emerald-700" : "text-slate-500",
+										children: "Promo Header"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => openEditPackage(pkg, "details"),
+									className: "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 whitespace-nowrap shrink-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pencil, { className: "h-3.5 w-3.5" }), "Edit Paket"]
+								})]
+							})]
+						}, pkg.id);
+					})
+				})]
+			}),
+			activeTab === "settings" && settingsForm && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "text-base font-bold text-slate-900",
+						children: "Pengaturan Server & Keamanan"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-slate-500",
+						children: "Kelola rekening tujuan, QR Global, kuota coin default, notifikasi, dan akses admin."
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => loadData(statusFilter, true, true),
+						disabled: loading,
+						className: "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${loading ? "animate-spin" : ""}` }), "Segarkan"]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid grid-cols-1 gap-6 lg:grid-cols-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+						onSubmit: handleSaveSettings,
+						className: "space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 								className: "text-sm font-bold text-slate-900",
-								children: [
-									"Form Paket Coin & QR Pembayaran (",
-									editingPkg.name || "Paket Baru",
-									")"
-								]
+								children: "Pembayaran, Kuota & Kill-Switch Server"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3",
+								className: "grid grid-cols-1 gap-4 sm:grid-cols-2",
 								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "sm:col-span-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "mb-1 block text-xs font-semibold text-slate-700",
+											children: "Kode Server (Server ID Penghubung Client)"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "text",
+											required: true,
+											value: settingsForm.server_code,
+											onChange: (e) => setSettingsForm({
+												...settingsForm,
+												server_code: e.target.value
+											}),
+											className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
+										})]
+									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "mb-1 block text-xs font-semibold text-slate-700",
-										children: "Nama Paket"
+										children: "No. WhatsApp Admin Server (08...)"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										type: "text",
 										required: true,
-										value: editingPkg.name,
-										onChange: (e) => setEditingPkg({
-											...editingPkg,
-											name: e.target.value
+										value: settingsForm.admin_wa,
+										onChange: (e) => setSettingsForm({
+											...settingsForm,
+											admin_wa: e.target.value
 										}),
-										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
+										className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
 									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "mb-1 block text-xs font-semibold text-slate-700",
-										children: "Tipe Paket"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-										value: editingPkg.package_type,
-										onChange: (e) => setEditingPkg({
-											...editingPkg,
-											package_type: e.target.value
+										children: "Nama Bank"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										required: true,
+										value: settingsForm.bank_name,
+										onChange: (e) => setSettingsForm({
+											...settingsForm,
+											bank_name: e.target.value
 										}),
-										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "COIN",
-												children: "COIN (Reguler)"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "UNLIMITED",
-												children: "UNLIMITED (Bulanan)"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "NEGO",
-												children: "NEGO (WhatsApp Admin)"
-											})
-										]
+										className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
 									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "mb-1 block text-xs font-semibold text-slate-700",
-										children: "Harga (Rp)"
+										children: "Nomor Rekening"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 0,
-										value: editingPkg.price_idr,
-										onChange: (e) => setEditingPkg({
-											...editingPkg,
-											price_idr: Number(e.target.value)
+										type: "text",
+										required: true,
+										value: settingsForm.bank_account_no,
+										onChange: (e) => setSettingsForm({
+											...settingsForm,
+											bank_account_no: e.target.value
 										}),
-										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono"
+										className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
 									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "mb-1 block text-xs font-semibold text-slate-700",
-										children: "Jumlah Coin"
+										children: "Atas Nama Rekening"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 0,
-										value: editingPkg.coin_amount,
-										onChange: (e) => setEditingPkg({
-											...editingPkg,
-											coin_amount: Number(e.target.value)
+										type: "text",
+										required: true,
+										value: settingsForm.bank_account_name,
+										onChange: (e) => setSettingsForm({
+											...settingsForm,
+											bank_account_name: e.target.value
 										}),
-										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono"
+										className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
 									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "mb-1 block text-xs font-semibold text-slate-700",
-										children: "Durasi (Bulan)"
+										children: "Default Coin Free / Bulan"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										type: "number",
 										min: 0,
-										value: editingPkg.duration_months,
-										onChange: (e) => setEditingPkg({
-											...editingPkg,
-											duration_months: Number(e.target.value)
+										value: settingsForm.default_free_coins,
+										onChange: (e) => setSettingsForm({
+											...settingsForm,
+											default_free_coins: Number(e.target.value)
 										}),
-										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono"
+										className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
 									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "mb-1 block text-xs font-semibold text-slate-700",
-										children: "Layanan (% Harga)"
+										children: "Default Coin Cadangan / 3 Bulan"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										type: "number",
 										min: 0,
-										max: 100,
-										step: "0.1",
-										placeholder: "Kosong = 0%",
-										disabled: editingPkg.package_type === "NEGO",
-										value: serviceFeeInput,
-										onChange: (e) => {
-											const raw = e.target.value;
-											setServiceFeeInput(raw);
-											const parsed = raw.trim() === "" ? 0 : Math.min(Math.max(Number(raw) || 0, 0), 100);
-											setEditingPkg({
-												...editingPkg,
-												service_fee_percent: parsed
-											});
-										},
-										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono placeholder:text-slate-400 disabled:bg-slate-100"
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "mb-1 block text-xs font-semibold text-slate-700",
-										children: "Pajak (% Harga)"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 0,
-										max: 100,
-										step: "0.1",
-										placeholder: "Kosong = 0%",
-										disabled: editingPkg.package_type === "NEGO",
-										value: taxInput,
-										onChange: (e) => {
-											const raw = e.target.value;
-											setTaxInput(raw);
-											const parsed = raw.trim() === "" ? 0 : Math.min(Math.max(Number(raw) || 0, 0), 100);
-											setEditingPkg({
-												...editingPkg,
-												tax_percent: parsed
-											});
-										},
-										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono placeholder:text-slate-400 disabled:bg-slate-100"
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "mb-1 block text-xs font-semibold text-slate-700",
-										children: "Diskon (% Harga)"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 0,
-										max: 100,
-										step: "0.1",
-										placeholder: "Kosong = 0%",
-										disabled: editingPkg.package_type === "NEGO",
-										value: discountInput,
-										onChange: (e) => {
-											const raw = e.target.value;
-											setDiscountInput(raw);
-											const parsed = raw.trim() === "" ? 0 : Math.min(Math.max(Number(raw) || 0, 0), 100);
-											setEditingPkg({
-												...editingPkg,
-												discount_percent: parsed
-											});
-										},
-										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono placeholder:text-slate-400 disabled:bg-slate-100"
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex items-end pb-2 sm:col-span-2 lg:col-span-3",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-											className: "flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-800",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												type: "checkbox",
-												checked: editingPkg.is_active,
-												onChange: (e) => setEditingPkg({
-													...editingPkg,
-													is_active: e.target.checked
-												}),
-												className: "h-4 w-4 rounded border-slate-300 text-blue-700"
-											}), "Aktifkan Paket di Pusat Coin"]
-										})
-									})
+										value: settingsForm.default_cadangan_coins,
+										onChange: (e) => setSettingsForm({
+											...settingsForm,
+											default_cadangan_coins: Number(e.target.value)
+										}),
+										className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
+									})] })
 								]
 							}),
-							editingPkg.package_type !== "NEGO" && (() => {
-								const pricing = computePackagePricing(editingPkg);
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "rounded-xl border border-blue-200 bg-white p-3.5 text-xs",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-semibold text-slate-700",
-											children: "Ringkasan Kalkulasi Harga Paket"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "font-mono text-base font-extrabold text-blue-700",
-											children: ["Total Akhir: ", formatIDR(pricing.finalPrice)]
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "mt-2 grid grid-cols-2 gap-2 text-[11px] text-slate-600 sm:grid-cols-4",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["Harga Dasar: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-												className: "font-mono text-slate-900",
-												children: formatIDR(pricing.basePrice)
-											})] }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-												"Diskon (",
-												pricing.discountPercent,
-												"%): ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-													className: "font-mono text-emerald-700",
-													children: ["-", formatIDR(pricing.discountAmount)]
-												})
-											] }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-												"Layanan (",
-												pricing.serviceFeePercent,
-												"%): ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-													className: "font-mono text-slate-900",
-													children: ["+", formatIDR(pricing.serviceFeeAmount)]
-												})
-											] }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-												"Pajak (",
-												pricing.taxPercent,
-												"%): ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-													className: "font-mono text-slate-900",
-													children: ["+", formatIDR(pricing.taxAmount)]
-												})
-											] })
-										]
-									})]
-								});
-							})(),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block text-xs font-semibold text-slate-700",
-								children: "Deskripsi"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								value: editingPkg.description,
-								onChange: (e) => setEditingPkg({
-									...editingPkg,
-									description: e.target.value
-								}),
-								className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
-							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "rounded-xl border border-slate-200 bg-white p-4 space-y-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs font-bold text-slate-900",
-										children: "Post Promosi Header Client (Poster Berjalan Kanan ke Kiri)"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs text-slate-500",
-										children: "Jika diaktifkan, poster promosi akan tampil berjalan dari kanan ke kiri di header notifikasi Client dan mengarah ke pembelian paket ini saat diklik."
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setEditingPkg({
-											...editingPkg,
-											promo_active: !editingPkg.promo_active
-										}),
-										className: `inline-flex min-h-[40px] items-center justify-center rounded-xl px-4 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${editingPkg.promo_active ? "bg-emerald-600 text-white hover:bg-emerald-700" : "border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
-										children: editingPkg.promo_active ? "Post Promosi: AKTIF" : "Post Promosi: TIDAK AKTIF"
-									})]
-								}), editingPkg.promo_active && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs font-bold text-emerald-950",
-												children: "Upload Poster Promosi"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-												className: "text-[11px] text-emerald-800",
-												children: [
-													"Ukuran disarankan: ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "1200 × 300 px" }),
-													" (rasio banner horizontal 4:1), format PNG/JPG/WebP, dikompresi otomatis maks sisi 1080 px & 380 KB."
-												]
-											})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-												className: "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "h-3.5 w-3.5" }),
-													"Unggah Poster Promosi",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														type: "file",
-														accept: "image/*",
-														onChange: handlePackagePosterUpload,
-														className: "hidden"
-													})
-												]
-											})]
-										}),
-										pkgPosterNote && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs font-medium text-emerald-800",
-											children: pkgPosterNote
-										}),
-										editingPkg.promo_poster_url ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center gap-4",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-												src: editingPkg.promo_poster_url,
-												alt: `Poster Promosi ${editingPkg.name}`,
-												referrerPolicy: "no-referrer",
-												onLoad: (e) => {
-													const w = e.currentTarget.naturalWidth;
-													const h = e.currentTarget.naturalHeight;
-													const url = editingPkg.promo_poster_url || "";
-													const approxKb = url.startsWith("data:") ? Math.round(url.length * 3 / 4 / 1024) : 0;
-													if (w > 0 && h > 0) setPkgPosterMeta((prev) => prev && prev.width === w && prev.height === h ? prev : {
-														width: w,
-														height: h,
-														sizeKb: approxKb || prev?.sizeKb || 0
-													});
-												},
-												className: "h-16 w-auto max-w-[260px] rounded-lg border border-emerald-200 bg-white object-cover shadow-xs"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "space-y-1",
-												children: [pkgPosterMeta && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-													className: "text-[11px] font-semibold text-emerald-900",
-													children: [
-														"Ukuran terpasang: ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-															className: "font-mono",
-															children: [
-																pkgPosterMeta.width,
-																" × ",
-																pkgPosterMeta.height,
-																" px"
-															]
-														}),
-														pkgPosterMeta.sizeKb > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-															className: "font-mono",
-															children: [
-																" · ",
-																pkgPosterMeta.sizeKb,
-																" KB"
-															]
-														}) : null
-													]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													onClick: () => {
-														setEditingPkg({
-															...editingPkg,
-															promo_poster_url: ""
-														});
-														setPkgPosterNote("");
-														setPkgPosterMeta(null);
-													},
-													className: "text-xs font-semibold text-red-700 hover:underline",
-													children: "Hapus Poster Promosi"
-												})]
-											})]
-										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-[11px] font-medium text-amber-800",
-											children: "Belum ada poster diunggah — unggah gambar poster agar tampil di header Client."
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "border-t border-emerald-200 pt-3",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-													className: "mb-1 block text-xs font-bold text-emerald-950",
-													children: "Jadwal Kemunculan Promosi (Setiap Menit / Jam)"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex flex-wrap items-center gap-2",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														type: "number",
-														min: 0,
-														max: 10080,
-														placeholder: "Kosong = Selalu tampil",
-														value: promoIntervalInput,
-														onChange: (e) => {
-															const raw = e.target.value;
-															setPromoIntervalInput(raw);
-															const num = raw.trim() === "" ? 0 : Math.max(Math.trunc(Number(raw) || 0), 0);
-															const mins = promoIntervalUnit === "HOURS" ? num * 60 : num;
-															setEditingPkg({
-																...editingPkg,
-																promo_interval_minutes: mins
-															});
-														},
-														className: "min-h-[38px] w-44 rounded-lg border border-emerald-300 bg-white px-3 text-xs font-mono text-slate-900 placeholder:text-slate-400"
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-														value: promoIntervalUnit,
-														onChange: (e) => {
-															const nextUnit = e.target.value;
-															setPromoIntervalUnit(nextUnit);
-															const num = promoIntervalInput.trim() === "" ? 0 : Math.max(Math.trunc(Number(promoIntervalInput) || 0), 0);
-															const mins = nextUnit === "HOURS" ? num * 60 : num;
-															setEditingPkg({
-																...editingPkg,
-																promo_interval_minutes: mins
-															});
-														},
-														className: "min-h-[38px] rounded-lg border border-emerald-300 bg-white px-3 text-xs font-semibold text-slate-800",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-															value: "MINUTES",
-															children: "Menit Sekali"
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-															value: "HOURS",
-															children: "Jam Sekali"
-														})]
-													})]
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "mt-1 text-[11px] text-emerald-800",
-													children: (editingPkg.promo_interval_minutes || 0) > 0 ? `Promosi akan otomatis muncul di header Client setiap ${promoIntervalUnit === "HOURS" ? `${Math.max(Math.trunc(Number(promoIntervalInput) || 0), 0)} jam sekali (${editingPkg.promo_interval_minutes} menit)` : `${editingPkg.promo_interval_minutes} menit sekali`} (tampil 30 detik setiap siklus).` : "Kosongkan atau isi 0 agar poster promosi selalu tampil terus-menerus di header Client."
-												})
-											]
-										})
-									]
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "rounded-xl border border-slate-200 bg-white p-4 space-y-3",
+								className: "space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "flex items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "text-xs font-bold text-slate-900",
-											children: [
-												"QR Code Pembayaran Khusus Paket Ini (Total Akhir ",
-												formatIDR(computePackagePricing(editingPkg).finalPrice),
-												")"
-											]
+											children: "QR Code Cadangan Global (Maks 300 KB)"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "text-xs text-slate-500",
-											children: "Otomatis dikompresi maks 300 KB. Jika kosong, sistem memakai QR Code global dari Pengaturan Server."
+											children: "Dipakai jika paket tidak memiliki QR Code khusus."
 										})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-											className: "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 whitespace-nowrap shrink-0",
+											className: "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 whitespace-nowrap",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "h-3.5 w-3.5" }),
-												"Unggah QR Paket",
+												"Unggah QR",
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 													type: "file",
 													accept: "image/*",
-													onChange: handlePackageQrUpload,
+													onChange: handleQrUpload,
 													className: "hidden"
 												})
 											]
 										})]
 									}),
-									pkgQrNote && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									qrSizeNote && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: "text-xs font-medium text-emerald-700",
-										children: pkgQrNote
+										children: qrSizeNote
 									}),
-									editingPkg.qr_code_url && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									settingsForm.qr_code_url && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-center gap-4",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-											src: editingPkg.qr_code_url,
-											alt: `QR ${editingPkg.name}`,
+											src: settingsForm.qr_code_url,
+											alt: "Preview QR Global",
 											referrerPolicy: "no-referrer",
 											className: "h-24 w-24 rounded-lg border border-slate-200 bg-white object-contain p-1"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 											type: "button",
 											onClick: () => {
-												setEditingPkg({
-													...editingPkg,
+												setSettingsForm({
+													...settingsForm,
 													qr_code_url: ""
 												});
-												setPkgQrNote("");
+												setQrSizeNote("");
 											},
 											className: "text-xs font-semibold text-red-700 hover:underline",
-											children: "Hapus QR Paket Ini"
+											children: "Hapus QR Global"
 										})]
 									})
 								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "submit",
-									disabled: savingPkg,
-									className: "min-h-[42px] rounded-xl bg-blue-700 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-800",
-									children: savingPkg ? "Menyimpan..." : "Simpan Paket & QR"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => {
-										setEditingPkg(null);
-										setServiceFeeInput("");
-										setTaxInput("");
-										setDiscountInput("");
-										setPromoIntervalInput("");
-										setPromoIntervalUnit("MINUTES");
-										setPkgQrNote("");
-										setPkgPosterNote("");
-										setPkgPosterMeta(null);
-									},
-									className: "min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700",
-									children: "Batal"
-								})]
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3",
-						children: (overview?.packages || []).map((pkg) => {
-							const pricing = computePackagePricing(pkg);
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								className: "space-y-3 rounded-xl border border-red-200 bg-red-50/40 p-4",
+								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											className: "text-sm font-bold text-slate-900",
-											children: pkg.name
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: `text-xs font-semibold ${pkg.is_active ? "text-emerald-700" : "text-slate-400"}`,
-											children: pkg.is_active ? "Aktif" : "Nonaktif"
-										})]
+										className: "flex items-center gap-2 text-xs font-bold text-red-900",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "h-4 w-4" }), "Saklar Keamanan & Perlindungan Kode (Kill-Switch)"]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "mt-2",
-										children: pkg.package_type === "NEGO" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "font-mono text-lg font-bold text-blue-700",
-											children: "Nego via WA Admin"
-										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-											pricing.hasAdjustments && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "font-mono text-xs text-slate-400 line-through",
-												children: formatIDR(pricing.basePrice)
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "font-mono text-lg font-bold text-blue-700",
-												children: formatIDR(pricing.finalPrice)
-											}),
-											pricing.hasAdjustments && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-												className: "mt-0.5 text-[11px] font-medium text-slate-500",
-												children: [
-													pricing.discountPercent > 0 ? `Diskon ${pricing.discountPercent}%` : "",
-													pricing.discountPercent > 0 && (pricing.serviceFeePercent > 0 || pricing.taxPercent > 0) ? " · " : "",
-													pricing.serviceFeePercent > 0 ? `Layanan +${pricing.serviceFeePercent}%` : "",
-													pricing.serviceFeePercent > 0 && pricing.taxPercent > 0 ? " · " : "",
-													pricing.taxPercent > 0 ? `Pajak +${pricing.taxPercent}%` : ""
-												]
-											})
-										] })
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-xs text-slate-600",
-										children: pkg.description
-									}),
-									pkg.promo_active && pkg.promo_poster_url && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "mt-3 overflow-hidden rounded-lg border border-emerald-200 bg-emerald-50/70 p-2",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-start justify-between gap-3 rounded-xl border border-red-200/70 bg-white p-3",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "mb-1 flex items-center justify-between gap-2",
+											className: "text-xs",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-[10.5px] font-bold text-emerald-800",
-												children: "Poster Promosi Aktif di Header Client"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[10px] font-semibold text-emerald-700",
-												children: (pkg.promo_interval_minutes || 0) > 0 ? (pkg.promo_interval_minutes || 0) >= 60 && (pkg.promo_interval_minutes || 0) % 60 === 0 ? `Tiap ${(pkg.promo_interval_minutes || 0) / 60} jam` : `Tiap ${pkg.promo_interval_minutes} menit` : "Selalu tampil"
+												className: "font-bold text-slate-900",
+												children: "Maintenance Mode (Transaksi Bebas Coin)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "mt-0.5 text-[11px] leading-relaxed text-slate-500",
+												children: "Seluruh transaksi & ekspor client tetap berjalan normal dan bebas potongan coin (0 coin)."
 											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-											src: pkg.promo_poster_url,
-											alt: `Poster ${pkg.name}`,
-											referrerPolicy: "no-referrer",
-											className: "h-12 w-full rounded object-cover"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											role: "switch",
+											"aria-checked": settingsForm.maintenance_mode,
+											onClick: () => setSettingsForm({
+												...settingsForm,
+												maintenance_mode: !settingsForm.maintenance_mode
+											}),
+											className: `relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${settingsForm.maintenance_mode ? "bg-red-600" : "bg-slate-300"}`,
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform ${settingsForm.maintenance_mode ? "translate-x-5" : "translate-x-0.5"}` })
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "mt-3 flex items-center gap-2 text-xs",
-										children: pkg.qr_code_url ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-800",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-												src: pkg.qr_code_url,
-												alt: `QR ${pkg.name}`,
-												referrerPolicy: "no-referrer",
-												className: "h-7 w-7 rounded bg-white object-contain"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "font-semibold",
-												children: "QR Khusus Paket Terpasang"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-start justify-between gap-3 rounded-xl border border-red-200/70 bg-white p-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-xs",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "font-bold text-slate-900",
+												children: "Blokir Client Tidak Terotorisasi"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "mt-0.5 text-[11px] leading-relaxed text-slate-500",
+												children: "Tolak akses bila aplikasi APK/Web dimodifikasi atau tidak mengirim signature resmi."
 											})]
-										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center gap-1.5 text-slate-500",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pkg.package_type === "NEGO" ? "Nego WhatsApp" : "Pakai QR Global / Rekening" })]
-										})
-									})
-								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "mt-4 flex flex-col gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										disabled: savingPkg,
-										onClick: () => handleQuickTogglePromo(pkg),
-										className: `min-h-[38px] w-full rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${pkg.promo_active ? "border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"}`,
-										children: pkg.promo_active ? "Post Promosi: Aktif (Klik Nonaktifkan)" : "Post Promosi: Nonaktif (Klik Aktifkan)"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => {
-											setPkgQrNote("");
-											setPkgPosterNote("");
-											setPkgPosterMeta(null);
-											setServiceFeeInput(pkg.service_fee_percent ? String(pkg.service_fee_percent) : "");
-											setTaxInput(pkg.tax_percent ? String(pkg.tax_percent) : "");
-											setDiscountInput(pkg.discount_percent ? String(pkg.discount_percent) : "");
-											syncPromoIntervalFromMinutes(pkg.promo_interval_minutes);
-											setEditingPkg({
-												...pkg,
-												service_fee_percent: pkg.service_fee_percent ?? 0,
-												tax_percent: pkg.tax_percent ?? 0,
-												discount_percent: pkg.discount_percent ?? 0,
-												promo_active: Boolean(pkg.promo_active),
-												promo_poster_url: pkg.promo_poster_url || "",
-												promo_interval_minutes: pkg.promo_interval_minutes ?? 0,
-												qr_code_url: pkg.qr_code_url || ""
-											});
-										},
-										className: "min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50",
-										children: "Edit Paket, Tarif % & Poster"
-									})]
-								})]
-							}, pkg.id);
-						})
-					})
-				]
-			}),
-			activeTab === "settings" && settingsForm && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-1 gap-6 lg:grid-cols-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					onSubmit: handleSaveSettings,
-					className: "space-y-5 rounded-2xl border border-slate-200 bg-white p-6",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "text-base font-bold text-slate-900",
-							children: "Pembayaran, Kuota & Kill-Switch Keamanan"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-4 sm:grid-cols-2",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "sm:col-span-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											role: "switch",
+											"aria-checked": settingsForm.block_unauthorized_client,
+											onClick: () => setSettingsForm({
+												...settingsForm,
+												block_unauthorized_client: !settingsForm.block_unauthorized_client
+											}),
+											className: `relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${settingsForm.block_unauthorized_client ? "bg-red-600" : "bg-slate-300"}`,
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform ${settingsForm.block_unauthorized_client ? "translate-x-5" : "translate-x-0.5"}` })
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "mb-1 block text-xs font-semibold text-slate-700",
-										children: "Kode Server (Server ID Penghubung Client)"
+										children: "Signature Integritas Resmi Client"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										type: "text",
-										required: true,
-										value: settingsForm.server_code,
+										value: settingsForm.client_app_signature,
 										onChange: (e) => setSettingsForm({
 											...settingsForm,
-											server_code: e.target.value
+											client_app_signature: e.target.value
 										}),
-										className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
-									})]
+										className: "min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-mono"
+									})] })
+								]
+							}),
+							feedback && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								role: "alert",
+								className: `rounded-xl border p-3.5 text-xs font-medium ${feedback.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-red-200 bg-red-50 text-red-900"}`,
+								children: feedback.text
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "submit",
+								disabled: savingSettings,
+								className: "min-h-[46px] w-full rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60",
+								children: savingSettings ? "Menyimpan..." : "Simpan Pengaturan Server"
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-6",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex h-9 w-9 items-center justify-center rounded-xl bg-blue-700 text-white",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-4 w-4" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+										className: "text-base font-bold text-slate-900",
+										children: "Notifikasi Order Android & Ping Harian Supabase"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs text-slate-500",
+										children: "Kontrol izin notifikasi tray Android realtime dan ping harian otomatis untuk mencegah Supabase tertidur."
+									})] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-2.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: handleEnableApkNotifications,
+											className: `inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${notifPerm === "granted" ? "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-4 w-4" }), notifPerm === "granted" ? "Notif APK / Browser Aktif" : "Aktifkan Notif APK / Browser"]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => setSoundEnabled((prev) => !prev),
+											"aria-label": soundEnabled ? "Matikan suara notifikasi" : "Nyalakan suara notifikasi",
+											className: `inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${soundEnabled ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50"}`,
+											children: [soundEnabled ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Volume2, { className: "h-4 w-4 text-emerald-700" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VolumeX, { className: "h-4 w-4 text-slate-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: soundEnabled ? "Suara Peringatan: ON" : "Suara Peringatan: OFF" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											disabled: pingingKeepalive,
+											onClick: async () => {
+												setPingingKeepalive(true);
+												try {
+													const res = await ensureDailyKeepalivePing(true);
+													if (res) {
+														setKeepaliveStatus(res);
+														setFeedback({
+															type: res.ok ? "success" : "error",
+															text: res.detail
+														});
+													}
+												} finally {
+													setPingingKeepalive(false);
+												}
+											},
+											className: "inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-4 w-4 ${pingingKeepalive ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pingingKeepalive ? "Mengirim Ping..." : "Tes Ping Server Sekarang" })]
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-xs text-slate-500",
+									children: [
+										"Mode koneksi: ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-semibold text-slate-700",
+											children: isSupabaseReady() ? "Cloud Supabase Realtime" : "Server Backend Express"
+										}),
+										keepaliveStatus?.checked_at && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+											" ",
+											"· Ping terakhir:",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-mono text-slate-700",
+												children: formatJakartaDateTime(keepaliveStatus.checked_at)
+											})
+										] })
+									]
+								})
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+							onSubmit: handleSaveCredentials,
+							className: "h-fit space-y-4 rounded-2xl border border-slate-200 bg-white p-6",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "h-4 w-4" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+										className: "text-base font-bold text-slate-900",
+										children: "Ubah Username & Password Admin"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs text-slate-500",
+										children: "Wajib memverifikasi password lama sebelum menyimpan hash baru."
+									})] })]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "mb-1 block text-xs font-semibold text-slate-700",
-									children: "No. WhatsApp Admin Server (08...)"
+									children: "Password Lama"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "text",
+									type: "password",
 									required: true,
-									value: settingsForm.admin_wa,
-									onChange: (e) => setSettingsForm({
-										...settingsForm,
-										admin_wa: e.target.value
-									}),
-									className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "mb-1 block text-xs font-semibold text-slate-700",
-									children: "Nama Bank"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "text",
-									required: true,
-									value: settingsForm.bank_name,
-									onChange: (e) => setSettingsForm({
-										...settingsForm,
-										bank_name: e.target.value
-									}),
+									value: oldPassword,
+									onChange: (e) => setOldPassword(e.target.value),
 									className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "mb-1 block text-xs font-semibold text-slate-700",
-									children: "Nomor Rekening"
+									children: "Username Baru"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "text",
 									required: true,
-									value: settingsForm.bank_account_no,
-									onChange: (e) => setSettingsForm({
-										...settingsForm,
-										bank_account_no: e.target.value
-									}),
-									className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "mb-1 block text-xs font-semibold text-slate-700",
-									children: "Atas Nama Rekening"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "text",
-									required: true,
-									value: settingsForm.bank_account_name,
-									onChange: (e) => setSettingsForm({
-										...settingsForm,
-										bank_account_name: e.target.value
-									}),
+									minLength: 3,
+									value: newUsername,
+									onChange: (e) => setNewUsername(e.target.value),
 									className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "mb-1 block text-xs font-semibold text-slate-700",
-									children: "Default Coin Free / Bulan"
+									children: "Password Baru (minimal 6 karakter)"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
-									min: 0,
-									value: settingsForm.default_free_coins,
-									onChange: (e) => setSettingsForm({
-										...settingsForm,
-										default_free_coins: Number(e.target.value)
-									}),
-									className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
+									type: "password",
+									required: true,
+									minLength: 6,
+									value: newPassword,
+									onChange: (e) => setNewPassword(e.target.value),
+									className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
 								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "mb-1 block text-xs font-semibold text-slate-700",
-									children: "Default Coin Cadangan / 3 Bulan"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
-									min: 0,
-									value: settingsForm.default_cadangan_coins,
-									onChange: (e) => setSettingsForm({
-										...settingsForm,
-										default_cadangan_coins: Number(e.target.value)
-									}),
-									className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
-								})] })
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "submit",
+									disabled: savingCreds,
+									className: "min-h-[44px] w-full rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60",
+									children: savingCreds ? "Memperbarui..." : "Perbarui Kredensial Admin"
+								})
 							]
+						})]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: editingPkg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				role: "dialog",
+				"aria-modal": "true",
+				"aria-labelledby": "pkg-modal-title",
+				className: "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4",
+				onClick: (e) => {
+					if (e.target === e.currentTarget && !savingPkg) closePackageModal();
+				},
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.form, {
+					onSubmit: handleSavePackage,
+					initial: {
+						opacity: 0,
+						y: 28,
+						scale: .98
+					},
+					animate: {
+						opacity: 1,
+						y: 0,
+						scale: 1
+					},
+					exit: {
+						opacity: 0,
+						y: 20,
+						scale: .98
+					},
+					transition: {
+						duration: .18,
+						ease: [
+							.16,
+							1,
+							.3,
+							1
+						]
+					},
+					className: "flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5 sm:px-6 sm:py-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									id: "pkg-modal-title",
+									className: "truncate text-base font-bold text-slate-900",
+									children: editingPkg.name ? `Edit Paket · ${editingPkg.name}` : "Tambah Paket Baru"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "truncate text-xs text-slate-500",
+									children: "Kelola info paket, poster promosi header, dan QR Code dalam satu jendela."
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: savingPkg,
+								onClick: closePackageModal,
+								"aria-label": "Tutup jendela edit paket",
+								className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "border-b border-slate-200 bg-slate-50/70 px-5 py-2.5 sm:px-6",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-3 gap-1 rounded-xl bg-slate-200/70 p-1",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setPkgModalTab("details"),
+										className: `flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${pkgModalTab === "details" ? "bg-white text-blue-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Package, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Detail & Harga" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setPkgModalTab("promo"),
+										className: `flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${pkgModalTab === "promo" ? "bg-white text-blue-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Megaphone, { className: "h-3.5 w-3.5 shrink-0" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Poster Promo" }),
+											editingPkg.promo_active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"aria-hidden": "true",
+												className: "h-1.5 w-1.5 rounded-full bg-emerald-600"
+											})
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setPkgModalTab("qr"),
+										className: `flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${pkgModalTab === "qr" ? "bg-white text-blue-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-3.5 w-3.5 shrink-0" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "QR Paket" }),
+											editingPkg.qr_code_url && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"aria-hidden": "true",
+												className: "h-1.5 w-1.5 rounded-full bg-blue-600"
+											})
+										]
+									})
+								]
+							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4",
+							className: "flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs font-bold text-slate-900",
-										children: "QR Code Cadangan Global (Maks 300 KB)"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs text-slate-500",
-										children: "Dipakai jika paket tidak memiliki QR Code khusus."
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										className: "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 whitespace-nowrap",
+								pkgModalTab === "details" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-4",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "mb-1.5 block text-xs font-semibold text-slate-700",
+											children: "Tipe Paket"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1",
+											children: [
+												{
+													id: "COIN",
+													label: "Coin Reguler"
+												},
+												{
+													id: "UNLIMITED",
+													label: "Unlimited"
+												},
+												{
+													id: "NEGO",
+													label: "Nego WA"
+												}
+											].map((opt) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => setEditingPkg({
+													...editingPkg,
+													package_type: opt.id
+												}),
+												className: `min-h-[38px] rounded-lg px-2 text-xs font-semibold transition-colors whitespace-nowrap ${editingPkg.package_type === opt.id ? "bg-blue-700 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
+												children: opt.label
+											}, opt.id))
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "grid grid-cols-1 gap-3.5 sm:grid-cols-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: editingPkg.package_type === "NEGO" ? "sm:col-span-2" : "",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+													className: "mb-1 block text-xs font-semibold text-slate-700",
+													children: "Nama Paket"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "text",
+													required: true,
+													placeholder: "Contoh: Paket Hemat 500 Coin",
+													value: editingPkg.name,
+													onChange: (e) => setEditingPkg({
+														...editingPkg,
+														name: e.target.value
+													}),
+													className: "min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15"
+												})]
+											}), editingPkg.package_type !== "NEGO" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "mb-1 block text-xs font-semibold text-slate-700",
+												children: editingPkg.package_type === "COIN" ? "Jumlah Coin" : "Durasi (Bulan)"
+											}), editingPkg.package_type === "COIN" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 0,
+												value: editingPkg.coin_amount,
+												onChange: (e) => setEditingPkg({
+													...editingPkg,
+													coin_amount: Number(e.target.value)
+												}),
+												className: "min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15"
+											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 1,
+												value: editingPkg.duration_months,
+												onChange: (e) => setEditingPkg({
+													...editingPkg,
+													duration_months: Number(e.target.value)
+												}),
+												className: "min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15"
+											})] })]
+										}),
+										editingPkg.package_type === "NEGO" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "rounded-xl border border-blue-200 bg-blue-50/60 p-3.5 text-xs text-blue-950",
+											children: [
+												"Paket tipe ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Nego WA" }),
+												" langsung menghubungkan Client ke WhatsApp Admin Server tanpa kalkulasi harga otomatis atau QR Code."
+											]
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "mb-1 block text-xs font-semibold text-slate-700",
+												children: "Harga Dasar (Rp)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 0,
+												value: editingPkg.price_idr,
+												onChange: (e) => setEditingPkg({
+													...editingPkg,
+													price_idr: Number(e.target.value)
+												}),
+												className: "min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono font-bold focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "grid grid-cols-3 gap-2.5",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+														className: "mb-1 block text-[11px] font-semibold text-slate-700",
+														children: "Diskon (%)"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+														type: "number",
+														min: 0,
+														max: 100,
+														step: "0.1",
+														placeholder: "0%",
+														value: discountInput,
+														onChange: (e) => {
+															const raw = e.target.value;
+															setDiscountInput(raw);
+															const parsed = raw.trim() === "" ? 0 : Math.min(Math.max(Number(raw) || 0, 0), 100);
+															setEditingPkg({
+																...editingPkg,
+																discount_percent: parsed
+															});
+														},
+														className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-mono placeholder:text-slate-400 focus:border-blue-700 focus:outline-none"
+													})] }),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+														className: "mb-1 block text-[11px] font-semibold text-slate-700",
+														children: "Layanan (%)"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+														type: "number",
+														min: 0,
+														max: 100,
+														step: "0.1",
+														placeholder: "0%",
+														value: serviceFeeInput,
+														onChange: (e) => {
+															const raw = e.target.value;
+															setServiceFeeInput(raw);
+															const parsed = raw.trim() === "" ? 0 : Math.min(Math.max(Number(raw) || 0, 0), 100);
+															setEditingPkg({
+																...editingPkg,
+																service_fee_percent: parsed
+															});
+														},
+														className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-mono placeholder:text-slate-400 focus:border-blue-700 focus:outline-none"
+													})] }),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+														className: "mb-1 block text-[11px] font-semibold text-slate-700",
+														children: "Pajak (%)"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+														type: "number",
+														min: 0,
+														max: 100,
+														step: "0.1",
+														placeholder: "0%",
+														value: taxInput,
+														onChange: (e) => {
+															const raw = e.target.value;
+															setTaxInput(raw);
+															const parsed = raw.trim() === "" ? 0 : Math.min(Math.max(Number(raw) || 0, 0), 100);
+															setEditingPkg({
+																...editingPkg,
+																tax_percent: parsed
+															});
+														},
+														className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-mono placeholder:text-slate-400 focus:border-blue-700 focus:outline-none"
+													})] })
+												]
+											}),
+											(() => {
+												const pricing = computePackagePricing(editingPkg);
+												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-[11px] text-slate-600",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+														"Dasar ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+															className: "font-mono text-slate-900",
+															children: formatIDR(pricing.basePrice)
+														}),
+														pricing.discountPercent > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+															" · ",
+															"Diskon ",
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+																className: "font-mono text-emerald-700",
+																children: ["-", formatIDR(pricing.discountAmount)]
+															})
+														] }),
+														pricing.serviceFeePercent > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+															" · ",
+															"Layanan ",
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+																className: "font-mono text-slate-900",
+																children: ["+", formatIDR(pricing.serviceFeeAmount)]
+															})
+														] }),
+														pricing.taxPercent > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+															" · ",
+															"Pajak ",
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+																className: "font-mono text-slate-900",
+																children: ["+", formatIDR(pricing.taxAmount)]
+															})
+														] })
+													] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-mono text-xs font-extrabold text-blue-700",
+														children: formatIDR(pricing.finalPrice)
+													})]
+												});
+											})()
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "mb-1 block text-xs font-semibold text-slate-700",
+											children: "Deskripsi Singkat"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "text",
+											placeholder: "Keterangan manfaat paket untuk ditampilkan di Pusat Coin",
+											value: editingPkg.description,
+											onChange: (e) => setEditingPkg({
+												...editingPkg,
+												description: e.target.value
+											}),
+											className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm focus:border-blue-700 focus:outline-none"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3.5 py-3",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs font-bold text-slate-900",
+												children: "Tampilkan Paket di Pusat Coin"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[11px] text-slate-500",
+												children: "Jika dimatikan, paket disembunyikan dari halaman pembelian Client."
+											})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												role: "switch",
+												"aria-checked": editingPkg.is_active,
+												onClick: () => setEditingPkg({
+													...editingPkg,
+													is_active: !editingPkg.is_active
+												}),
+												className: `relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${editingPkg.is_active ? "bg-blue-700" : "bg-slate-300"}`,
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform ${editingPkg.is_active ? "translate-x-5" : "translate-x-0.5"}` })
+											})]
+										})
+									]
+								}),
+								pkgModalTab === "promo" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs font-bold text-slate-900",
+											children: "Aktifkan Poster Promosi Header Client"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[11px] text-slate-500",
+											children: "Poster berjalan dari kanan ke kiri di header notifikasi Client & mengarah ke paket ini saat diklik."
+										})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											role: "switch",
+											"aria-checked": Boolean(editingPkg.promo_active),
+											onClick: () => setEditingPkg({
+												...editingPkg,
+												promo_active: !editingPkg.promo_active
+											}),
+											className: `relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${editingPkg.promo_active ? "bg-emerald-600" : "bg-slate-300"}`,
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform ${editingPkg.promo_active ? "translate-x-5" : "translate-x-0.5"}` })
+										})]
+									}), editingPkg.promo_active ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4 space-y-3",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "h-3.5 w-3.5" }),
-											"Unggah QR",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												type: "file",
-												accept: "image/*",
-												onChange: handleQrUpload,
-												className: "hidden"
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "text-xs font-bold text-slate-900",
+													children: "Gambar Poster Promosi"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+													className: "text-[11px] text-slate-500",
+													children: [
+														"Ideal: ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+															className: "text-slate-700",
+															children: "1200 × 300 px"
+														}),
+														" (4:1), otomatis dikompresi maks 380 KB."
+													]
+												})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+													className: "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "h-3.5 w-3.5" }),
+														editingPkg.promo_poster_url ? "Ganti Poster" : "Unggah Poster",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+															type: "file",
+															accept: "image/*",
+															onChange: handlePackagePosterUpload,
+															className: "hidden"
+														})
+													]
+												})]
+											}),
+											pkgPosterNote && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs font-medium text-emerald-700",
+												children: pkgPosterNote
+											}),
+											editingPkg.promo_poster_url ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "space-y-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+													src: editingPkg.promo_poster_url,
+													alt: `Poster Promosi ${editingPkg.name}`,
+													referrerPolicy: "no-referrer",
+													onLoad: (e) => {
+														const w = e.currentTarget.naturalWidth;
+														const h = e.currentTarget.naturalHeight;
+														const url = editingPkg.promo_poster_url || "";
+														const approxKb = url.startsWith("data:") ? Math.round(url.length * 3 / 4 / 1024) : 0;
+														if (w > 0 && h > 0) setPkgPosterMeta((prev) => prev && prev.width === w && prev.height === h ? prev : {
+															width: w,
+															height: h,
+															sizeKb: approxKb || prev?.sizeKb || 0
+														});
+													},
+													className: "h-24 w-full rounded-xl border border-slate-200 bg-white object-cover"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between gap-2 text-[11px]",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-mono font-semibold text-slate-600",
+														children: pkgPosterMeta ? `${pkgPosterMeta.width} × ${pkgPosterMeta.height} px${pkgPosterMeta.sizeKb > 0 ? ` · ${pkgPosterMeta.sizeKb} KB` : ""}` : "Poster siap ditampilkan"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														onClick: () => {
+															setEditingPkg({
+																...editingPkg,
+																promo_poster_url: ""
+															});
+															setPkgPosterNote("");
+															setPkgPosterMeta(null);
+														},
+														className: "inline-flex items-center gap-1 font-semibold text-red-700 hover:underline",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3 w-3" }), "Hapus Poster"]
+													})]
+												})]
+											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-center text-xs font-medium text-amber-700 py-2",
+												children: "Belum ada poster terpasang. Pilih gambar poster di atas."
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-2.5 rounded-xl border border-slate-200 p-3.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block text-xs font-bold text-slate-900",
+												children: "Jadwal Kemunculan di Header Client"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "flex flex-wrap gap-1.5",
+												children: [
+													{
+														label: "Selalu Tampil",
+														mins: 0
+													},
+													{
+														label: "Tiap 15 Menit",
+														mins: 15
+													},
+													{
+														label: "Tiap 30 Menit",
+														mins: 30
+													},
+													{
+														label: "Tiap 1 Jam",
+														mins: 60
+													}
+												].map((preset) => {
+													const active = (editingPkg.promo_interval_minutes || 0) === preset.mins;
+													return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => {
+															syncPromoIntervalFromMinutes(preset.mins);
+															setEditingPkg({
+																...editingPkg,
+																promo_interval_minutes: preset.mins
+															});
+														},
+														className: `min-h-[34px] rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${active ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
+														children: preset.label
+													}, preset.mins);
+												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-2 pt-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "number",
+													min: 0,
+													max: 10080,
+													placeholder: "Kustom (0 = selalu)",
+													value: promoIntervalInput,
+													onChange: (e) => {
+														const raw = e.target.value;
+														setPromoIntervalInput(raw);
+														const num = raw.trim() === "" ? 0 : Math.max(Math.trunc(Number(raw) || 0), 0);
+														const mins = promoIntervalUnit === "HOURS" ? num * 60 : num;
+														setEditingPkg({
+															...editingPkg,
+															promo_interval_minutes: mins
+														});
+													},
+													className: "min-h-[40px] flex-1 rounded-xl border border-slate-300 bg-white px-3 text-xs font-mono text-slate-900 placeholder:text-slate-400"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+													value: promoIntervalUnit,
+													onChange: (e) => {
+														const nextUnit = e.target.value;
+														setPromoIntervalUnit(nextUnit);
+														const num = promoIntervalInput.trim() === "" ? 0 : Math.max(Math.trunc(Number(promoIntervalInput) || 0), 0);
+														const mins = nextUnit === "HOURS" ? num * 60 : num;
+														setEditingPkg({
+															...editingPkg,
+															promo_interval_minutes: mins
+														});
+													},
+													className: "min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "MINUTES",
+														children: "Menit Sekali"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "HOURS",
+														children: "Jam Sekali"
+													})]
+												})]
+											})
+										]
+									})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "rounded-2xl border border-dashed border-slate-200 py-8 text-center",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "mx-auto h-6 w-6 text-slate-300" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "mt-2 text-xs font-semibold text-slate-700",
+												children: "Post Promosi Sedang Nonaktif"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "mt-0.5 text-[11px] text-slate-500",
+												children: "Nyalakan saklar di atas untuk mengunggah poster banner promosi."
 											})
 										]
 									})]
 								}),
-								qrSizeNote && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs font-medium text-emerald-700",
-									children: qrSizeNote
-								}),
-								settingsForm.qr_code_url && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-4",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-										src: settingsForm.qr_code_url,
-										alt: "Preview QR Global",
-										referrerPolicy: "no-referrer",
-										className: "h-24 w-24 rounded-lg border border-slate-200 bg-white object-contain p-1"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => {
-											setSettingsForm({
-												...settingsForm,
-												qr_code_url: ""
-											});
-											setQrSizeNote("");
-										},
-										className: "text-xs font-semibold text-red-700 hover:underline",
-										children: "Hapus QR Global"
-									})]
+								pkgModalTab === "qr" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "space-y-4",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-5 text-center space-y-3",
+										children: [editingPkg.qr_code_url ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-col items-center gap-3",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+												src: editingPkg.qr_code_url,
+												alt: `QR ${editingPkg.name}`,
+												referrerPolicy: "no-referrer",
+												className: "h-44 w-44 rounded-2xl border border-slate-200 bg-white object-contain p-2 shadow-xs"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-wrap items-center justify-center gap-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+													className: "inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "h-3.5 w-3.5" }),
+														"Ganti QR Paket",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+															type: "file",
+															accept: "image/*",
+															onChange: handlePackageQrUpload,
+															className: "hidden"
+														})
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => {
+														setEditingPkg({
+															...editingPkg,
+															qr_code_url: ""
+														});
+														setPkgQrNote("");
+													},
+													className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-red-200 bg-white px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-50",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), "Hapus QR"]
+												})]
+											})]
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-col items-center gap-3 py-2",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-6 w-6" })
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+													className: "text-xs font-bold text-slate-900",
+													children: [
+														"QR Code Khusus Paket (",
+														formatIDR(computePackagePricing(editingPkg).finalPrice),
+														")"
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "mt-1 max-w-sm text-[11px] text-slate-500",
+													children: "Otomatis dikompresi maks 300 KB. Jika kosong, sistem otomatis memakai QR Global dari Pengaturan Server."
+												})] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+													className: "inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl bg-blue-700 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-800",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "h-3.5 w-3.5" }),
+														"Unggah QR Khusus Paket",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+															type: "file",
+															accept: "image/*",
+															onChange: handlePackageQrUpload,
+															className: "hidden"
+														})
+													]
+												})
+											]
+										}), pkgQrNote && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs font-medium text-emerald-700",
+											children: pkgQrNote
+										})]
+									})
 								})
 							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-3 rounded-xl border border-red-200 bg-red-50/50 p-4",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-2 text-xs font-bold text-red-900",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "h-4 w-4" }), "Saklar Keamanan & Perlindungan Kode (Kill-Switch)"]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: "flex cursor-pointer items-start gap-3 text-xs text-slate-800",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "checkbox",
-										checked: settingsForm.maintenance_mode,
-										onChange: (e) => setSettingsForm({
-											...settingsForm,
-											maintenance_mode: e.target.checked
-										}),
-										className: "mt-0.5 h-4 w-4 rounded border-slate-300 text-red-600"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "block text-slate-900",
-										children: "Aktifkan Maintenance Mode (Global Kill-Switch — Transaksi Client Dibebaskan)"
-									}), "Selama maintenance berlangsung, seluruh transaksi & ekspor client tetap berjalan tanpa hambatan dan bebas potongan coin (0 coin)."] })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: "flex cursor-pointer items-start gap-3 text-xs text-slate-800",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "checkbox",
-										checked: settingsForm.block_unauthorized_client,
-										onChange: (e) => setSettingsForm({
-											...settingsForm,
-											block_unauthorized_client: e.target.checked
-										}),
-										className: "mt-0.5 h-4 w-4 rounded border-slate-300 text-red-600"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "block text-slate-900",
-										children: "Blokir Client Tidak Terotorisasi (Cek Signature)"
-									}), "Tolak akses jika aplikasi APK/Web dimodifikasi atau tidak mengirim signature yang cocok."] })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "mb-1 block text-xs font-semibold text-slate-700",
-									children: "Signature Integritas Resmi Client"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "text",
-									value: settingsForm.client_app_signature,
-									onChange: (e) => setSettingsForm({
-										...settingsForm,
-										client_app_signature: e.target.value
-									}),
-									className: "min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-mono"
-								})] })
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "submit",
-							disabled: savingSettings,
-							className: "min-h-[46px] w-full rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60",
-							children: savingSettings ? "Menyimpan..." : "Simpan Pengaturan Server"
+							className: "space-y-3 border-t border-slate-200 bg-slate-50/90 px-5 py-3.5 sm:px-6",
+							children: [feedback && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								role: "alert",
+								className: `rounded-xl border px-3.5 py-2.5 text-xs font-medium ${feedback.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-red-200 bg-red-50 text-red-900"}`,
+								children: feedback.text
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[10.5px] font-semibold uppercase tracking-wide text-slate-400",
+										children: "Total Akhir"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "truncate font-mono text-sm font-extrabold tabular-nums text-blue-700",
+										children: editingPkg.package_type === "NEGO" ? "Nego WA" : formatIDR(computePackagePricing(editingPkg).finalPrice)
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2 shrink-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: savingPkg,
+										onClick: closePackageModal,
+										className: "min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100",
+										children: "Batal"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "submit",
+										disabled: savingPkg,
+										className: "inline-flex min-h-[42px] items-center justify-center rounded-xl bg-blue-700 px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-800 disabled:opacity-60",
+										children: savingPkg ? "Menyimpan..." : "Simpan Paket"
+									})]
+								})]
+							})]
 						})
 					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-6",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex h-9 w-9 items-center justify-center rounded-xl bg-blue-700 text-white",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-4 w-4" })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-base font-bold text-slate-900",
-									children: "Notifikasi Order Android & Ping Harian Supabase"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-slate-500",
-									children: "Kontrol izin notifikasi tray Android realtime dan ping harian otomatis untuk mencegah Supabase tertidur."
-								})] })]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-2.5",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: handleEnableApkNotifications,
-										className: `inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${notifPerm === "granted" ? "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-4 w-4" }), notifPerm === "granted" ? "Notif APK / Browser Aktif" : "Aktifkan Notif APK / Browser"]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => setSoundEnabled((prev) => !prev),
-										"aria-label": soundEnabled ? "Matikan suara notifikasi" : "Nyalakan suara notifikasi",
-										className: `inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${soundEnabled ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50"}`,
-										children: [soundEnabled ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Volume2, { className: "h-4 w-4 text-emerald-700" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VolumeX, { className: "h-4 w-4 text-slate-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: soundEnabled ? "Suara Peringatan: ON" : "Suara Peringatan: OFF" })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										disabled: pingingKeepalive,
-										onClick: async () => {
-											setPingingKeepalive(true);
-											try {
-												const res = await ensureDailyKeepalivePing(true);
-												if (res) {
-													setKeepaliveStatus(res);
-													setFeedback({
-														type: res.ok ? "success" : "error",
-														text: res.detail
-													});
-												}
-											} finally {
-												setPingingKeepalive(false);
-											}
-										},
-										className: "inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 whitespace-nowrap",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-4 w-4 ${pingingKeepalive ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pingingKeepalive ? "Mengirim Ping..." : "Tes Ping Server Sekarang" })]
-									})
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								className: "text-xs text-slate-500",
-								children: [
-									"Mode koneksi: ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold text-slate-700",
-										children: isSupabaseReady() ? "Cloud Supabase Realtime" : "Server Backend Express"
-									}),
-									keepaliveStatus?.checked_at && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-										" ",
-										"· Ping terakhir:",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-mono text-slate-700",
-											children: formatJakartaDateTime(keepaliveStatus.checked_at)
-										})
-									] })
-								]
-							})
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-						onSubmit: handleSaveCredentials,
-						className: "h-fit space-y-4 rounded-2xl border border-slate-200 bg-white p-6",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "h-4 w-4" })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-base font-bold text-slate-900",
-									children: "Ubah Username & Password Admin"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-slate-500",
-									children: "Wajib memverifikasi password lama sebelum menyimpan hash baru."
-								})] })]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block text-xs font-semibold text-slate-700",
-								children: "Password Lama"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "password",
-								required: true,
-								value: oldPassword,
-								onChange: (e) => setOldPassword(e.target.value),
-								className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block text-xs font-semibold text-slate-700",
-								children: "Username Baru"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								required: true,
-								minLength: 3,
-								value: newUsername,
-								onChange: (e) => setNewUsername(e.target.value),
-								className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block text-xs font-semibold text-slate-700",
-								children: "Password Baru (minimal 6 karakter)"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "password",
-								required: true,
-								minLength: 6,
-								value: newPassword,
-								onChange: (e) => setNewPassword(e.target.value),
-								className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm"
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "submit",
-								disabled: savingCreds,
-								className: "min-h-[44px] w-full rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60",
-								children: savingCreds ? "Memperbarui..." : "Perbarui Kredensial Admin"
-							})
-						]
-					})]
-				})]
-			}),
+				})
+			}) }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: popupOrder && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				role: "dialog",
 				"aria-modal": "true",
@@ -10010,35 +10672,31 @@ var ClientPromoBanner = ({ onSelectPromoPackage }) => {
 		setTick((t) => t + 1);
 	};
 	if (visiblePackages.length === 0) return null;
-	const baseSequence = [];
-	const minItems = 6;
-	while (baseSequence.length < minItems) baseSequence.push(...visiblePackages);
-	const marqueeItems = [...baseSequence, ...baseSequence];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		role: "region",
 		"aria-label": "Notifikasi Poster Promosi Paket",
-		className: "promo-marquee-container relative w-full overflow-hidden border-t border-slate-200 bg-slate-900 py-1.5",
+		className: "promo-marquee-container relative w-full overflow-hidden border-t border-slate-200/70 bg-transparent py-1.5",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "promo-marquee-track items-center gap-3 px-2",
-			children: marqueeItems.map((pkg, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			className: "promo-marquee-track gap-6",
+			children: visiblePackages.map((pkg) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 				type: "button",
 				onClick: () => onSelectPromoPackage(pkg),
 				title: `Klik untuk beli ${pkg.name}`,
 				"aria-label": `Promosi ${pkg.name} - Klik untuk menuju pembelian paket`,
-				className: "group relative shrink-0 overflow-hidden rounded-lg ring-1 ring-white/20 transition-transform hover:scale-[1.03] focus:outline-none focus:ring-2 focus:ring-blue-400",
+				className: "group relative shrink-0 overflow-hidden rounded-lg bg-transparent ring-1 ring-slate-200/80 transition-transform hover:scale-[1.03] focus:outline-none focus:ring-2 focus:ring-blue-500",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 					src: pkg.promo_poster_url,
 					alt: `Poster Promosi ${pkg.name}`,
 					referrerPolicy: "no-referrer",
 					className: "block h-11 w-auto max-w-[240px] object-cover sm:h-12 sm:max-w-[280px]"
 				})
-			}, `${pkg.id}-${idx}`))
+			}, pkg.id))
 		}), hasOnlyTimedPromos && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 			type: "button",
 			onClick: handleDismissTimedPromos,
 			"aria-label": "Tutup sementara banner promosi",
 			title: "Tutup sementara hingga jadwal berikutnya",
-			className: "absolute right-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/80 text-white/90 ring-1 ring-white/25 hover:bg-slate-800",
+			className: "absolute right-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-700 ring-1 ring-slate-300 shadow-xs hover:bg-slate-100",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
 		})]
 	});
@@ -10945,18 +11603,28 @@ var SupabaseConnectView = ({ onContinueToLogin, disconnectNotice = null, continu
 										})]
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-2 shrink-0",
-									children: [statusInfo?.source === "runtime" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => void handleDisconnect(),
-										className: "min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50",
-										children: "Putus"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: onContinueToLogin,
-										className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: continueLabel }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "h-4 w-4" })]
-									})]
+									className: "flex flex-wrap items-center gap-2 shrink-0",
+									children: [
+										connectSessionId && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: handleInstallSchema,
+											disabled: installingSchema,
+											className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60 whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: `h-3.5 w-3.5 ${installingSchema ? "animate-pulse" : ""}` }), installingSchema ? "Memperbarui Skema..." : "Perbarui Skema"]
+										}),
+										statusInfo?.source === "runtime" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => void handleDisconnect(),
+											className: "min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50",
+											children: "Putus"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: onContinueToLogin,
+											className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: continueLabel }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "h-4 w-4" })]
+										})
+									]
 								})]
 							})
 						}),
@@ -11055,9 +11723,9 @@ var SupabaseConnectView = ({ onContinueToLogin, disconnectNotice = null, continu
 	});
 };
 // src/App.tsx
-var ClientDashboardView = (0, import_react.lazy)(() => __vitePreload(() => import("./DCX3zZ8v.js").then((m) => ({ default: m.ClientDashboardView })), __vite__mapDeps([0,1,2,3,4])));
-var PusatCoinView = (0, import_react.lazy)(() => __vitePreload(() => import("./QOU9Wz8X.js").then((m) => ({ default: m.PusatCoinView })), __vite__mapDeps([5,1,2,3,4])));
-var DocumentationView = (0, import_react.lazy)(() => __vitePreload(() => import("./BzWnIOcj.js").then((m) => ({ default: m.DocumentationView })), __vite__mapDeps([6,1,2])));
+var ClientDashboardView = (0, import_react.lazy)(() => __vitePreload(() => import("./V0lJd-pe.js").then((m) => ({ default: m.ClientDashboardView })), __vite__mapDeps([0,1,2,3,4])));
+var PusatCoinView = (0, import_react.lazy)(() => __vitePreload(() => import("./D4UfGv4S.js").then((m) => ({ default: m.PusatCoinView })), __vite__mapDeps([5,1,4,2,3])));
+var DocumentationView = (0, import_react.lazy)(() => __vitePreload(() => import("./CzaYZnM1.js").then((m) => ({ default: m.DocumentationView })), __vite__mapDeps([6,1,2])));
 var ADMIN_SESSION_STORAGE_KEY = "cs_admin_session_v1";
 var ACTIVE_ROUTE_STORAGE_KEY = "cs_active_route_v1";
 var ACTIVE_ADMIN_TAB_STORAGE_KEY = "cs_active_admin_tab_v1";
@@ -11121,6 +11789,7 @@ function App() {
 	const [isOnline, setIsOnline] = (0, import_react.useState)(typeof navigator !== "undefined" ? navigator.onLine : true);
 	const showingConnectScreen = forceSupabaseConnect || !adminSession && unauthView === "connect";
 	const showingConnectScreenRef = (0, import_react.useRef)(showingConnectScreen);
+	const checkingConnRef = (0, import_react.useRef)(false);
 	(0, import_react.useEffect)(() => {
 		showingConnectScreenRef.current = showingConnectScreen;
 	}, [showingConnectScreen]);
@@ -11133,14 +11802,24 @@ function App() {
 			return;
 		}
 		if (showingConnectScreenRef.current && !allowNoticeUpdateWhileOnConnect) return;
-		const ping = await pingServerKeepalive();
-		if (!ping.ok) {
-			setDbDisconnectNotice(ping.detail || "Koneksi ke database Supabase terputus. Silakan hubungkan kembali.");
-			setForceSupabaseConnect(true);
-			setMobileDrawerOpen(false);
-		} else {
-			setDbDisconnectNotice(null);
-			ensureDailyKeepalivePing(false);
+		if (checkingConnRef.current) return;
+		checkingConnRef.current = true;
+		try {
+			let ping = await pingServerKeepalive();
+			if (!ping.ok && (typeof navigator === "undefined" || navigator.onLine)) {
+				await new Promise((r) => window.setTimeout(r, 1200));
+				ping = await pingServerKeepalive();
+			}
+			if (!ping.ok) {
+				setDbDisconnectNotice(ping.detail || "Koneksi ke database Supabase terputus. Silakan hubungkan kembali.");
+				setForceSupabaseConnect(true);
+				setMobileDrawerOpen(false);
+			} else {
+				setDbDisconnectNotice(null);
+				ensureDailyKeepalivePing(false);
+			}
+		} finally {
+			checkingConnRef.current = false;
 		}
 	}, []);
 	(0, import_react.useEffect)(() => {
@@ -11177,6 +11856,11 @@ function App() {
 			setForceSupabaseConnect(true);
 			setMobileDrawerOpen(false);
 		});
+		const unsubSupabaseCfg = subscribeSupabaseConfigChange(() => {
+			if (disposed) return;
+			const currentSaved = readSavedAdminSession();
+			setAdminSession(currentSaved);
+		});
 		const goOnline = () => {
 			setIsOnline(true);
 			checkDatabaseConnection(true);
@@ -11191,7 +11875,7 @@ function App() {
 			checkDatabaseConnection();
 		};
 		const handleVisibilityChange = () => {
-			if (document.visibilityState === "hidden") clearAppCaches({ preserveNavigation: !isCapacitorNative() });
+			if (document.visibilityState === "hidden") clearAppCaches({ preserveNavigation: true });
 			else if (document.visibilityState === "visible") checkDatabaseConnection();
 		};
 		const handleCloseCacheClear = () => {
@@ -11209,7 +11893,7 @@ function App() {
 		}, 3e4);
 		let capAppHandle = null;
 		if (isCapacitorNative()) App$1.addListener("appStateChange", ({ isActive }) => {
-			if (!isActive) clearAppCaches({ preserveNavigation: false });
+			if (!isActive) clearAppCaches({ preserveNavigation: true });
 			else {
 				completePendingCacheSweep();
 				checkDatabaseConnection();
@@ -11221,6 +11905,7 @@ function App() {
 		return () => {
 			disposed = true;
 			unsubDbDisconnect();
+			unsubSupabaseCfg();
 			window.removeEventListener("online", goOnline);
 			window.removeEventListener("offline", goOffline);
 			window.removeEventListener("focus", handleWindowFocus);
@@ -11610,6 +12295,7 @@ function App() {
 											if (!s || typeof s.token !== "string" || s.token.length < 16) return;
 											try {
 												localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify(s));
+												recordAdminSessionTarget();
 											} catch {}
 											setForceSupabaseConnect(false);
 											setDbDisconnectNotice(null);

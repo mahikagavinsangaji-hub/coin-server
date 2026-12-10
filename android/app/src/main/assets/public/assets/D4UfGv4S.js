@@ -1,7 +1,8 @@
 import { a as __toESM } from "./IU03mCrw.js";
-import { D as MessageCircle, E as QrCode, I as CircleCheck, L as Check, M as Download, P as Copy, S as Sparkles, T as RefreshCw, a as formatWhatsAppDisplay, f as getClientStatus, i as formatJakartaDateTime, j as ExternalLink, l as createClientOrder, m as subscribeClientCloudSync, n as buildWhatsAppLink, o as normalizeWhatsApp, p as readClientCloudSnapshot, r as formatIDR, s as openExternalWhatsApp, t as computePackagePricing, u as fetchActivePackages, w as ShoppingBag } from "./Cix2FJmn.js";
+import { D as MessageCircle, E as QrCode, I as CircleCheck, L as Check, M as Download, P as Copy, S as Sparkles, T as RefreshCw, a as formatWhatsAppDisplay, b as X, f as getClientStatus, i as formatJakartaDateTime, j as ExternalLink, l as createClientOrder, m as subscribeClientCloudSync, n as buildWhatsAppLink, o as normalizeWhatsApp, p as readClientCloudSnapshot, r as formatIDR, s as openExternalWhatsApp, t as computePackagePricing, u as fetchActivePackages, v as AnimatePresence, w as ShoppingBag } from "./Cl53WV68.js";
+import { t as motion } from "./HzhJjcRS.js";
 import { r as require_react, t as require_jsx_runtime } from "./C-nO3EKH.js";
-import { i as recordTrackedPendingOrder, n as buildNoticeFromSyncPayload, r as detectNewlyApprovedOrder, t as PurchaseApprovedToast } from "./DHmA3ytV.js";
+import { i as recordTrackedPendingOrder, n as buildNoticeFromSyncPayload, r as detectNewlyApprovedOrder, t as PurchaseApprovedToast } from "./DefP3c5t.js";
 // src/components/PusatCoinView.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
@@ -242,185 +243,228 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlighte
 				className: "rounded-xl border border-red-200 bg-red-50 p-4 text-xs font-medium text-red-900",
 				children: errorMsg
 			}),
-			createdOrder && payment && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "rounded-2xl border border-blue-300 bg-white p-6 shadow-sm",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-xs font-semibold text-blue-700",
-							children: "Order Berhasil Dibuat (Berlaku 24 Jam)"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "mt-0.5 font-mono text-xl font-bold text-slate-900",
-							children: createdOrder.order_code
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "text-xs text-slate-500",
-							children: [
-								"Akun HP/WA: ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "font-mono",
-									children: formatWhatsAppDisplay(createdOrder.no_wa)
-								}),
-								" · Paket:",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: createdOrder.package_name }),
-								" · Nominal:",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "font-mono text-blue-700",
-									children: formatIDR(createdOrder.amount_idr)
-								})
-							]
-						})
-					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => handleCopy("order", createdOrder.order_code),
-						className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0",
-						children: [copiedKey === "order" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3.5 w-3.5 text-emerald-700" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3.5 w-3.5" }), "Salin Kode Order"]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mt-5 grid grid-cols-1 gap-6 md:grid-cols-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-								className: "text-xs font-bold text-slate-900",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: createdOrder && payment && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				role: "dialog",
+				"aria-modal": "true",
+				"aria-labelledby": "checkout-order-title",
+				className: "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4",
+				onClick: (e) => {
+					if (e.target === e.currentTarget) setCreatedOrder(null);
+				},
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
+					initial: {
+						opacity: 0,
+						y: 24,
+						scale: .98
+					},
+					animate: {
+						opacity: 1,
+						y: 0,
+						scale: 1
+					},
+					exit: {
+						opacity: 0,
+						y: 16,
+						scale: .98
+					},
+					transition: {
+						duration: .18,
+						ease: [
+							.16,
+							1,
+							.3,
+							1
+						]
+					},
+					className: "flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
 								children: [
-									"2. Scan QR Code / Transfer (",
-									formatIDR(createdOrder.amount_idr),
-									")"
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-1.5 text-xs",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-slate-600",
-										children: ["Bank: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "text-slate-900",
-											children: payment.bank_name
-										})]
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] font-bold uppercase tracking-wide text-blue-700",
+										children: "Order Dibuat · Berlaku 24 Jam"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "text-slate-600",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+										id: "checkout-order-title",
+										className: "mt-0.5 font-mono text-xl font-extrabold text-slate-900",
+										children: createdOrder.order_code
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "mt-0.5 text-xs text-slate-500",
+										children: [
+											"HP/WA: ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+												className: "font-mono text-slate-800",
+												children: formatWhatsAppDisplay(createdOrder.no_wa)
+											}),
+											" ·",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: createdOrder.package_name }),
+											" ·",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+												className: "font-mono text-blue-700",
+												children: formatIDR(createdOrder.amount_idr)
+											})
+										]
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-1.5 shrink-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => handleCopy("order", createdOrder.order_code),
+									className: "inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap",
+									children: [copiedKey === "order" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3.5 w-3.5 text-emerald-700" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "hidden sm:inline",
+										children: "Salin Kode"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setCreatedOrder(null),
+									"aria-label": "Tutup jendela pembayaran",
+									className: "flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex-1 overflow-y-auto p-5 sm:p-6",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-1 gap-5 md:grid-cols-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+											className: "text-xs font-bold text-slate-900",
 											children: [
-												"No. Rekening:",
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													className: "font-mono text-sm text-slate-900",
-													children: payment.bank_account_no
+												"1. Scan QR Code / Transfer (",
+												formatIDR(createdOrder.amount_idr),
+												")"
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-1.5 text-xs",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+													className: "text-slate-600",
+													children: ["Bank: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+														className: "text-slate-900",
+														children: payment.bank_name
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between gap-2",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+														className: "text-slate-600",
+														children: [
+															"No. Rekening:",
+															" ",
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+																className: "font-mono text-sm text-slate-900",
+																children: payment.bank_account_no
+															})
+														]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														onClick: () => handleCopy("rek", payment.bank_account_no),
+														className: "inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700",
+														children: [copiedKey === "rek" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3 text-emerald-700" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3 w-3" }), "Salin"]
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+													className: "text-slate-600",
+													children: ["Atas Nama: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+														className: "text-slate-900",
+														children: payment.bank_account_name
+													})]
 												})
 											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => handleCopy("rek", payment.bank_account_no),
-											className: "inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700",
-											children: [copiedKey === "rek" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3 text-emerald-700" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3 w-3" }), "Salin"]
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-slate-600",
-										children: ["Atas Nama: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "text-slate-900",
-											children: payment.bank_account_name
-										})]
-									})
-								]
-							}),
-							activeOrderQr ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-2 pt-2",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-[11px] font-semibold text-blue-700",
-										children: [
-											"QR Code Pembayaran ",
-											createdOrder.package_name,
-											" (",
-											formatIDR(createdOrder.amount_idr),
-											")"
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-										src: activeOrderQr,
-										alt: `QR Code Pembayaran ${createdOrder.package_name}`,
-										referrerPolicy: "no-referrer",
-										className: "h-48 w-48 rounded-xl border border-slate-200 bg-white object-contain p-2"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => handleDownloadQr(activeOrderQr, createdOrder.order_code),
-										className: "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "h-3.5 w-3.5" }), "Unduh QR Code"]
-									})
-								]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white p-3 text-xs text-slate-500",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-4 w-4 shrink-0" }), "Admin belum mengunggah QR Code untuk paket ini. Silakan transfer ke nomor rekening di atas."]
-							})
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-col justify-between space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-2",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "text-xs font-bold text-slate-900",
-									children: "3. Kirim Bukti Transfer ke WhatsApp Admin Server"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "text-xs text-slate-600",
-									children: [
-										"Kirimkan bukti transfer beserta Kode Order",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "font-mono text-slate-900",
-											children: createdOrder.order_code
 										}),
-										" ke WhatsApp Admin:",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "font-mono text-blue-700",
-											children: formatWhatsAppDisplay(payment.admin_wa)
+										activeOrderQr ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-col items-center gap-2 pt-1 text-center",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+												src: activeOrderQr,
+												alt: `QR Code Pembayaran ${createdOrder.package_name}`,
+												referrerPolicy: "no-referrer",
+												className: "h-44 w-44 rounded-xl border border-slate-200 bg-white object-contain p-2 shadow-xs"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => handleDownloadQr(activeOrderQr, createdOrder.order_code),
+												className: "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "h-3.5 w-3.5" }), "Unduh QR Code"]
+											})]
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white p-3 text-xs text-slate-500",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-4 w-4 shrink-0" }), "Admin belum mengunggah QR Code untuk paket ini. Silakan transfer ke nomor rekening di atas."]
 										})
 									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "text-xs text-slate-500",
-									children: [
-										"Setelah Admin menyetujui order di Panel Server, segarkan Dashboard Client Anda — coin atau masa Unlimited aktif otomatis pada nomor ",
-										formatWhatsAppDisplay(createdOrder.no_wa),
-										"."
-									]
-								})
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => {
-									const msg = `Halo Admin Server, saya sudah melakukan pembayaran order coin:\nKode Order: ${createdOrder.order_code}\nNomor HP/WA Akun: ${createdOrder.no_wa}\nPaket: ${createdOrder.package_name}\nNominal: ${formatIDR(createdOrder.amount_idr)}\n\nBerikut saya lampirkan bukti transfernya. Terima kasih.`;
-									openExternalWhatsApp(buildWhatsAppLink(payment.admin_wa, msg));
-								},
-								className: "flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageCircle, { className: "h-4 w-4" }),
-									"Kirim Bukti Transfer via WhatsApp",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "h-3.5 w-3.5" })
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: onBackToDashboard,
-								className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100",
-								children: "Kembali ke Dashboard Client & Cek Saldo"
-							})]
-						})]
-					})]
-				})]
-			}),
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col justify-between space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-2",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												className: "text-xs font-bold text-slate-900",
+												children: "2. Kirim Bukti Transfer ke WhatsApp Admin"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-xs leading-relaxed text-slate-600",
+												children: [
+													"Kirim bukti transfer beserta Kode Order",
+													" ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+														className: "font-mono text-slate-900",
+														children: createdOrder.order_code
+													}),
+													" ke WhatsApp Admin:",
+													" ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+														className: "font-mono text-blue-700",
+														children: formatWhatsAppDisplay(payment.admin_wa)
+													})
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-xs leading-relaxed text-slate-500",
+												children: [
+													"Setelah Admin menyetujui order, segarkan Dashboard Client Anda — coin atau paket Unlimited aktif otomatis pada nomor ",
+													formatWhatsAppDisplay(createdOrder.no_wa),
+													"."
+												]
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => {
+												const msg = `Halo Admin Server, saya sudah melakukan pembayaran order coin:\nKode Order: ${createdOrder.order_code}\nNomor HP/WA Akun: ${createdOrder.no_wa}\nPaket: ${createdOrder.package_name}\nNominal: ${formatIDR(createdOrder.amount_idr)}\n\nBerikut saya lampirkan bukti transfernya. Terima kasih.`;
+												openExternalWhatsApp(buildWhatsAppLink(payment.admin_wa, msg));
+											},
+											className: "flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageCircle, { className: "h-4 w-4" }),
+												"Kirim Bukti Transfer via WhatsApp",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "h-3.5 w-3.5" })
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: onBackToDashboard,
+											className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100",
+											children: "Kembali ke Dashboard Client"
+										})]
+									})]
+								})]
+							})
+						})
+					]
+				})
+			}) }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3",
 				children: packages.map((pkg) => {

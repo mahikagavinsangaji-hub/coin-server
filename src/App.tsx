@@ -33,7 +33,9 @@ import {
   completePendingCacheSweep,
   hydrateSupabaseConfigFromServer,
   isCapacitorNative,
+  recordAdminSessionTarget,
   subscribeDatabaseDisconnected,
+  subscribeSupabaseConfigChange,
 } from './lib/supabaseClient';
 import type { AdminSession } from './lib/types';
 
@@ -154,6 +156,7 @@ export default function App() {
 
   const showingConnectScreen = forceSupabaseConnect || (!adminSession && unauthView === 'connect');
   const showingConnectScreenRef = useRef<boolean>(showingConnectScreen);
+  const checkingConnRef = useRef<boolean>(false);
   useEffect(() => {
     showingConnectScreenRef.current = showingConnectScreen;
   }, [showingConnectScreen]);
@@ -173,16 +176,29 @@ export default function App() {
       return;
     }
 
-    const ping = await pingServerKeepalive();
-    if (!ping.ok) {
-      setDbDisconnectNotice(
-        ping.detail || 'Koneksi ke database Supabase terputus. Silakan hubungkan kembali.'
-      );
-      setForceSupabaseConnect(true);
-      setMobileDrawerOpen(false);
-    } else {
-      setDbDisconnectNotice(null);
-      void ensureDailyKeepalivePing(false);
+    if (checkingConnRef.current) {
+      return;
+    }
+    checkingConnRef.current = true;
+    try {
+      let ping = await pingServerKeepalive();
+      if (!ping.ok && (typeof navigator === 'undefined' || navigator.onLine)) {
+        // Coba ulang sekali setelah jeda singkat (menghindari false-positive saat WebView bangun dari Gallery/background Android)
+        await new Promise((r) => window.setTimeout(r, 1200));
+        ping = await pingServerKeepalive();
+      }
+      if (!ping.ok) {
+        setDbDisconnectNotice(
+          ping.detail || 'Koneksi ke database Supabase terputus. Silakan hubungkan kembali.'
+        );
+        setForceSupabaseConnect(true);
+        setMobileDrawerOpen(false);
+      } else {
+        setDbDisconnectNotice(null);
+        void ensureDailyKeepalivePing(false);
+      }
+    } finally {
+      checkingConnRef.current = false;
     }
   }, []);
 
@@ -242,6 +258,12 @@ export default function App() {
       setMobileDrawerOpen(false);
     });
 
+    const unsubSupabaseCfg = subscribeSupabaseConfigChange(() => {
+      if (disposed) return;
+      const currentSaved = readSavedAdminSession();
+      setAdminSession(currentSaved);
+    });
+
     const goOnline = () => {
       setIsOnline(true);
       void checkDatabaseConnection(true);
@@ -259,7 +281,8 @@ export default function App() {
     };
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
-        clearAppCaches({ preserveNavigation: !isCapacitorNative() });
+        // Jaga tab & rute aktif saat berpindah sementara (mis. membuka Galeri untuk unggah QR Code)
+        clearAppCaches({ preserveNavigation: true });
       } else if (document.visibilityState === 'visible') {
         void checkDatabaseConnection();
       }
@@ -287,7 +310,8 @@ export default function App() {
     if (isCapacitorNative()) {
       void CapacitorApp.addListener('appStateChange', ({ isActive }) => {
         if (!isActive) {
-          clearAppCaches({ preserveNavigation: false });
+          // Pertahankan tab/form aktif saat sistem Android membuka pemilih file QR/Poster
+          clearAppCaches({ preserveNavigation: true });
         } else {
           completePendingCacheSweep();
           void checkDatabaseConnection();
@@ -306,6 +330,7 @@ export default function App() {
     return () => {
       disposed = true;
       unsubDbDisconnect();
+      unsubSupabaseCfg();
       window.removeEventListener('online', goOnline);
       window.removeEventListener('offline', goOffline);
       window.removeEventListener('focus', handleWindowFocus);
@@ -806,6 +831,7 @@ export default function App() {
                         if (!s || typeof s.token !== 'string' || s.token.length < 16) return;
                         try {
                           localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify(s));
+                          recordAdminSessionTarget();
                         } catch {
                           // Abaikan jika WebView memblokir localStorage
                         }

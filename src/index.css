@@ -30,19 +30,24 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.promo-marquee-container {
+  container-type: inline-size;
+}
+
 @keyframes promo-marquee-rtl {
   0% {
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(100cqw, 0, 0);
   }
   100% {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-100%, 0, 0);
   }
 }
 
 .promo-marquee-track {
-  display: flex;
+  display: inline-flex;
+  align-items: center;
   width: max-content;
-  animation: promo-marquee-rtl 22s linear infinite;
+  animation: promo-marquee-rtl 14s linear infinite;
   will-change: transform;
 }
 

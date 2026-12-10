@@ -862,7 +862,18 @@ export const SupabaseConnectView: React.FC<SupabaseConnectViewProps> = ({
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {connectSessionId && (
+                    <button
+                      type="button"
+                      onClick={handleInstallSchema}
+                      disabled={installingSchema}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60 whitespace-nowrap"
+                    >
+                      <Sparkles className={`h-3.5 w-3.5 ${installingSchema ? 'animate-pulse' : ''}`} />
+                      {installingSchema ? 'Memperbarui Skema...' : 'Perbarui Skema'}
+                    </button>
+                  )}
                   {statusInfo?.source === 'runtime' && (
                     <button
                       type="button"

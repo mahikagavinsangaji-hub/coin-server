@@ -609,8 +609,14 @@ function formatSupabaseRpcError(rawMessage: string): string {
   if (lower.includes('invalid api key') || lower.includes('jwt')) {
     return 'SUPABASE_CONFIG_ERROR: Kunci API Supabase pada build aplikasi tidak valid atau kedaluwarsa.';
   }
+  if (
+    lower.includes('could not choose the best candidate function') ||
+    lower.includes('pgrst203')
+  ) {
+    return 'SCHEMA_NOT_READY: Terdapat fungsi RPC ganda (overload) di Supabase. Jalankan ulang skrip supabase/schema.sql terbaru di SQL Editor Supabase.';
+  }
   if (lower.includes('could not find the function') || lower.includes('pgrst202')) {
-    return 'SCHEMA_NOT_READY: Fungsi RPC belum tersedia di Supabase. Jalankan ulang skrip supabase/schema.sql di SQL Editor Supabase.';
+    return 'SCHEMA_NOT_READY: Fungsi RPC atau parameter di Supabase belum diperbarui. Jalankan ulang skrip supabase/schema.sql di SQL Editor Supabase.';
   }
   return msg;
 }
@@ -661,7 +667,7 @@ export async function callRpc<T>(
   }
 
   const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+  const timeoutId = window.setTimeout(() => controller.abort(), 30000);
 
   let response: Response;
   try {
@@ -682,6 +688,12 @@ export async function callRpc<T>(
     throw new Error(msg);
   } finally {
     window.clearTimeout(timeoutId);
+  }
+
+  if (response.status === 413) {
+    throw new Error(
+      'PAYLOAD_TOO_LARGE: Ukuran gambar QR/Poster melebihi batas pengiriman server. Silakan pilih gambar yang lebih kecil.'
+    );
   }
 
   const rawText = await response.text().catch(() => '');
@@ -1148,7 +1160,9 @@ async function probeSupabaseProjectDirect(
     const schemaReady =
       pkgOk &&
       !loginTxt.includes('PGRST202') &&
+      !loginTxt.includes('PGRST203') &&
       !loginTxt.toLowerCase().includes('could not find the function') &&
+      !loginTxt.toLowerCase().includes('could not choose the best candidate function') &&
       (loginRes.status === 200 ||
         loginTxt.includes('INVALID_CREDENTIALS') ||
         loginRes.status === 400);
@@ -1996,10 +2010,14 @@ async function buildDashboardFromLegacyRpcs(token: string): Promise<AdminDashboa
 
 function isMissingRpcError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : '';
+  const lower = msg.toLowerCase();
   return (
     msg.includes('schema cache') ||
-    msg.includes('Could not find the function') ||
+    lower.includes('could not find the function') ||
+    lower.includes('could not choose the best candidate function') ||
     msg.includes('PGRST202') ||
+    msg.includes('PGRST203') ||
+    msg.includes('SCHEMA_NOT_READY') ||
     msg.includes('42883') ||
     msg.includes('RPC tidak dikenal')
   );
@@ -2198,23 +2216,39 @@ export async function adminUpdateSettings(
   }
 ): Promise<{ success: boolean; synced_at?: string }> {
   invalidatePackagesCache();
-  const res = await callRpc<{ success: boolean; synced_at?: string }>(
-    'rpc_admin_update_settings',
-    {
-      p_server_code: settings.server_code || 'SRV-CSH-2026-MAIN',
-      p_admin_wa: settings.admin_wa,
-      p_bank_name: settings.bank_name,
-      p_bank_account_no: settings.bank_account_no,
-      p_bank_account_name: settings.bank_account_name,
-      p_qr_code_url: settings.qr_code_url,
-      p_default_free_coins: settings.default_free_coins,
-      p_default_cadangan_coins: settings.default_cadangan_coins,
-      p_maintenance_mode: settings.maintenance_mode,
-      p_block_unauthorized_client: settings.block_unauthorized_client,
-      p_client_app_signature: settings.client_app_signature,
-    },
-    token
-  );
+  const baseParams = {
+    p_admin_wa: settings.admin_wa,
+    p_bank_name: settings.bank_name,
+    p_bank_account_no: settings.bank_account_no,
+    p_bank_account_name: settings.bank_account_name,
+    p_qr_code_url: settings.qr_code_url,
+    p_default_free_coins: settings.default_free_coins,
+    p_default_cadangan_coins: settings.default_cadangan_coins,
+    p_maintenance_mode: settings.maintenance_mode,
+    p_block_unauthorized_client: settings.block_unauthorized_client,
+    p_client_app_signature: settings.client_app_signature,
+  };
+
+  let res: { success: boolean; synced_at?: string };
+  try {
+    res = await callRpc<{ success: boolean; synced_at?: string }>(
+      'rpc_admin_update_settings',
+      {
+        ...baseParams,
+        p_server_code: settings.server_code || 'SRV-CSH-2026-MAIN',
+      },
+      token
+    );
+  } catch (err) {
+    if (!isMissingRpcError(err)) throw err;
+    // Fallback otomatis untuk skema Supabase versi sebelumnya (11 parameter tanpa p_server_code)
+    res = await callRpc<{ success: boolean; synced_at?: string }>(
+      'rpc_admin_update_settings',
+      baseParams,
+      token
+    );
+  }
+
   const syncedAt = res.synced_at || new Date().toISOString();
   writeClientCloudSnapshot({
     payment_info: {
@@ -2240,28 +2274,54 @@ export async function adminManagePackage(
   pkg: CoinPackage
 ): Promise<{ success: boolean; id: string; synced_at?: string }> {
   invalidatePackagesCache();
-  const res = await callRpc<{ success: boolean; id: string; synced_at?: string }>(
-    'rpc_admin_manage_package',
-    {
-      p_id: pkg.id,
-      p_name: pkg.name,
-      p_package_type: pkg.package_type,
-      p_coin_amount: pkg.coin_amount,
-      p_duration_months: pkg.duration_months,
-      p_price_idr: pkg.price_idr,
-      p_description: pkg.description,
-      p_qr_code_url: pkg.qr_code_url || '',
-      p_is_active: pkg.is_active,
-      p_sort_order: pkg.sort_order,
-      p_service_fee_percent: Math.min(Math.max(Number(pkg.service_fee_percent) || 0, 0), 100),
-      p_tax_percent: Math.min(Math.max(Number(pkg.tax_percent) || 0, 0), 100),
-      p_discount_percent: Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 100),
-      p_promo_active: Boolean(pkg.promo_active),
-      p_promo_poster_url: pkg.promo_poster_url || '',
-      p_promo_interval_minutes: Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0),
-    },
-    token
-  );
+  const baseLegacyParams = {
+    p_id: pkg.id,
+    p_name: pkg.name,
+    p_package_type: pkg.package_type,
+    p_coin_amount: pkg.coin_amount,
+    p_duration_months: pkg.duration_months,
+    p_price_idr: pkg.price_idr,
+    p_description: pkg.description,
+    p_qr_code_url: pkg.qr_code_url || '',
+    p_is_active: pkg.is_active,
+    p_sort_order: pkg.sort_order,
+  };
+  const v16Params = {
+    ...baseLegacyParams,
+    p_service_fee_percent: Math.min(Math.max(Number(pkg.service_fee_percent) || 0, 0), 100),
+    p_tax_percent: Math.min(Math.max(Number(pkg.tax_percent) || 0, 0), 100),
+    p_discount_percent: Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 100),
+    p_promo_active: Boolean(pkg.promo_active),
+    p_promo_poster_url: pkg.promo_poster_url || '',
+  };
+
+  let res: { success: boolean; id: string; synced_at?: string };
+  try {
+    res = await callRpc<{ success: boolean; id: string; synced_at?: string }>(
+      'rpc_admin_manage_package',
+      {
+        ...v16Params,
+        p_promo_interval_minutes: Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0),
+      },
+      token
+    );
+  } catch (err) {
+    if (!isMissingRpcError(err)) throw err;
+    try {
+      res = await callRpc<{ success: boolean; id: string; synced_at?: string }>(
+        'rpc_admin_manage_package',
+        v16Params,
+        token
+      );
+    } catch (err2) {
+      if (!isMissingRpcError(err2)) throw err2;
+      res = await callRpc<{ success: boolean; id: string; synced_at?: string }>(
+        'rpc_admin_manage_package',
+        baseLegacyParams,
+        token
+      );
+    }
+  }
   // Langsung sinkronkan daftar paket terbaru ke cloud snapshot client
   try {
     const latestPackages = await fetchActivePackages(true);
@@ -2488,60 +2548,134 @@ export async function adminGetCustomerDetail(
   };
 }
 
+async function loadImageSourceForCanvas(
+  file: File
+): Promise<{ source: CanvasImageSource; width: number; height: number; cleanup: () => void }> {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file);
+      return {
+        source: bitmap,
+        width: bitmap.width,
+        height: bitmap.height,
+        cleanup: () => {
+          try {
+            bitmap.close();
+          } catch {
+            // Abaikan
+          }
+        },
+      };
+    } catch {
+      // Lanjut fallback ke <img> + ObjectURL (untuk WebView Android tertentu)
+    }
+  }
+
+  return await new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      resolve({
+        source: img,
+        width: img.naturalWidth || img.width || 640,
+        height: img.naturalHeight || img.height || 640,
+        cleanup: () => URL.revokeObjectURL(objectUrl),
+      });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('File gambar tidak dapat dibaca oleh perangkat ini. Gunakan format PNG/JPG/WebP.'));
+    };
+    img.src = objectUrl;
+  });
+}
+
+function isImageFileCompat(file: File): boolean {
+  if (file.type && file.type.startsWith('image/')) return true;
+  return /\.(png|jpe?g|webp|gif|bmp|heic|heif|svg)$/i.test(file.name || '');
+}
+
+function encodeCanvasWithinLimit(
+  source: CanvasImageSource,
+  srcWidth: number,
+  srcHeight: number,
+  dimSteps: number[],
+  maxBytes: number,
+  maxCharLen: number
+): { dataUrl: string; sizeKb: number; width: number; height: number } | null {
+  const qualities = [0.85, 0.72, 0.58, 0.45, 0.35];
+
+  for (const maxDim of dimSteps) {
+    let width = Math.max(srcWidth, 1);
+    let height = Math.max(srcHeight, 1);
+    if (width > maxDim || height > maxDim) {
+      const ratio = Math.min(maxDim / width, maxDim / height);
+      width = Math.max(Math.round(width * ratio), 1);
+      height = Math.max(Math.round(height * ratio), 1);
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Gagal memproses kanvas gambar.');
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(source, 0, 0, width, height);
+
+    for (const mime of ['image/webp', 'image/jpeg'] as const) {
+      for (const q of qualities) {
+        const dataUrl = canvas.toDataURL(mime, q);
+        if (mime === 'image/webp' && !dataUrl.startsWith('data:image/webp')) {
+          break; // WebView tidak mendukung encoding WebP, langsung pakai JPEG
+        }
+        const approxBytes = Math.ceil((dataUrl.length * 3) / 4);
+        if (approxBytes <= maxBytes && dataUrl.length <= maxCharLen) {
+          return {
+            dataUrl,
+            sizeKb: Math.max(1, Math.round(approxBytes / 1024)),
+            width,
+            height,
+          };
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
 export async function compressQrImageToDataUrl(file: File): Promise<{
   dataUrl: string;
   sizeKb: number;
 }> {
-  if (!file.type.startsWith('image/')) {
+  if (!isImageFileCompat(file)) {
     throw new Error('File harus berupa gambar (PNG, JPG, atau WebP).');
   }
 
-  const bitmap = await createImageBitmap(file);
-  const maxDim = 640;
-  let width = bitmap.width;
-  let height = bitmap.height;
-
-  if (width > maxDim || height > maxDim) {
-    const ratio = Math.min(maxDim / width, maxDim / height);
-    width = Math.round(width * ratio);
-    height = Math.round(height * ratio);
-  }
-
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    throw new Error('Gagal memproses kanvas gambar.');
-  }
-
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-
-  const qualities = [0.85, 0.72, 0.58, 0.45];
-  for (const q of qualities) {
-    const dataUrl = canvas.toDataURL('image/webp', q);
-    const approxBytes = Math.ceil((dataUrl.length * 3) / 4);
-    if (approxBytes <= 300 * 1024) {
-      return {
-        dataUrl,
-        sizeKb: Math.round(approxBytes / 1024),
-      };
+  const loaded = await loadImageSourceForCanvas(file);
+  try {
+    const encoded = encodeCanvasWithinLimit(
+      loaded.source,
+      loaded.width,
+      loaded.height,
+      [640, 480, 360, 280],
+      300 * 1024,
+      420000
+    );
+    if (!encoded) {
+      throw new Error('Ukuran gambar QR melebihi batas maksimal 300 KB setelah kompresi.');
     }
+    return {
+      dataUrl: encoded.dataUrl,
+      sizeKb: encoded.sizeKb,
+    };
+  } finally {
+    loaded.cleanup();
   }
-
-  const fallbackJpeg = canvas.toDataURL('image/jpeg', 0.45);
-  const fallbackBytes = Math.ceil((fallbackJpeg.length * 3) / 4);
-  if (fallbackBytes > 300 * 1024) {
-    throw new Error('Ukuran gambar QR melebihi batas maksimal 300 KB setelah kompresi.');
-  }
-
-  return {
-    dataUrl: fallbackJpeg,
-    sizeKb: Math.round(fallbackBytes / 1024),
-  };
 }
 
 export async function compressPromoPosterToDataUrl(file: File): Promise<{
@@ -2550,58 +2684,25 @@ export async function compressPromoPosterToDataUrl(file: File): Promise<{
   width: number;
   height: number;
 }> {
-  if (!file.type.startsWith('image/')) {
+  if (!isImageFileCompat(file)) {
     throw new Error('File harus berupa gambar poster (PNG, JPG, atau WebP).');
   }
 
-  const bitmap = await createImageBitmap(file);
-  const maxDim = 1080;
-  let width = bitmap.width;
-  let height = bitmap.height;
-
-  if (width > maxDim || height > maxDim) {
-    const ratio = Math.min(maxDim / width, maxDim / height);
-    width = Math.round(width * ratio);
-    height = Math.round(height * ratio);
-  }
-
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    throw new Error('Gagal memproses kanvas gambar poster.');
-  }
-
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-
-  const qualities = [0.85, 0.72, 0.58, 0.45];
-  for (const q of qualities) {
-    const dataUrl = canvas.toDataURL('image/webp', q);
-    const approxBytes = Math.ceil((dataUrl.length * 3) / 4);
-    if (approxBytes <= 380 * 1024) {
-      return {
-        dataUrl,
-        sizeKb: Math.round(approxBytes / 1024),
-        width,
-        height,
-      };
+  const loaded = await loadImageSourceForCanvas(file);
+  try {
+    const encoded = encodeCanvasWithinLimit(
+      loaded.source,
+      loaded.width,
+      loaded.height,
+      [1080, 840, 640, 480],
+      380 * 1024,
+      550000
+    );
+    if (!encoded) {
+      throw new Error('Ukuran poster promosi melebihi batas maksimal 380 KB setelah kompresi.');
     }
+    return encoded;
+  } finally {
+    loaded.cleanup();
   }
-
-  const fallbackJpeg = canvas.toDataURL('image/jpeg', 0.5);
-  const fallbackBytes = Math.ceil((fallbackJpeg.length * 3) / 4);
-  if (fallbackBytes > 380 * 1024) {
-    throw new Error('Ukuran poster promosi melebihi batas maksimal 380 KB setelah kompresi.');
-  }
-
-  return {
-    dataUrl: fallbackJpeg,
-    sizeKb: Math.round(fallbackBytes / 1024),
-    width,
-    height,
-  };
 }

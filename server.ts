@@ -803,7 +803,9 @@ async function probeSupabaseDatabaseSchema(
       const loginMissing =
         loginProbe.status === 404 ||
         loginTxt.includes('PGRST202') ||
-        loginTxt.toLowerCase().includes('could not find the function');
+        loginTxt.includes('PGRST203') ||
+        loginTxt.toLowerCase().includes('could not find the function') ||
+        loginTxt.toLowerCase().includes('could not choose the best candidate function');
 
       if (loginMissing) {
         return {
@@ -811,7 +813,7 @@ async function probeSupabaseDatabaseSchema(
           schemaReady: false,
           server_time_jakarta: pingJson.server_time_jakarta || jakartaNow,
           detail:
-            'Koneksi Supabase tercapai, tetapi fungsi login admin (rpc_admin_login) belum terpasang. Jalankan pemasangan skema otomatis.',
+            'Koneksi Supabase tercapai, tetapi fungsi login admin (rpc_admin_login) belum terpasang atau ganda. Jalankan pemasangan skema otomatis.',
         };
       }
 
@@ -1015,7 +1017,7 @@ const ALLOWED_RPC_NAMES = new Set([
 // ============================================================================
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '5mb' }));
 
   // CORS allowlist khusus /api untuk WebView Android APK (https://localhost / capacitor://localhost) & host resmi
   app.use('/api', (req, res, next) => {
@@ -1571,10 +1573,15 @@ async function startServer() {
             });
           }
 
-          const finalMsg =
-            errObj.code === 'PGRST202' || rawMessage.toLowerCase().includes('could not find the function')
-              ? `SCHEMA_NOT_READY: Fungsi ${fnName} belum tersedia di Supabase. Jalankan ulang pemasangan skema database.`
-              : rawMessage;
+          const isOverloadedOrMissingRpc =
+            errObj.code === 'PGRST202' ||
+            errObj.code === 'PGRST203' ||
+            rawMessage.toLowerCase().includes('could not find the function') ||
+            rawMessage.toLowerCase().includes('could not choose the best candidate function');
+
+          const finalMsg = isOverloadedOrMissingRpc
+            ? `SCHEMA_NOT_READY: Fungsi ${fnName} belum tersedia atau ganda di Supabase. Jalankan ulang pemasangan skema database (supabase/schema.sql).`
+            : rawMessage;
           const httpStatus = finalMsg.includes('UNAUTHORIZED_ADMIN_SESSION') ? 401 : 400;
           return res.status(httpStatus).json({ error: finalMsg });
         }

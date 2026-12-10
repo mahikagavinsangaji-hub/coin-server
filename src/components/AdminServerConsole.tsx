@@ -6,11 +6,15 @@ import {
   CheckCircle2,
   Clock,
   KeyRound,
+  Megaphone,
   Package,
+  Pencil,
   Plus,
   QrCode,
   RefreshCw,
   ShieldAlert,
+  Sparkles,
+  Trash2,
   Upload,
   Volume2,
   VolumeX,
@@ -110,6 +114,7 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
   const [savingCreds, setSavingCreds] = useState(false);
 
   const [editingPkg, setEditingPkg] = useState<CoinPackage | null>(null);
+  const [pkgModalTab, setPkgModalTab] = useState<'details' | 'promo' | 'qr'>('details');
   const [serviceFeeInput, setServiceFeeInput] = useState<string>('');
   const [taxInput, setTaxInput] = useState<string>('');
   const [discountInput, setDiscountInput] = useState<string>('');
@@ -171,14 +176,32 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
     };
   }, [pendingCount, onPendingCountChange]);
 
+  const closePackageModal = useCallback(() => {
+    setEditingPkg(null);
+    setPkgModalTab('details');
+    setServiceFeeInput('');
+    setTaxInput('');
+    setDiscountInput('');
+    setPromoIntervalInput('');
+    setPromoIntervalUnit('MINUTES');
+    setPkgQrNote('');
+    setPkgPosterNote('');
+    setPkgPosterMeta(null);
+  }, []);
+
   useEffect(() => {
-    if (!popupOrder) return;
+    if (!popupOrder && !editingPkg) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPopupOrder(null);
+      if (e.key !== 'Escape') return;
+      if (popupOrder) {
+        setPopupOrder(null);
+      } else if (editingPkg && !savingPkg) {
+        closePackageModal();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [popupOrder]);
+  }, [popupOrder, editingPkg, savingPkg, closePackageModal]);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -242,7 +265,7 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
   );
 
   const loadData = useCallback(
-    async (filter = statusFilter, resetOffset = true) => {
+    async (filter = statusFilter, resetOffset = true, forceSyncSettingsForm = false) => {
       setLoading(true);
       try {
         const [ov, ordRes] = await Promise.all([
@@ -260,7 +283,9 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
         const safePendingCount = Number(ordRes?.pending_count || 0);
 
         setOverview(safeOverview);
-        setSettingsForm((prev) => prev ?? safeOverview.settings);
+        setSettingsForm((prev) =>
+          forceSyncSettingsForm || !prev ? safeOverview.settings : prev
+        );
         setPendingCount(safePendingCount);
         if (resetOffset) {
           setOrders(safeOrders);
@@ -578,44 +603,62 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
   };
 
   const handleQrUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !settingsForm) return;
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file || !settingsForm) {
+      input.value = '';
+      return;
+    }
     setFeedback(null);
     try {
       const { dataUrl, sizeKb } = await compressQrImageToDataUrl(file);
-      setSettingsForm({ ...settingsForm, qr_code_url: dataUrl });
-      setQrSizeNote(`QR global dikompresi otomatis ke ${sizeKb} KB (maks 300 KB).`);
+      setSettingsForm((prev) => (prev ? { ...prev, qr_code_url: dataUrl } : prev));
+      setQrSizeNote(`QR global dikompresi otomatis ke ${sizeKb} KB (siap disimpan, maks 300 KB).`);
     } catch (err) {
       setFeedback({
         type: 'error',
         text: err instanceof Error ? err.message : 'Gagal memproses gambar QR Code.',
       });
+    } finally {
+      input.value = '';
     }
   };
 
   const handlePackageQrUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !editingPkg) return;
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file || !editingPkg) {
+      input.value = '';
+      return;
+    }
     setFeedback(null);
     try {
       const { dataUrl, sizeKb } = await compressQrImageToDataUrl(file);
-      setEditingPkg({ ...editingPkg, qr_code_url: dataUrl });
-      setPkgQrNote(`QR khusus paket dikompresi otomatis ke ${sizeKb} KB (maks 300 KB).`);
+      setEditingPkg((prev) => (prev ? { ...prev, qr_code_url: dataUrl } : prev));
+      setPkgQrNote(`QR khusus paket dikompresi otomatis ke ${sizeKb} KB (siap disimpan, maks 300 KB).`);
     } catch (err) {
       setFeedback({
         type: 'error',
         text: err instanceof Error ? err.message : 'Gagal memproses gambar QR Code paket.',
       });
+    } finally {
+      input.value = '';
     }
   };
 
   const handlePackagePosterUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !editingPkg) return;
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file || !editingPkg) {
+      input.value = '';
+      return;
+    }
     setFeedback(null);
     try {
       const { dataUrl, sizeKb, width, height } = await compressPromoPosterToDataUrl(file);
-      setEditingPkg({ ...editingPkg, promo_active: true, promo_poster_url: dataUrl });
+      setEditingPkg((prev) =>
+        prev ? { ...prev, promo_active: true, promo_poster_url: dataUrl } : prev
+      );
       setPkgPosterMeta({ width, height, sizeKb });
       setPkgPosterNote(
         `Poster promosi siap (${width} × ${height} px · ${sizeKb} KB, tampil berjalan di header Client).`
@@ -625,6 +668,8 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
         type: 'error',
         text: err instanceof Error ? err.message : 'Gagal memproses gambar poster promosi.',
       });
+    } finally {
+      input.value = '';
     }
   };
 
@@ -653,6 +698,7 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
       setDiscountInput(pkg.discount_percent ? String(pkg.discount_percent) : '');
       syncPromoIntervalFromMinutes(pkg.promo_interval_minutes);
       setPkgPosterNote('Unggah gambar poster promosi terlebih dahulu agar Post Promosi bisa berjalan di header Client.');
+      setPkgModalTab('promo');
       setEditingPkg({
         ...pkg,
         service_fee_percent: pkg.service_fee_percent ?? 0,
@@ -693,11 +739,11 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
     setFeedback(null);
     try {
       await adminUpdateSettings(session.token, settingsForm);
+      await loadData(statusFilter, true, true);
       setFeedback({
         type: 'success',
-        text: 'Pengaturan pembayaran & server disimpan dan otomatis tersinkron ke cloud Client.',
+        text: 'Pengaturan pembayaran, QR Code & server berhasil disimpan ke database dan disinkronkan ke Client.',
       });
-      await loadData(statusFilter, true);
     } catch (err) {
       handleAuthError(err);
     } finally {
@@ -753,6 +799,27 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
     }
   };
 
+  const openEditPackage = (pkg: CoinPackage, initialModalTab: 'details' | 'promo' | 'qr' = 'details') => {
+    setPkgQrNote('');
+    setPkgPosterNote('');
+    setPkgPosterMeta(null);
+    setServiceFeeInput(pkg.service_fee_percent ? String(pkg.service_fee_percent) : '');
+    setTaxInput(pkg.tax_percent ? String(pkg.tax_percent) : '');
+    setDiscountInput(pkg.discount_percent ? String(pkg.discount_percent) : '');
+    syncPromoIntervalFromMinutes(pkg.promo_interval_minutes);
+    setPkgModalTab(initialModalTab);
+    setEditingPkg({
+      ...pkg,
+      service_fee_percent: pkg.service_fee_percent ?? 0,
+      tax_percent: pkg.tax_percent ?? 0,
+      discount_percent: pkg.discount_percent ?? 0,
+      promo_active: Boolean(pkg.promo_active),
+      promo_poster_url: pkg.promo_poster_url || '',
+      promo_interval_minutes: pkg.promo_interval_minutes ?? 0,
+      qr_code_url: pkg.qr_code_url || '',
+    });
+  };
+
   const openNewPackage = () => {
     setPkgQrNote('');
     setPkgPosterNote('');
@@ -762,6 +829,7 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
     setDiscountInput('');
     setPromoIntervalInput('');
     setPromoIntervalUnit('MINUTES');
+    setPkgModalTab('details');
     setEditingPkg({
       id: `pkg-${Date.now()}`,
       name: '',
@@ -784,19 +852,6 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
 
   return (
     <div className="space-y-5">
-      {(activeTab === 'connections' || activeTab === 'packages' || activeTab === 'settings') && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => loadData(statusFilter, true)}
-            disabled={loading}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Segarkan
-          </button>
-        </div>
-      )}
 
       {pendingCount > 0 && activeTab !== 'orders' && (
         <div
@@ -1091,13 +1146,32 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
 
       {/* TAB 2: KONEKSI CLIENT (SERVER <-> CLIENT CONNECTOR) */}
       {activeTab === 'connections' && overview && (
-        <AdminConnectionsView
-          token={session.token}
-          settings={overview.settings}
-          clients={Array.isArray(overview.clients) ? overview.clients : []}
-          onRefresh={() => loadData(statusFilter, true)}
-          onAuthError={handleAuthError}
-        />
+        <div className="space-y-4">
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">Koneksi Client &amp; Integrasi</h2>
+              <p className="text-xs text-slate-500">
+                Salin kredensial server, kelola status kontrol darurat, dan pantau akses aplikasi client.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => loadData(statusFilter, true)}
+              disabled={loading}
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Segarkan
+            </button>
+          </div>
+          <AdminConnectionsView
+            token={session.token}
+            settings={overview.settings}
+            clients={Array.isArray(overview.clients) ? overview.clients : []}
+            onRefresh={() => loadData(statusFilter, true)}
+            onAuthError={handleAuthError}
+          />
+        </div>
       )}
 
       {/* TAB 3: PELANGGAN PROFESIONAL */}
@@ -1107,475 +1181,108 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
 
       {/* TAB 3: PACKAGES + PER-PACKAGE QR CODE */}
       {activeTab === 'packages' && (
-        <div className="space-y-4">
-          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-5">
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div>
               <h2 className="text-base font-bold text-slate-900">
-                Kelola Paket & QR Code Pembayaran Per Paket
+                Kelola Paket &amp; QR Pembayaran
               </h2>
               <p className="text-xs text-slate-500">
-                Unggah QR Code nominal berbeda untuk setiap paket. Saat client memilih paket, QR Code khusus paket tersebut akan muncul otomatis.
+                Atur harga, tarif %, poster promosi header, dan QR Code khusus tiap paket secara ringkas.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={openNewPackage}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 whitespace-nowrap shrink-0"
-            >
-              <Plus className="h-4 w-4" />
-              Tambah Paket
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => loadData(statusFilter, true)}
+                disabled={loading}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+                <span className="hidden sm:inline">Segarkan</span>
+              </button>
+              <button
+                type="button"
+                onClick={openNewPackage}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-800 whitespace-nowrap"
+              >
+                <Plus className="h-4 w-4" />
+                Tambah Paket
+              </button>
+            </div>
           </div>
-
-          {editingPkg && (
-            <form
-              onSubmit={handleSavePackage}
-              className="space-y-4 rounded-2xl border border-blue-200 bg-blue-50/40 p-5"
-            >
-              <h3 className="text-sm font-bold text-slate-900">
-                Form Paket Coin & QR Pembayaran ({editingPkg.name || 'Paket Baru'})
-              </h3>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Nama Paket</label>
-                  <input
-                    type="text"
-                    required
-                    value={editingPkg.name}
-                    onChange={(e) => setEditingPkg({ ...editingPkg, name: e.target.value })}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Tipe Paket</label>
-                  <select
-                    value={editingPkg.package_type}
-                    onChange={(e) =>
-                      setEditingPkg({ ...editingPkg, package_type: e.target.value as PackageType })
-                    }
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
-                  >
-                    <option value="COIN">COIN (Reguler)</option>
-                    <option value="UNLIMITED">UNLIMITED (Bulanan)</option>
-                    <option value="NEGO">NEGO (WhatsApp Admin)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Harga (Rp)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={editingPkg.price_idr}
-                    onChange={(e) =>
-                      setEditingPkg({ ...editingPkg, price_idr: Number(e.target.value) })
-                    }
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Jumlah Coin</label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={editingPkg.coin_amount}
-                    onChange={(e) =>
-                      setEditingPkg({ ...editingPkg, coin_amount: Number(e.target.value) })
-                    }
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Durasi (Bulan)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={editingPkg.duration_months}
-                    onChange={(e) =>
-                      setEditingPkg({ ...editingPkg, duration_months: Number(e.target.value) })
-                    }
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Layanan (% Harga)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step="0.1"
-                    placeholder="Kosong = 0%"
-                    disabled={editingPkg.package_type === 'NEGO'}
-                    value={serviceFeeInput}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      setServiceFeeInput(raw);
-                      const parsed =
-                        raw.trim() === '' ? 0 : Math.min(Math.max(Number(raw) || 0, 0), 100);
-                      setEditingPkg({
-                        ...editingPkg,
-                        service_fee_percent: parsed,
-                      });
-                    }}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono placeholder:text-slate-400 disabled:bg-slate-100"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Pajak (% Harga)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step="0.1"
-                    placeholder="Kosong = 0%"
-                    disabled={editingPkg.package_type === 'NEGO'}
-                    value={taxInput}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      setTaxInput(raw);
-                      const parsed =
-                        raw.trim() === '' ? 0 : Math.min(Math.max(Number(raw) || 0, 0), 100);
-                      setEditingPkg({
-                        ...editingPkg,
-                        tax_percent: parsed,
-                      });
-                    }}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono placeholder:text-slate-400 disabled:bg-slate-100"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Diskon (% Harga)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step="0.1"
-                    placeholder="Kosong = 0%"
-                    disabled={editingPkg.package_type === 'NEGO'}
-                    value={discountInput}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      setDiscountInput(raw);
-                      const parsed =
-                        raw.trim() === '' ? 0 : Math.min(Math.max(Number(raw) || 0, 0), 100);
-                      setEditingPkg({
-                        ...editingPkg,
-                        discount_percent: parsed,
-                      });
-                    }}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono placeholder:text-slate-400 disabled:bg-slate-100"
-                  />
-                </div>
-                <div className="flex items-end pb-2 sm:col-span-2 lg:col-span-3">
-                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-800">
-                    <input
-                      type="checkbox"
-                      checked={editingPkg.is_active}
-                      onChange={(e) => setEditingPkg({ ...editingPkg, is_active: e.target.checked })}
-                      className="h-4 w-4 rounded border-slate-300 text-blue-700"
-                    />
-                    Aktifkan Paket di Pusat Coin
-                  </label>
-                </div>
-              </div>
-
-              {editingPkg.package_type !== 'NEGO' && (() => {
-                const pricing = computePackagePricing(editingPkg);
-                return (
-                  <div className="rounded-xl border border-blue-200 bg-white p-3.5 text-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-700">Ringkasan Kalkulasi Harga Paket</span>
-                      <span className="font-mono text-base font-extrabold text-blue-700">
-                        Total Akhir: {formatIDR(pricing.finalPrice)}
-                      </span>
-                    </div>
-                    <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] text-slate-600 sm:grid-cols-4">
-                      <div>Harga Dasar: <strong className="font-mono text-slate-900">{formatIDR(pricing.basePrice)}</strong></div>
-                      <div>Diskon ({pricing.discountPercent}%): <strong className="font-mono text-emerald-700">-{formatIDR(pricing.discountAmount)}</strong></div>
-                      <div>Layanan ({pricing.serviceFeePercent}%): <strong className="font-mono text-slate-900">+{formatIDR(pricing.serviceFeeAmount)}</strong></div>
-                      <div>Pajak ({pricing.taxPercent}%): <strong className="font-mono text-slate-900">+{formatIDR(pricing.taxAmount)}</strong></div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Deskripsi</label>
-                <input
-                  type="text"
-                  value={editingPkg.description}
-                  onChange={(e) => setEditingPkg({ ...editingPkg, description: e.target.value })}
-                  className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
-                />
-              </div>
-
-              {/* Tombol Post Promosi Aktif / Tidak + Upload Poster Promosi */}
-              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">
-                      Post Promosi Header Client (Poster Berjalan Kanan ke Kiri)
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Jika diaktifkan, poster promosi akan tampil berjalan dari kanan ke kiri di header notifikasi Client dan mengarah ke pembelian paket ini saat diklik.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setEditingPkg({ ...editingPkg, promo_active: !editingPkg.promo_active })
-                    }
-                    className={`inline-flex min-h-[40px] items-center justify-center rounded-xl px-4 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
-                      editingPkg.promo_active
-                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                        : 'border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200'
-                    }`}
-                  >
-                    {editingPkg.promo_active ? 'Post Promosi: AKTIF' : 'Post Promosi: TIDAK AKTIF'}
-                  </button>
-                </div>
-
-                {editingPkg.promo_active && (
-                  <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="text-xs font-bold text-emerald-950">Upload Poster Promosi</p>
-                        <p className="text-[11px] text-emerald-800">
-                          Ukuran disarankan: <strong>1200 × 300 px</strong> (rasio banner horizontal 4:1), format PNG/JPG/WebP, dikompresi otomatis maks sisi 1080 px &amp; 380 KB.
-                        </p>
-                      </div>
-                      <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0">
-                        <Upload className="h-3.5 w-3.5" />
-                        Unggah Poster Promosi
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handlePackagePosterUpload}
-                          className="hidden"
-                        />
-                      </label>
-                    </div>
-
-                    {pkgPosterNote && (
-                      <p className="text-xs font-medium text-emerald-800">{pkgPosterNote}</p>
-                    )}
-
-                    {editingPkg.promo_poster_url ? (
-                      <div className="flex flex-wrap items-center gap-4">
-                        <img
-                          src={editingPkg.promo_poster_url}
-                          alt={`Poster Promosi ${editingPkg.name}`}
-                          referrerPolicy="no-referrer"
-                          onLoad={(e) => {
-                            const w = e.currentTarget.naturalWidth;
-                            const h = e.currentTarget.naturalHeight;
-                            const url = editingPkg.promo_poster_url || '';
-                            const approxKb = url.startsWith('data:')
-                              ? Math.round((url.length * 3) / 4 / 1024)
-                              : 0;
-                            if (w > 0 && h > 0) {
-                              setPkgPosterMeta((prev) =>
-                                prev && prev.width === w && prev.height === h
-                                  ? prev
-                                  : { width: w, height: h, sizeKb: approxKb || prev?.sizeKb || 0 }
-                              );
-                            }
-                          }}
-                          className="h-16 w-auto max-w-[260px] rounded-lg border border-emerald-200 bg-white object-cover shadow-xs"
-                        />
-                        <div className="space-y-1">
-                          {pkgPosterMeta && (
-                            <p className="text-[11px] font-semibold text-emerald-900">
-                              Ukuran terpasang: <span className="font-mono">{pkgPosterMeta.width} × {pkgPosterMeta.height} px</span>
-                              {pkgPosterMeta.sizeKb > 0 ? (
-                                <span className="font-mono"> · {pkgPosterMeta.sizeKb} KB</span>
-                              ) : null}
-                            </p>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingPkg({ ...editingPkg, promo_poster_url: '' });
-                              setPkgPosterNote('');
-                              setPkgPosterMeta(null);
-                            }}
-                            className="text-xs font-semibold text-red-700 hover:underline"
-                          >
-                            Hapus Poster Promosi
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="text-[11px] font-medium text-amber-800">
-                        Belum ada poster diunggah — unggah gambar poster agar tampil di header Client.
-                      </p>
-                    )}
-
-                    {/* Pengaturan Interval Kemunculan Promosi (Menit / Jam) */}
-                    <div className="border-t border-emerald-200 pt-3">
-                      <label className="mb-1 block text-xs font-bold text-emerald-950">
-                        Jadwal Kemunculan Promosi (Setiap Menit / Jam)
-                      </label>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <input
-                          type="number"
-                          min={0}
-                          max={10080}
-                          placeholder="Kosong = Selalu tampil"
-                          value={promoIntervalInput}
-                          onChange={(e) => {
-                            const raw = e.target.value;
-                            setPromoIntervalInput(raw);
-                            const num = raw.trim() === '' ? 0 : Math.max(Math.trunc(Number(raw) || 0), 0);
-                            const mins = promoIntervalUnit === 'HOURS' ? num * 60 : num;
-                            setEditingPkg({ ...editingPkg, promo_interval_minutes: mins });
-                          }}
-                          className="min-h-[38px] w-44 rounded-lg border border-emerald-300 bg-white px-3 text-xs font-mono text-slate-900 placeholder:text-slate-400"
-                        />
-                        <select
-                          value={promoIntervalUnit}
-                          onChange={(e) => {
-                            const nextUnit = e.target.value as 'MINUTES' | 'HOURS';
-                            setPromoIntervalUnit(nextUnit);
-                            const num =
-                              promoIntervalInput.trim() === ''
-                                ? 0
-                                : Math.max(Math.trunc(Number(promoIntervalInput) || 0), 0);
-                            const mins = nextUnit === 'HOURS' ? num * 60 : num;
-                            setEditingPkg({ ...editingPkg, promo_interval_minutes: mins });
-                          }}
-                          className="min-h-[38px] rounded-lg border border-emerald-300 bg-white px-3 text-xs font-semibold text-slate-800"
-                        >
-                          <option value="MINUTES">Menit Sekali</option>
-                          <option value="HOURS">Jam Sekali</option>
-                        </select>
-                      </div>
-                      <p className="mt-1 text-[11px] text-emerald-800">
-                        {(editingPkg.promo_interval_minutes || 0) > 0
-                          ? `Promosi akan otomatis muncul di header Client setiap ${
-                              promoIntervalUnit === 'HOURS'
-                                ? `${Math.max(Math.trunc(Number(promoIntervalInput) || 0), 0)} jam sekali (${editingPkg.promo_interval_minutes} menit)`
-                                : `${editingPkg.promo_interval_minutes} menit sekali`
-                            } (tampil 30 detik setiap siklus).`
-                          : 'Kosongkan atau isi 0 agar poster promosi selalu tampil terus-menerus di header Client.'}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Upload QR Code Khusus Paket Ini */}
-              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">
-                      QR Code Pembayaran Khusus Paket Ini (Total Akhir {formatIDR(computePackagePricing(editingPkg).finalPrice)})
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Otomatis dikompresi maks 300 KB. Jika kosong, sistem memakai QR Code global dari Pengaturan Server.
-                    </p>
-                  </div>
-                  <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 whitespace-nowrap shrink-0">
-                    <Upload className="h-3.5 w-3.5" />
-                    Unggah QR Paket
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handlePackageQrUpload}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-
-                {pkgQrNote && <p className="text-xs font-medium text-emerald-700">{pkgQrNote}</p>}
-
-                {editingPkg.qr_code_url && (
-                  <div className="flex items-center gap-4">
-                    <img
-                      src={editingPkg.qr_code_url}
-                      alt={`QR ${editingPkg.name}`}
-                      referrerPolicy="no-referrer"
-                      className="h-24 w-24 rounded-lg border border-slate-200 bg-white object-contain p-1"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingPkg({ ...editingPkg, qr_code_url: '' });
-                        setPkgQrNote('');
-                      }}
-                      className="text-xs font-semibold text-red-700 hover:underline"
-                    >
-                      Hapus QR Paket Ini
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="submit"
-                  disabled={savingPkg}
-                  className="min-h-[42px] rounded-xl bg-blue-700 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
-                >
-                  {savingPkg ? 'Menyimpan...' : 'Simpan Paket & QR'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingPkg(null);
-                    setServiceFeeInput('');
-                    setTaxInput('');
-                    setDiscountInput('');
-                    setPromoIntervalInput('');
-                    setPromoIntervalUnit('MINUTES');
-                    setPkgQrNote('');
-                    setPkgPosterNote('');
-                    setPkgPosterMeta(null);
-                  }}
-                  className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
-                >
-                  Batal
-                </button>
-              </div>
-            </form>
-          )}
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {(overview?.packages || []).map((pkg) => {
               const pricing = computePackagePricing(pkg);
+              const promoScheduleLabel =
+                (pkg.promo_interval_minutes || 0) > 0
+                  ? (pkg.promo_interval_minutes || 0) >= 60 &&
+                    (pkg.promo_interval_minutes || 0) % 60 === 0
+                    ? `Tiap ${(pkg.promo_interval_minutes || 0) / 60} jam`
+                    : `Tiap ${pkg.promo_interval_minutes} mnt`
+                  : 'Selalu tampil';
               return (
                 <div
                   key={pkg.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5"
+                  className={`group flex flex-col justify-between rounded-2xl border bg-white p-5 transition-all hover:border-slate-300 hover:shadow-xs ${
+                    pkg.is_active ? 'border-slate-200' : 'border-slate-200/80 opacity-80'
+                  }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold text-slate-900">{pkg.name}</h3>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                          {pkg.package_type === 'COIN'
+                            ? `${pkg.coin_amount.toLocaleString('id-ID')} Coin Reguler`
+                            : pkg.package_type === 'UNLIMITED'
+                            ? `${pkg.duration_months} Bulan Unlimited`
+                            : 'Paket Kustom / Nego'}
+                        </p>
+                        <h3 className="mt-0.5 truncate text-base font-bold text-slate-900">
+                          {pkg.name}
+                        </h3>
+                      </div>
                       <span
-                        className={`text-xs font-semibold ${
+                        className={`inline-flex items-center gap-1.5 text-[11px] font-semibold shrink-0 ${
                           pkg.is_active ? 'text-emerald-700' : 'text-slate-400'
                         }`}
                       >
+                        <span
+                          aria-hidden="true"
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            pkg.is_active ? 'bg-emerald-600' : 'bg-slate-300'
+                          }`}
+                        />
                         {pkg.is_active ? 'Aktif' : 'Nonaktif'}
                       </span>
                     </div>
-                    <div className="mt-2">
+
+                    <div className="mt-3">
                       {pkg.package_type === 'NEGO' ? (
-                        <p className="font-mono text-lg font-bold text-blue-700">Nego via WA Admin</p>
+                        <p className="font-mono text-xl font-extrabold text-blue-700">
+                          Nego via WA Admin
+                        </p>
                       ) : (
                         <>
                           {pricing.hasAdjustments && (
-                            <p className="font-mono text-xs text-slate-400 line-through">
+                            <p className="font-mono text-xs text-slate-400 line-through tabular-nums">
                               {formatIDR(pricing.basePrice)}
                             </p>
                           )}
-                          <p className="font-mono text-lg font-bold text-blue-700">
+                          <p className="font-mono text-2xl font-extrabold tracking-tight tabular-nums text-slate-900">
                             {formatIDR(pricing.finalPrice)}
                           </p>
                           {pricing.hasAdjustments && (
                             <p className="mt-0.5 text-[11px] font-medium text-slate-500">
                               {pricing.discountPercent > 0 ? `Diskon ${pricing.discountPercent}%` : ''}
-                              {pricing.discountPercent > 0 && (pricing.serviceFeePercent > 0 || pricing.taxPercent > 0) ? ' · ' : ''}
-                              {pricing.serviceFeePercent > 0 ? `Layanan +${pricing.serviceFeePercent}%` : ''}
+                              {pricing.discountPercent > 0 &&
+                              (pricing.serviceFeePercent > 0 || pricing.taxPercent > 0)
+                                ? ' · '
+                                : ''}
+                              {pricing.serviceFeePercent > 0
+                                ? `Layanan +${pricing.serviceFeePercent}%`
+                                : ''}
                               {pricing.serviceFeePercent > 0 && pricing.taxPercent > 0 ? ' · ' : ''}
                               {pricing.taxPercent > 0 ? `Pajak +${pricing.taxPercent}%` : ''}
                             </p>
@@ -1583,87 +1290,107 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
                         </>
                       )}
                     </div>
-                    <p className="mt-1 text-xs text-slate-600">{pkg.description}</p>
 
-                    {pkg.promo_active && pkg.promo_poster_url && (
-                      <div className="mt-3 overflow-hidden rounded-lg border border-emerald-200 bg-emerald-50/70 p-2">
-                        <div className="mb-1 flex items-center justify-between gap-2">
-                          <p className="text-[10.5px] font-bold text-emerald-800">
-                            Poster Promosi Aktif di Header Client
-                          </p>
-                          <span className="text-[10px] font-semibold text-emerald-700">
-                            {(pkg.promo_interval_minutes || 0) > 0
-                              ? (pkg.promo_interval_minutes || 0) >= 60 && (pkg.promo_interval_minutes || 0) % 60 === 0
-                                ? `Tiap ${(pkg.promo_interval_minutes || 0) / 60} jam`
-                                : `Tiap ${pkg.promo_interval_minutes} menit`
-                              : 'Selalu tampil'}
-                          </span>
-                        </div>
-                        <img
-                          src={pkg.promo_poster_url}
-                          alt={`Poster ${pkg.name}`}
-                          referrerPolicy="no-referrer"
-                          className="h-12 w-full rounded object-cover"
-                        />
-                      </div>
+                    {pkg.description && (
+                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                        {pkg.description}
+                      </p>
                     )}
 
-                    <div className="mt-3 flex items-center gap-2 text-xs">
-                      {pkg.qr_code_url ? (
-                        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-800">
-                          <img
-                            src={pkg.qr_code_url}
-                            alt={`QR ${pkg.name}`}
-                            referrerPolicy="no-referrer"
-                            className="h-7 w-7 rounded bg-white object-contain"
-                          />
-                          <span className="font-semibold">QR Khusus Paket Terpasang</span>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-1.5 text-slate-500">
-                          <QrCode className="h-3.5 w-3.5" />
-                          <span>{pkg.package_type === 'NEGO' ? 'Nego WhatsApp' : 'Pakai QR Global / Rekening'}</span>
-                        </div>
-                      )}
-                    </div>
+                    {/* Mini Preview Promo Poster & QR Status (Clean, single-layer) */}
+                    {(pkg.promo_active && pkg.promo_poster_url) || pkg.qr_code_url ? (
+                      <div className="mt-3.5 space-y-2 border-t border-slate-100 pt-3">
+                        {pkg.promo_active && pkg.promo_poster_url && (
+                          <button
+                            type="button"
+                            onClick={() => openEditPackage(pkg, 'promo')}
+                            className="flex w-full items-center gap-2.5 rounded-xl bg-slate-50 p-1.5 text-left transition-colors hover:bg-slate-100"
+                          >
+                            <img
+                              src={pkg.promo_poster_url}
+                              alt={`Poster ${pkg.name}`}
+                              referrerPolicy="no-referrer"
+                              className="h-9 w-20 shrink-0 rounded-lg border border-slate-200 bg-white object-cover"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-[11px] font-semibold text-emerald-700">
+                                Poster Header Aktif
+                              </p>
+                              <p className="truncate text-[10.5px] text-slate-500">
+                                {promoScheduleLabel}
+                              </p>
+                            </div>
+                          </button>
+                        )}
+
+                        {pkg.qr_code_url && (
+                          <button
+                            type="button"
+                            onClick={() => openEditPackage(pkg, 'qr')}
+                            className="flex w-full items-center gap-2.5 rounded-xl bg-slate-50 p-1.5 text-left transition-colors hover:bg-slate-100"
+                          >
+                            <img
+                              src={pkg.qr_code_url}
+                              alt={`QR ${pkg.name}`}
+                              referrerPolicy="no-referrer"
+                              className="h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-0.5"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-[11px] font-semibold text-slate-800">
+                                QR Khusus Paket Terpasang
+                              </p>
+                              <p className="truncate text-[10.5px] text-slate-500">
+                                Nominal {formatIDR(pricing.finalPrice)}
+                              </p>
+                            </div>
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="mt-3.5 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
+                        <QrCode className="h-3.5 w-3.5 shrink-0" />
+                        <span>
+                          {pkg.package_type === 'NEGO'
+                            ? 'Pembelian via WhatsApp Admin'
+                            : 'Menggunakan QR Global / Rekening'}
+                        </span>
+                      </div>
+                    )}
                   </div>
-                  <div className="mt-4 flex flex-col gap-2">
+
+                  {/* Card Action Bar: Quick Switch Promo + Tombol Edit */}
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
                     <button
                       type="button"
+                      role="switch"
+                      aria-checked={Boolean(pkg.promo_active)}
                       disabled={savingPkg}
                       onClick={() => handleQuickTogglePromo(pkg)}
-                      className={`min-h-[38px] w-full rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
-                        pkg.promo_active
-                          ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                          : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
-                      }`}
+                      className="inline-flex min-h-[38px] items-center gap-2 rounded-lg pr-2 text-left text-xs font-semibold text-slate-700 transition-opacity disabled:opacity-50"
                     >
-                      {pkg.promo_active ? 'Post Promosi: Aktif (Klik Nonaktifkan)' : 'Post Promosi: Nonaktif (Klik Aktifkan)'}
+                      <span
+                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                          pkg.promo_active ? 'bg-emerald-600' : 'bg-slate-300'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                            pkg.promo_active ? 'translate-x-4' : 'translate-x-0.5'
+                          }`}
+                        />
+                      </span>
+                      <span className={pkg.promo_active ? 'text-emerald-700' : 'text-slate-500'}>
+                        Promo Header
+                      </span>
                     </button>
+
                     <button
                       type="button"
-                      onClick={() => {
-                        setPkgQrNote('');
-                        setPkgPosterNote('');
-                        setPkgPosterMeta(null);
-                        setServiceFeeInput(pkg.service_fee_percent ? String(pkg.service_fee_percent) : '');
-                        setTaxInput(pkg.tax_percent ? String(pkg.tax_percent) : '');
-                        setDiscountInput(pkg.discount_percent ? String(pkg.discount_percent) : '');
-                        syncPromoIntervalFromMinutes(pkg.promo_interval_minutes);
-                        setEditingPkg({
-                          ...pkg,
-                          service_fee_percent: pkg.service_fee_percent ?? 0,
-                          tax_percent: pkg.tax_percent ?? 0,
-                          discount_percent: pkg.discount_percent ?? 0,
-                          promo_active: Boolean(pkg.promo_active),
-                          promo_poster_url: pkg.promo_poster_url || '',
-                          promo_interval_minutes: pkg.promo_interval_minutes ?? 0,
-                          qr_code_url: pkg.qr_code_url || '',
-                        });
-                      }}
-                      className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      onClick={() => openEditPackage(pkg, 'details')}
+                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 whitespace-nowrap shrink-0"
                     >
-                      Edit Paket, Tarif % &amp; Poster
+                      <Pencil className="h-3.5 w-3.5" />
+                      Edit Paket
                     </button>
                   </div>
                 </div>
@@ -1675,14 +1402,33 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
 
       {/* TAB 4: SETTINGS & SECURITY */}
       {activeTab === 'settings' && settingsForm && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <form
-            onSubmit={handleSaveSettings}
-            className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6"
-          >
-            <h2 className="text-base font-bold text-slate-900">
-              Pembayaran, Kuota & Kill-Switch Keamanan
-            </h2>
+        <div className="space-y-4">
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">Pengaturan Server &amp; Keamanan</h2>
+              <p className="text-xs text-slate-500">
+                Kelola rekening tujuan, QR Global, kuota coin default, notifikasi, dan akses admin.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => loadData(statusFilter, true, true)}
+              disabled={loading}
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Segarkan
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <form
+              onSubmit={handleSaveSettings}
+              className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
+            >
+              <h3 className="text-sm font-bold text-slate-900">
+                Pembayaran, Kuota &amp; Kill-Switch Server
+              </h3>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
@@ -1820,46 +1566,69 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
               )}
             </div>
 
-            <div className="space-y-3 rounded-xl border border-red-200 bg-red-50/50 p-4">
+            <div className="space-y-3 rounded-xl border border-red-200 bg-red-50/40 p-4">
               <div className="flex items-center gap-2 text-xs font-bold text-red-900">
                 <ShieldAlert className="h-4 w-4" />
-                Saklar Keamanan & Perlindungan Kode (Kill-Switch)
+                Saklar Keamanan &amp; Perlindungan Kode (Kill-Switch)
               </div>
 
-              <label className="flex cursor-pointer items-start gap-3 text-xs text-slate-800">
-                <input
-                  type="checkbox"
-                  checked={settingsForm.maintenance_mode}
-                  onChange={(e) =>
-                    setSettingsForm({ ...settingsForm, maintenance_mode: e.target.checked })
-                  }
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-red-600"
-                />
-                <span>
-                  <strong className="block text-slate-900">
-                    Aktifkan Maintenance Mode (Global Kill-Switch — Transaksi Client Dibebaskan)
-                  </strong>
-                  Selama maintenance berlangsung, seluruh transaksi & ekspor client tetap berjalan tanpa hambatan dan bebas potongan coin (0 coin).
-                </span>
-              </label>
-
-              <label className="flex cursor-pointer items-start gap-3 text-xs text-slate-800">
-                <input
-                  type="checkbox"
-                  checked={settingsForm.block_unauthorized_client}
-                  onChange={(e) =>
+              <div className="flex items-start justify-between gap-3 rounded-xl border border-red-200/70 bg-white p-3">
+                <div className="text-xs">
+                  <p className="font-bold text-slate-900">Maintenance Mode (Transaksi Bebas Coin)</p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+                    Seluruh transaksi &amp; ekspor client tetap berjalan normal dan bebas potongan coin (0 coin).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settingsForm.maintenance_mode}
+                  onClick={() =>
                     setSettingsForm({
                       ...settingsForm,
-                      block_unauthorized_client: e.target.checked,
+                      maintenance_mode: !settingsForm.maintenance_mode,
                     })
                   }
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-red-600"
-                />
-                <span>
-                  <strong className="block text-slate-900">Blokir Client Tidak Terotorisasi (Cek Signature)</strong>
-                  Tolak akses jika aplikasi APK/Web dimodifikasi atau tidak mengirim signature yang cocok.
-                </span>
-              </label>
+                  className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                    settingsForm.maintenance_mode ? 'bg-red-600' : 'bg-slate-300'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform ${
+                      settingsForm.maintenance_mode ? 'translate-x-5' : 'translate-x-0.5'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div className="flex items-start justify-between gap-3 rounded-xl border border-red-200/70 bg-white p-3">
+                <div className="text-xs">
+                  <p className="font-bold text-slate-900">Blokir Client Tidak Terotorisasi</p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+                    Tolak akses bila aplikasi APK/Web dimodifikasi atau tidak mengirim signature resmi.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settingsForm.block_unauthorized_client}
+                  onClick={() =>
+                    setSettingsForm({
+                      ...settingsForm,
+                      block_unauthorized_client: !settingsForm.block_unauthorized_client,
+                    })
+                  }
+                  className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                    settingsForm.block_unauthorized_client ? 'bg-red-600' : 'bg-slate-300'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform ${
+                      settingsForm.block_unauthorized_client ? 'translate-x-5' : 'translate-x-0.5'
+                    }`}
+                  />
+                </button>
+              </div>
 
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -1875,6 +1644,19 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
                 />
               </div>
             </div>
+
+            {feedback && (
+              <div
+                role="alert"
+                className={`rounded-xl border p-3.5 text-xs font-medium ${
+                  feedback.type === 'success'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                    : 'border-red-200 bg-red-50 text-red-900'
+                }`}
+              >
+                {feedback.text}
+              </div>
+            )}
 
             <button
               type="submit"
@@ -2033,8 +1815,704 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
               </button>
             </form>
           </div>
+          </div>
         </div>
       )}
+
+      {/* MODAL / BOTTOM SHEET: TAMBAH & EDIT PAKET (MODERN, RINGKAS, TIDAK MUNCUL DI ATAS) */}
+      <AnimatePresence>
+        {editingPkg && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pkg-modal-title"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !savingPkg) {
+                closePackageModal();
+              }
+            }}
+          >
+            <motion.form
+              onSubmit={handleSavePackage}
+              initial={{ opacity: 0, y: 28, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.98 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
+            >
+              {/* Drag affordance mobile */}
+              <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />
+
+              {/* Sticky Modal Header */}
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5 sm:px-6 sm:py-4">
+                <div className="min-w-0">
+                  <h3 id="pkg-modal-title" className="truncate text-base font-bold text-slate-900">
+                    {editingPkg.name ? `Edit Paket · ${editingPkg.name}` : 'Tambah Paket Baru'}
+                  </h3>
+                  <p className="truncate text-xs text-slate-500">
+                    Kelola info paket, poster promosi header, dan QR Code dalam satu jendela.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={savingPkg}
+                  onClick={closePackageModal}
+                  aria-label="Tutup jendela edit paket"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Segmented Tab Bar */}
+              <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-2.5 sm:px-6">
+                <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-200/70 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setPkgModalTab('details')}
+                    className={`flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
+                      pkgModalTab === 'details'
+                        ? 'bg-white text-blue-700 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Package className="h-3.5 w-3.5 shrink-0" />
+                    <span>Detail &amp; Harga</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPkgModalTab('promo')}
+                    className={`flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
+                      pkgModalTab === 'promo'
+                        ? 'bg-white text-blue-700 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Megaphone className="h-3.5 w-3.5 shrink-0" />
+                    <span>Poster Promo</span>
+                    {editingPkg.promo_active && (
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPkgModalTab('qr')}
+                    className={`flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
+                      pkgModalTab === 'qr'
+                        ? 'bg-white text-blue-700 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <QrCode className="h-3.5 w-3.5 shrink-0" />
+                    <span>QR Paket</span>
+                    {editingPkg.qr_code_url && (
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Scrollable Modal Content */}
+              <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
+                {pkgModalTab === 'details' && (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                        Tipe Paket
+                      </label>
+                      <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1">
+                        {(
+                          [
+                            { id: 'COIN', label: 'Coin Reguler' },
+                            { id: 'UNLIMITED', label: 'Unlimited' },
+                            { id: 'NEGO', label: 'Nego WA' },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() =>
+                              setEditingPkg({
+                                ...editingPkg,
+                                package_type: opt.id as PackageType,
+                              })
+                            }
+                            className={`min-h-[38px] rounded-lg px-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                              editingPkg.package_type === opt.id
+                                ? 'bg-blue-700 text-white shadow-xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                      <div className={editingPkg.package_type === 'NEGO' ? 'sm:col-span-2' : ''}>
+                        <label className="mb-1 block text-xs font-semibold text-slate-700">
+                          Nama Paket
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Contoh: Paket Hemat 500 Coin"
+                          value={editingPkg.name}
+                          onChange={(e) => setEditingPkg({ ...editingPkg, name: e.target.value })}
+                          className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15"
+                        />
+                      </div>
+
+                      {editingPkg.package_type !== 'NEGO' && (
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold text-slate-700">
+                            {editingPkg.package_type === 'COIN'
+                              ? 'Jumlah Coin'
+                              : 'Durasi (Bulan)'}
+                          </label>
+                          {editingPkg.package_type === 'COIN' ? (
+                            <input
+                              type="number"
+                              min={0}
+                              value={editingPkg.coin_amount}
+                              onChange={(e) =>
+                                setEditingPkg({
+                                  ...editingPkg,
+                                  coin_amount: Number(e.target.value),
+                                })
+                              }
+                              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15"
+                            />
+                          ) : (
+                            <input
+                              type="number"
+                              min={1}
+                              value={editingPkg.duration_months}
+                              onChange={(e) =>
+                                setEditingPkg({
+                                  ...editingPkg,
+                                  duration_months: Number(e.target.value),
+                                })
+                              }
+                              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15"
+                            />
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {editingPkg.package_type === 'NEGO' ? (
+                      <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3.5 text-xs text-blue-950">
+                        Paket tipe <strong>Nego WA</strong> langsung menghubungkan Client ke WhatsApp Admin Server tanpa kalkulasi harga otomatis atau QR Code.
+                      </div>
+                    ) : (
+                      <>
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold text-slate-700">
+                            Harga Dasar (Rp)
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={editingPkg.price_idr}
+                            onChange={(e) =>
+                              setEditingPkg({
+                                ...editingPkg,
+                                price_idr: Number(e.target.value),
+                              })
+                            }
+                            className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono font-bold focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2.5">
+                          <div>
+                            <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                              Diskon (%)
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              step="0.1"
+                              placeholder="0%"
+                              value={discountInput}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                setDiscountInput(raw);
+                                const parsed =
+                                  raw.trim() === ''
+                                    ? 0
+                                    : Math.min(Math.max(Number(raw) || 0, 0), 100);
+                                setEditingPkg({
+                                  ...editingPkg,
+                                  discount_percent: parsed,
+                                });
+                              }}
+                              className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-mono placeholder:text-slate-400 focus:border-blue-700 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                              Layanan (%)
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              step="0.1"
+                              placeholder="0%"
+                              value={serviceFeeInput}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                setServiceFeeInput(raw);
+                                const parsed =
+                                  raw.trim() === ''
+                                    ? 0
+                                    : Math.min(Math.max(Number(raw) || 0, 0), 100);
+                                setEditingPkg({
+                                  ...editingPkg,
+                                  service_fee_percent: parsed,
+                                });
+                              }}
+                              className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-mono placeholder:text-slate-400 focus:border-blue-700 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                              Pajak (%)
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              step="0.1"
+                              placeholder="0%"
+                              value={taxInput}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                setTaxInput(raw);
+                                const parsed =
+                                  raw.trim() === ''
+                                    ? 0
+                                    : Math.min(Math.max(Number(raw) || 0, 0), 100);
+                                setEditingPkg({
+                                  ...editingPkg,
+                                  tax_percent: parsed,
+                                });
+                              }}
+                              className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-mono placeholder:text-slate-400 focus:border-blue-700 focus:outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        {(() => {
+                          const pricing = computePackagePricing(editingPkg);
+                          return (
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-[11px] text-slate-600">
+                              <span>
+                                Dasar <strong className="font-mono text-slate-900">{formatIDR(pricing.basePrice)}</strong>
+                                {pricing.discountPercent > 0 && (
+                                  <>
+                                    {' · '}Diskon <strong className="font-mono text-emerald-700">-{formatIDR(pricing.discountAmount)}</strong>
+                                  </>
+                                )}
+                                {pricing.serviceFeePercent > 0 && (
+                                  <>
+                                    {' · '}Layanan <strong className="font-mono text-slate-900">+{formatIDR(pricing.serviceFeeAmount)}</strong>
+                                  </>
+                                )}
+                                {pricing.taxPercent > 0 && (
+                                  <>
+                                    {' · '}Pajak <strong className="font-mono text-slate-900">+{formatIDR(pricing.taxAmount)}</strong>
+                                  </>
+                                )}
+                              </span>
+                              <span className="font-mono text-xs font-extrabold text-blue-700">
+                                {formatIDR(pricing.finalPrice)}
+                              </span>
+                            </div>
+                          );
+                        })()}
+                      </>
+                    )}
+
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-slate-700">
+                        Deskripsi Singkat
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Keterangan manfaat paket untuk ditampilkan di Pusat Coin"
+                        value={editingPkg.description}
+                        onChange={(e) =>
+                          setEditingPkg({ ...editingPkg, description: e.target.value })
+                        }
+                        className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm focus:border-blue-700 focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3.5 py-3">
+                      <div>
+                        <p className="text-xs font-bold text-slate-900">
+                          Tampilkan Paket di Pusat Coin
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          Jika dimatikan, paket disembunyikan dari halaman pembelian Client.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={editingPkg.is_active}
+                        onClick={() =>
+                          setEditingPkg({ ...editingPkg, is_active: !editingPkg.is_active })
+                        }
+                        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                          editingPkg.is_active ? 'bg-blue-700' : 'bg-slate-300'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform ${
+                            editingPkg.is_active ? 'translate-x-5' : 'translate-x-0.5'
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {pkgModalTab === 'promo' && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5">
+                      <div>
+                        <p className="text-xs font-bold text-slate-900">
+                          Aktifkan Poster Promosi Header Client
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          Poster berjalan dari kanan ke kiri di header notifikasi Client &amp; mengarah ke paket ini saat diklik.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={Boolean(editingPkg.promo_active)}
+                        onClick={() =>
+                          setEditingPkg({
+                            ...editingPkg,
+                            promo_active: !editingPkg.promo_active,
+                          })
+                        }
+                        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                          editingPkg.promo_active ? 'bg-emerald-600' : 'bg-slate-300'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform ${
+                            editingPkg.promo_active ? 'translate-x-5' : 'translate-x-0.5'
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    {editingPkg.promo_active ? (
+                      <>
+                        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4 space-y-3">
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                              <p className="text-xs font-bold text-slate-900">
+                                Gambar Poster Promosi
+                              </p>
+                              <p className="text-[11px] text-slate-500">
+                                Ideal: <strong className="text-slate-700">1200 × 300 px</strong> (4:1), otomatis dikompresi maks 380 KB.
+                              </p>
+                            </div>
+                            <label className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0">
+                              <Upload className="h-3.5 w-3.5" />
+                              {editingPkg.promo_poster_url ? 'Ganti Poster' : 'Unggah Poster'}
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handlePackagePosterUpload}
+                                className="hidden"
+                              />
+                            </label>
+                          </div>
+
+                          {pkgPosterNote && (
+                            <p className="text-xs font-medium text-emerald-700">{pkgPosterNote}</p>
+                          )}
+
+                          {editingPkg.promo_poster_url ? (
+                            <div className="space-y-2">
+                              <img
+                                src={editingPkg.promo_poster_url}
+                                alt={`Poster Promosi ${editingPkg.name}`}
+                                referrerPolicy="no-referrer"
+                                onLoad={(e) => {
+                                  const w = e.currentTarget.naturalWidth;
+                                  const h = e.currentTarget.naturalHeight;
+                                  const url = editingPkg.promo_poster_url || '';
+                                  const approxKb = url.startsWith('data:')
+                                    ? Math.round((url.length * 3) / 4 / 1024)
+                                    : 0;
+                                  if (w > 0 && h > 0) {
+                                    setPkgPosterMeta((prev) =>
+                                      prev && prev.width === w && prev.height === h
+                                        ? prev
+                                        : {
+                                            width: w,
+                                            height: h,
+                                            sizeKb: approxKb || prev?.sizeKb || 0,
+                                          }
+                                    );
+                                  }
+                                }}
+                                className="h-24 w-full rounded-xl border border-slate-200 bg-white object-cover"
+                              />
+                              <div className="flex items-center justify-between gap-2 text-[11px]">
+                                <span className="font-mono font-semibold text-slate-600">
+                                  {pkgPosterMeta
+                                    ? `${pkgPosterMeta.width} × ${pkgPosterMeta.height} px${
+                                        pkgPosterMeta.sizeKb > 0
+                                          ? ` · ${pkgPosterMeta.sizeKb} KB`
+                                          : ''
+                                      }`
+                                    : 'Poster siap ditampilkan'}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingPkg({ ...editingPkg, promo_poster_url: '' });
+                                    setPkgPosterNote('');
+                                    setPkgPosterMeta(null);
+                                  }}
+                                  className="inline-flex items-center gap-1 font-semibold text-red-700 hover:underline"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                  Hapus Poster
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="text-center text-xs font-medium text-amber-700 py-2">
+                              Belum ada poster terpasang. Pilih gambar poster di atas.
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="space-y-2.5 rounded-xl border border-slate-200 p-3.5">
+                          <label className="block text-xs font-bold text-slate-900">
+                            Jadwal Kemunculan di Header Client
+                          </label>
+                          <div className="flex flex-wrap gap-1.5">
+                            {[
+                              { label: 'Selalu Tampil', mins: 0 },
+                              { label: 'Tiap 15 Menit', mins: 15 },
+                              { label: 'Tiap 30 Menit', mins: 30 },
+                              { label: 'Tiap 1 Jam', mins: 60 },
+                            ].map((preset) => {
+                              const active =
+                                (editingPkg.promo_interval_minutes || 0) === preset.mins;
+                              return (
+                                <button
+                                  key={preset.mins}
+                                  type="button"
+                                  onClick={() => {
+                                    syncPromoIntervalFromMinutes(preset.mins);
+                                    setEditingPkg({
+                                      ...editingPkg,
+                                      promo_interval_minutes: preset.mins,
+                                    });
+                                  }}
+                                  className={`min-h-[34px] rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                                    active
+                                      ? 'bg-blue-700 text-white'
+                                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                  }`}
+                                >
+                                  {preset.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <div className="flex items-center gap-2 pt-1">
+                            <input
+                              type="number"
+                              min={0}
+                              max={10080}
+                              placeholder="Kustom (0 = selalu)"
+                              value={promoIntervalInput}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                setPromoIntervalInput(raw);
+                                const num =
+                                  raw.trim() === ''
+                                    ? 0
+                                    : Math.max(Math.trunc(Number(raw) || 0), 0);
+                                const mins = promoIntervalUnit === 'HOURS' ? num * 60 : num;
+                                setEditingPkg({
+                                  ...editingPkg,
+                                  promo_interval_minutes: mins,
+                                });
+                              }}
+                              className="min-h-[40px] flex-1 rounded-xl border border-slate-300 bg-white px-3 text-xs font-mono text-slate-900 placeholder:text-slate-400"
+                            />
+                            <select
+                              value={promoIntervalUnit}
+                              onChange={(e) => {
+                                const nextUnit = e.target.value as 'MINUTES' | 'HOURS';
+                                setPromoIntervalUnit(nextUnit);
+                                const num =
+                                  promoIntervalInput.trim() === ''
+                                    ? 0
+                                    : Math.max(Math.trunc(Number(promoIntervalInput) || 0), 0);
+                                const mins = nextUnit === 'HOURS' ? num * 60 : num;
+                                setEditingPkg({
+                                  ...editingPkg,
+                                  promo_interval_minutes: mins,
+                                });
+                              }}
+                              className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800"
+                            >
+                              <option value="MINUTES">Menit Sekali</option>
+                              <option value="HOURS">Jam Sekali</option>
+                            </select>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="rounded-2xl border border-dashed border-slate-200 py-8 text-center">
+                        <Sparkles className="mx-auto h-6 w-6 text-slate-300" />
+                        <p className="mt-2 text-xs font-semibold text-slate-700">
+                          Post Promosi Sedang Nonaktif
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          Nyalakan saklar di atas untuk mengunggah poster banner promosi.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {pkgModalTab === 'qr' && (
+                  <div className="space-y-4">
+                    <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-5 text-center space-y-3">
+                      {editingPkg.qr_code_url ? (
+                        <div className="flex flex-col items-center gap-3">
+                          <img
+                            src={editingPkg.qr_code_url}
+                            alt={`QR ${editingPkg.name}`}
+                            referrerPolicy="no-referrer"
+                            className="h-44 w-44 rounded-2xl border border-slate-200 bg-white object-contain p-2 shadow-xs"
+                          />
+                          <div className="flex flex-wrap items-center justify-center gap-2">
+                            <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+                              <Upload className="h-3.5 w-3.5" />
+                              Ganti QR Paket
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handlePackageQrUpload}
+                                className="hidden"
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingPkg({ ...editingPkg, qr_code_url: '' });
+                                setPkgQrNote('');
+                              }}
+                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-red-200 bg-white px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Hapus QR
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center gap-3 py-2">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
+                            <QrCode className="h-6 w-6" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold text-slate-900">
+                              QR Code Khusus Paket ({formatIDR(computePackagePricing(editingPkg).finalPrice)})
+                            </p>
+                            <p className="mt-1 max-w-sm text-[11px] text-slate-500">
+                              Otomatis dikompresi maks 300 KB. Jika kosong, sistem otomatis memakai QR Global dari Pengaturan Server.
+                            </p>
+                          </div>
+                          <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl bg-blue-700 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+                            <Upload className="h-3.5 w-3.5" />
+                            Unggah QR Khusus Paket
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handlePackageQrUpload}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      )}
+                      {pkgQrNote && (
+                        <p className="text-xs font-medium text-emerald-700">{pkgQrNote}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Sticky Modal Footer */}
+              <div className="space-y-3 border-t border-slate-200 bg-slate-50/90 px-5 py-3.5 sm:px-6">
+                {feedback && (
+                  <div
+                    role="alert"
+                    className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+                      feedback.type === 'success'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                        : 'border-red-200 bg-red-50 text-red-900'
+                    }`}
+                  >
+                    {feedback.text}
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-slate-400">
+                      Total Akhir
+                    </p>
+                    <p className="truncate font-mono text-sm font-extrabold tabular-nums text-blue-700">
+                      {editingPkg.package_type === 'NEGO'
+                        ? 'Nego WA'
+                        : formatIDR(computePackagePricing(editingPkg).finalPrice)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={savingPkg}
+                      onClick={closePackageModal}
+                      className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={savingPkg}
+                      className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-blue-700 px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-800 disabled:opacity-60"
+                    >
+                      {savingPkg ? 'Menyimpan...' : 'Simpan Paket'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </motion.form>
+          </div>
+        )}
+      </AnimatePresence>
       {/* POP-UP NOTIFIKASI ORDER MASUK (WEB & ANDROID APK) */}
       <AnimatePresence>
         {popupOrder && (
