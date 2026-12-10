@@ -30,6 +30,27 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+@keyframes promo-marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.promo-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: promo-marquee-rtl 22s linear infinite;
+  will-change: transform;
+}
+
+.promo-marquee-container:hover .promo-marquee-track,
+.promo-marquee-container:focus-within .promo-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

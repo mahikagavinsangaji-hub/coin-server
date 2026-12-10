@@ -124,6 +124,12 @@ CREATE TABLE IF NOT EXISTS public.coin_packages (
   coin_amount INT NOT NULL DEFAULT 0 CHECK (coin_amount >= 0),
   duration_months INT NOT NULL DEFAULT 0 CHECK (duration_months >= 0),
   price_idr BIGINT NOT NULL DEFAULT 0 CHECK (price_idr >= 0),
+  service_fee_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (service_fee_percent >= 0 AND service_fee_percent <= 100),
+  tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (tax_percent >= 0 AND tax_percent <= 100),
+  discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (discount_percent >= 0 AND discount_percent <= 100),
+  promo_active BOOLEAN NOT NULL DEFAULT FALSE,
+  promo_poster_url TEXT NOT NULL DEFAULT '',
+  promo_interval_minutes INT NOT NULL DEFAULT 0 CHECK (promo_interval_minutes >= 0),
   description TEXT NOT NULL DEFAULT '',
   qr_code_url TEXT NOT NULL DEFAULT '',
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -132,6 +138,12 @@ CREATE TABLE IF NOT EXISTS public.coin_packages (
 );
 
 ALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS qr_code_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS service_fee_percent NUMERIC(5,2) NOT NULL DEFAULT 0;
+ALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0;
+ALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0;
+ALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_active BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_poster_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_interval_minutes INT NOT NULL DEFAULT 0;
 
 INSERT INTO public.coin_packages (id, name, package_type, coin_amount, duration_months, price_idr, description, is_active, sort_order)
 VALUES
@@ -665,6 +677,29 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.fn_compute_package_final_price(
+  p_price_idr BIGINT,
+  p_service_fee_percent NUMERIC DEFAULT 0,
+  p_tax_percent NUMERIC DEFAULT 0,
+  p_discount_percent NUMERIC DEFAULT 0
+)
+RETURNS BIGINT
+LANGUAGE plpgsql
+IMMUTABLE
+AS $$
+DECLARE
+  v_base NUMERIC := GREATEST(coalesce(p_price_idr, 0), 0);
+  v_disc NUMERIC := LEAST(GREATEST(coalesce(p_discount_percent, 0), 0), 100);
+  v_serv NUMERIC := LEAST(GREATEST(coalesce(p_service_fee_percent, 0), 0), 100);
+  v_tax  NUMERIC := LEAST(GREATEST(coalesce(p_tax_percent, 0), 0), 100);
+  v_disc_amt BIGINT := round(v_base * (v_disc / 100.0))::bigint;
+  v_serv_amt BIGINT := round(v_base * (v_serv / 100.0))::bigint;
+  v_tax_amt  BIGINT := round(v_base * (v_tax / 100.0))::bigint;
+BEGIN
+  RETURN GREATEST(0, p_price_idr - v_disc_amt + v_serv_amt + v_tax_amt);
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public.rpc_client_create_order(
   p_no_wa TEXT,
   p_package_id TEXT,
@@ -684,6 +719,7 @@ DECLARE
   v_date_str TEXT := to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYYMMDD');
   v_rand TEXT;
   v_effective_qr TEXT;
+  v_final_amount_idr BIGINT;
 BEGIN
   IF v_wa IS NULL THEN
     RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';
@@ -700,6 +736,17 @@ BEGIN
   SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;
   v_effective_qr := coalesce(nullif(v_pkg.qr_code_url, ''), v_settings.qr_code_url);
 
+  IF v_pkg.package_type = 'NEGO' THEN
+    v_final_amount_idr := 0;
+  ELSE
+    v_final_amount_idr := public.fn_compute_package_final_price(
+      v_pkg.price_idr,
+      v_pkg.service_fee_percent,
+      v_pkg.tax_percent,
+      v_pkg.discount_percent
+    );
+  END IF;
+
   v_rand := upper(substr(md5(gen_random_uuid()::text), 1, 4));
   v_order_code := 'ORD-' || v_date_str || '-' || v_rand;
 
@@ -709,7 +756,7 @@ BEGIN
   )
   VALUES (
     v_order_code, v_wa, v_pkg.id, v_pkg.name, v_pkg.package_type,
-    v_pkg.coin_amount, v_pkg.duration_months, v_pkg.price_idr, 'PENDING', now() + interval '24 hours'
+    v_pkg.coin_amount, v_pkg.duration_months, v_final_amount_idr, 'PENDING', now() + interval '24 hours'
   )
   RETURNING id INTO v_order_id;
 
@@ -723,7 +770,7 @@ BEGIN
       'package_type', v_pkg.package_type,
       'coin_amount', v_pkg.coin_amount,
       'duration_months', v_pkg.duration_months,
-      'amount_idr', v_pkg.price_idr,
+      'amount_idr', v_final_amount_idr,
       'qr_code_url', v_effective_qr,
       'status', 'PENDING',
       'expires_at', now() + interval '24 hours'
@@ -1156,6 +1203,8 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT);
+
 CREATE OR REPLACE FUNCTION public.rpc_admin_manage_package(
   p_admin_token TEXT,
   p_id TEXT,
@@ -1167,7 +1216,13 @@ CREATE OR REPLACE FUNCTION public.rpc_admin_manage_package(
   p_description TEXT,
   p_qr_code_url TEXT DEFAULT '',
   p_is_active BOOLEAN DEFAULT TRUE,
-  p_sort_order INT DEFAULT 10
+  p_sort_order INT DEFAULT 10,
+  p_service_fee_percent NUMERIC DEFAULT 0,
+  p_tax_percent NUMERIC DEFAULT 0,
+  p_discount_percent NUMERIC DEFAULT 0,
+  p_promo_active BOOLEAN DEFAULT FALSE,
+  p_promo_poster_url TEXT DEFAULT '',
+  p_promo_interval_minutes INT DEFAULT 0
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -1179,15 +1234,45 @@ BEGIN
   IF length(coalesce(p_qr_code_url, '')) > 450000 THEN
     RAISE EXCEPTION 'QR_IMAGE_TOO_LARGE: Maksimal ukuran QR Code paket 300 KB.';
   END IF;
+  IF length(coalesce(p_promo_poster_url, '')) > 600000 THEN
+    RAISE EXCEPTION 'POSTER_IMAGE_TOO_LARGE: Maksimal ukuran Poster Promosi 400 KB.';
+  END IF;
 
-  INSERT INTO public.coin_packages (id, name, package_type, coin_amount, duration_months, price_idr, description, qr_code_url, is_active, sort_order)
-  VALUES (p_id, trim(p_name), p_package_type, GREATEST(p_coin_amount, 0), GREATEST(p_duration_months, 0), GREATEST(p_price_idr, 0), coalesce(p_description, ''), coalesce(p_qr_code_url, ''), coalesce(p_is_active, TRUE), coalesce(p_sort_order, 10))
+  INSERT INTO public.coin_packages (
+    id, name, package_type, coin_amount, duration_months, price_idr,
+    service_fee_percent, tax_percent, discount_percent, promo_active, promo_poster_url, promo_interval_minutes,
+    description, qr_code_url, is_active, sort_order
+  )
+  VALUES (
+    p_id,
+    trim(p_name),
+    p_package_type,
+    GREATEST(p_coin_amount, 0),
+    GREATEST(p_duration_months, 0),
+    GREATEST(p_price_idr, 0),
+    LEAST(GREATEST(coalesce(p_service_fee_percent, 0), 0), 100),
+    LEAST(GREATEST(coalesce(p_tax_percent, 0), 0), 100),
+    LEAST(GREATEST(coalesce(p_discount_percent, 0), 0), 100),
+    coalesce(p_promo_active, FALSE),
+    coalesce(p_promo_poster_url, ''),
+    GREATEST(coalesce(p_promo_interval_minutes, 0), 0),
+    coalesce(p_description, ''),
+    coalesce(p_qr_code_url, ''),
+    coalesce(p_is_active, TRUE),
+    coalesce(p_sort_order, 10)
+  )
   ON CONFLICT (id) DO UPDATE
   SET name = EXCLUDED.name,
       package_type = EXCLUDED.package_type,
       coin_amount = EXCLUDED.coin_amount,
       duration_months = EXCLUDED.duration_months,
       price_idr = EXCLUDED.price_idr,
+      service_fee_percent = EXCLUDED.service_fee_percent,
+      tax_percent = EXCLUDED.tax_percent,
+      discount_percent = EXCLUDED.discount_percent,
+      promo_active = EXCLUDED.promo_active,
+      promo_poster_url = EXCLUDED.promo_poster_url,
+      promo_interval_minutes = EXCLUDED.promo_interval_minutes,
       description = EXCLUDED.description,
       qr_code_url = EXCLUDED.qr_code_url,
       is_active = EXCLUDED.is_active,
@@ -1344,6 +1429,10 @@ BEGIN
     RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';
   END IF;
 
+  DELETE FROM public.order_push_signals
+  WHERE order_id IN (SELECT id FROM public.coin_orders WHERE no_wa = v_wa);
+  DELETE FROM public.coin_orders WHERE no_wa = v_wa;
+  DELETE FROM public.coin_logs WHERE no_wa = v_wa;
   DELETE FROM public.clients WHERE no_wa = v_wa;
   GET DIAGNOSTICS v_deleted = ROW_COUNT;
 
@@ -1352,6 +1441,69 @@ BEGIN
   END IF;
 
   RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.rpc_admin_prune_inactive_customers(
+  p_admin_token TEXT,
+  p_inactive_days INT DEFAULT 30
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_days INT := GREATEST(coalesce(p_inactive_days, 30), 1);
+  v_cutoff TIMESTAMPTZ := now() - (v_days || ' days')::interval;
+  v_target_was TEXT[] := ARRAY[]::TEXT[];
+  v_deleted INT := 0;
+BEGIN
+  PERFORM public.fn_verify_admin_token(p_admin_token);
+
+  SELECT coalesce(array_agg(c.no_wa), ARRAY[]::TEXT[])
+  INTO v_target_was
+  FROM public.clients c
+  WHERE coalesce(c.created_at, c.updated_at) < v_cutoff
+    AND (c.unlimited_until IS NULL OR c.unlimited_until < v_cutoff)
+    AND NOT EXISTS (
+      SELECT 1 FROM public.coin_orders o
+      WHERE o.no_wa = c.no_wa
+        AND o.created_at >= v_cutoff
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM public.coin_logs l
+      WHERE l.no_wa = c.no_wa
+        AND l.waktu >= v_cutoff
+        AND (
+          l.tipe_mutasi IN (
+            'TRANSAKSI',
+            'EKSPOR',
+            'TOPUP_REGULER',
+            'AKTIVASI_UNLIMITED',
+            'ADMIN_AKTIF_UNLIMITED',
+            'PELUNASAN_CADANGAN'
+          )
+          OR l.tipe_mutasi LIKE 'UNLIMITED_%'
+          OR l.tipe_mutasi LIKE 'MAINTENANCE_FREE_%'
+        )
+    );
+
+  IF array_length(v_target_was, 1) IS NOT NULL AND array_length(v_target_was, 1) > 0 THEN
+    DELETE FROM public.order_push_signals
+    WHERE order_id IN (SELECT id FROM public.coin_orders WHERE no_wa = ANY(v_target_was));
+    DELETE FROM public.coin_orders WHERE no_wa = ANY(v_target_was);
+    DELETE FROM public.coin_logs WHERE no_wa = ANY(v_target_was);
+    DELETE FROM public.clients WHERE no_wa = ANY(v_target_was);
+    GET DIAGNOSTICS v_deleted = ROW_COUNT;
+  END IF;
+
+  RETURN jsonb_build_object(
+    'success', TRUE,
+    'deleted_count', v_deleted,
+    'deleted_was', to_jsonb(v_target_was),
+    'inactive_days', v_days
+  );
 END;
 $$;
 
@@ -1663,12 +1815,14 @@ GRANT EXECUTE ON FUNCTION public.rpc_admin_reject_order(TEXT, UUID, TEXT) TO ano
 GRANT EXECUTE ON FUNCTION public.rpc_admin_expire_stale_orders(TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_kill_switch(TEXT, BOOLEAN, BOOLEAN) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_update_settings(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INT, INT, BOOLEAN, BOOLEAN, TEXT, TEXT) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_compute_package_final_price(BIGINT, NUMERIC, NUMERIC, NUMERIC) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT, NUMERIC, NUMERIC, NUMERIC, BOOLEAN, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_client_block(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_set_client_access(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_get_customers(TEXT, TEXT, TEXT, INT, INT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_upsert_customer(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_delete_customer(TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_prune_inactive_customers(TEXT, INT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_adjust_customer_coins(TEXT, TEXT, TEXT, INT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_set_customer_unlimited(TEXT, TEXT, INT, BOOLEAN) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_get_customer_detail(TEXT, TEXT) TO anon, authenticated;

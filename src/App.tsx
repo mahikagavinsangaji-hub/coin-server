@@ -19,6 +19,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AdminLoginView } from './components/AdminLoginView';
 import { AdminServerConsole, type AdminTab } from './components/AdminServerConsole';
+import { ClientPromoBanner } from './components/ClientPromoBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { SupabaseConnectView } from './components/SupabaseConnectView';
@@ -140,6 +141,8 @@ export default function App() {
   const [pendingOrderCount, setPendingOrderCount] = useState<number>(0);
   // Sengaja tidak disimpan permanen agar nomor WA client hilang saat halaman disegarkan (cegah pembelian ganda)
   const [activeWa, setActiveWa] = useState<string>('');
+  const [highlightedPkgId, setHighlightedPkgId] = useState<string | null>(null);
+  const [promoClickSeq, setPromoClickSeq] = useState<number>(0);
 
   // Sidebar di sebelah kiri: terbuka default di desktop, bisa disembunyikan/ditampilkan via tombol 3 garis
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState<boolean>(true);
@@ -699,6 +702,18 @@ export default function App() {
               )}
             </div>
           </div>
+
+          {adminSession &&
+            !forceSupabaseConnect &&
+            (route === 'client' || route === 'pusat-coin') && (
+              <ClientPromoBanner
+                onSelectPromoPackage={(pkg) => {
+                  setHighlightedPkgId(pkg.id);
+                  setPromoClickSeq((n) => n + 1);
+                  navigateTo('pusat-coin');
+                }}
+              />
+            )}
         </header>
 
         {!isOnline && (
@@ -839,6 +854,8 @@ export default function App() {
                           activeWa={activeWa}
                           onChangeActiveWa={handleChangeActiveWa}
                           onBackToDashboard={() => navigateTo('client')}
+                          highlightedPkgId={highlightedPkgId}
+                          promoClickSeq={promoClickSeq}
                         />
                       )}
 

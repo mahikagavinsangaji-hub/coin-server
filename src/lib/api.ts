@@ -1618,7 +1618,7 @@ export async function fetchActivePackages(forceRefresh = false): Promise<CoinPac
       const { data, error } = await client
         .from('coin_packages')
         .select(
-          'id, name, package_type, coin_amount, duration_months, price_idr, description, qr_code_url, is_active, sort_order'
+          'id, name, package_type, coin_amount, duration_months, price_idr, service_fee_percent, tax_percent, discount_percent, promo_active, promo_poster_url, promo_interval_minutes, description, qr_code_url, is_active, sort_order'
         )
         .eq('is_active', true)
         .order('sort_order', { ascending: true });
@@ -2253,6 +2253,12 @@ export async function adminManagePackage(
       p_qr_code_url: pkg.qr_code_url || '',
       p_is_active: pkg.is_active,
       p_sort_order: pkg.sort_order,
+      p_service_fee_percent: Math.min(Math.max(Number(pkg.service_fee_percent) || 0, 0), 100),
+      p_tax_percent: Math.min(Math.max(Number(pkg.tax_percent) || 0, 0), 100),
+      p_discount_percent: Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 100),
+      p_promo_active: Boolean(pkg.promo_active),
+      p_promo_poster_url: pkg.promo_poster_url || '',
+      p_promo_interval_minutes: Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0),
     },
     token
   );
@@ -2378,6 +2384,42 @@ export async function adminDeleteCustomer(
   return res;
 }
 
+export async function adminPruneInactiveCustomers(
+  token: string,
+  inactiveDays = 30
+): Promise<{
+  success: boolean;
+  deleted_count: number;
+  deleted_was: string[];
+  inactive_days: number;
+}> {
+  invalidateDashboardCache();
+  const res = await callRpc<{
+    success?: boolean;
+    deleted_count?: number;
+    deleted_was?: string[];
+    inactive_days?: number;
+  }>(
+    'rpc_admin_prune_inactive_customers',
+    {
+      p_inactive_days: inactiveDays,
+    },
+    token
+  );
+  const deletedCount = Number(res?.deleted_count || 0);
+  if (deletedCount > 0) {
+    broadcastClientCloudSync('customers-pruned', {
+      event: 'BALANCE_UPDATED',
+    });
+  }
+  return {
+    success: Boolean(res?.success ?? true),
+    deleted_count: deletedCount,
+    deleted_was: Array.isArray(res?.deleted_was) ? res.deleted_was : [],
+    inactive_days: Number(res?.inactive_days || inactiveDays),
+  };
+}
+
 export async function adminAdjustCustomerCoins(
   token: string,
   noWa: string,
@@ -2499,5 +2541,67 @@ export async function compressQrImageToDataUrl(file: File): Promise<{
   return {
     dataUrl: fallbackJpeg,
     sizeKb: Math.round(fallbackBytes / 1024),
+  };
+}
+
+export async function compressPromoPosterToDataUrl(file: File): Promise<{
+  dataUrl: string;
+  sizeKb: number;
+  width: number;
+  height: number;
+}> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('File harus berupa gambar poster (PNG, JPG, atau WebP).');
+  }
+
+  const bitmap = await createImageBitmap(file);
+  const maxDim = 1080;
+  let width = bitmap.width;
+  let height = bitmap.height;
+
+  if (width > maxDim || height > maxDim) {
+    const ratio = Math.min(maxDim / width, maxDim / height);
+    width = Math.round(width * ratio);
+    height = Math.round(height * ratio);
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Gagal memproses kanvas gambar poster.');
+  }
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+
+  const qualities = [0.85, 0.72, 0.58, 0.45];
+  for (const q of qualities) {
+    const dataUrl = canvas.toDataURL('image/webp', q);
+    const approxBytes = Math.ceil((dataUrl.length * 3) / 4);
+    if (approxBytes <= 380 * 1024) {
+      return {
+        dataUrl,
+        sizeKb: Math.round(approxBytes / 1024),
+        width,
+        height,
+      };
+    }
+  }
+
+  const fallbackJpeg = canvas.toDataURL('image/jpeg', 0.5);
+  const fallbackBytes = Math.ceil((fallbackJpeg.length * 3) / 4);
+  if (fallbackBytes > 380 * 1024) {
+    throw new Error('Ukuran poster promosi melebihi batas maksimal 380 KB setelah kompresi.');
+  }
+
+  return {
+    dataUrl: fallbackJpeg,
+    sizeKb: Math.round(fallbackBytes / 1024),
+    width,
+    height,
   };
 }

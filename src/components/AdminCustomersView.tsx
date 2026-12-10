@@ -24,6 +24,7 @@ import {
   adminDeleteCustomer,
   adminGetCustomerDetail,
   adminGetCustomers,
+  adminPruneInactiveCustomers,
   adminSetCustomerUnlimited,
   adminToggleClientBlock,
   adminUpsertCustomer,
@@ -86,6 +87,10 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
   // Delete Customer Confirmation Modal
   const [deleteTarget, setDeleteTarget] = useState<AdminClientRow | null>(null);
   const [deletingCustomer, setDeletingCustomer] = useState(false);
+
+  // Auto Prune >30 Days Inactive Customers Confirmation Modal
+  const [showPruneModal, setShowPruneModal] = useState(false);
+  const [pruningInactive, setPruningInactive] = useState(false);
 
   // WhatsApp Message Template Modal
   type WaTemplateId = 'lengkapi_data' | 'info_saldo' | 'pengingat_coin' | 'custom';
@@ -397,6 +402,38 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
     }
   };
 
+  const handleConfirmPruneInactive = async () => {
+    if (pruningInactive) return;
+    setPruningInactive(true);
+    setFeedback(null);
+    try {
+      const res = await adminPruneInactiveCustomers(token, 30);
+      setShowPruneModal(false);
+      if (selectedWa && res.deleted_was.includes(selectedWa)) {
+        setSelectedWa(null);
+        setDetail(null);
+      }
+      setFeedback({
+        type: 'success',
+        text:
+          res.deleted_count > 0
+            ? `${res.deleted_count} pelanggan nonaktif (>30 hari tanpa transaksi) beserta seluruh data di database berhasil dihapus permanen.`
+            : 'Tidak ditemukan pelanggan dengan riwayat >30 hari tanpa transaksi.',
+      });
+      await loadCustomers(true);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal menghapus pelanggan nonaktif >30 hari.';
+      if (msg.includes('UNAUTHORIZED_ADMIN_SESSION')) {
+        onAuthError(err);
+      } else {
+        setFeedback({ type: 'error', text: msg });
+        setShowPruneModal(false);
+      }
+    } finally {
+      setPruningInactive(false);
+    }
+  };
+
   const handleExportCsv = () => {
     const header = [
       'No_HP_WA',
@@ -557,6 +594,16 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
             </button>
             <button
               type="button"
+              onClick={() => setShowPruneModal(true)}
+              disabled={pruningInactive}
+              title="Hapus otomatis pelanggan yang >30 hari tidak ada transaksi/penggunaan koin dan tidak terhubung paket Unlimited"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 whitespace-nowrap"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Hapus &gt;30 Hari Nonaktif
+            </button>
+            <button
+              type="button"
               onClick={() => setShowAddModal(true)}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 whitespace-nowrap"
             >
@@ -593,10 +640,11 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
             <button
               type="button"
               onClick={() => loadCustomers(true)}
-              className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shrink-0"
               aria-label="Segarkan daftar pelanggan"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Reload</span>
             </button>
           </form>
 
@@ -1344,6 +1392,50 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 {deletingCustomer ? 'Menghapus...' : 'Ya, Hapus Permanen'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Konfirmasi Hapus Otomatis Pelanggan Nonaktif >30 Hari */}
+      {showPruneModal && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-base font-bold text-slate-900">
+                  Hapus Pelanggan Nonaktif (&gt;30 Hari)?
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Sistem akan memindai database dan menghapus otomatis semua pelanggan yang sudah terdaftar lebih dari <strong>30 hari</strong>, tidak memiliki transaksi atau penggunaan koin, serta <strong>tidak terhubung ke paket Unlimited</strong> dalam 30 hari terakhir.
+                </p>
+                <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-800">
+                  Seluruh data di database untuk pelanggan tersebut (profil pelanggan, saldo coin, riwayat order, dan log mutasi) ikut terhapus permanen.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={pruningInactive}
+                onClick={() => setShowPruneModal(false)}
+                className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={pruningInactive}
+                onClick={handleConfirmPruneInactive}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {pruningInactive ? 'Memproses...' : 'Hapus Pelanggan >30 Hari'}
               </button>
             </div>
           </div>

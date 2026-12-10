@@ -10,10 +10,70 @@ export interface CoinPackage {
   coin_amount: number;
   duration_months: number;
   price_idr: number;
+  service_fee_percent?: number;
+  tax_percent?: number;
+  discount_percent?: number;
+  promo_active?: boolean;
+  promo_poster_url?: string;
+  promo_interval_minutes?: number;
   description: string;
   qr_code_url: string;
   is_active: boolean;
   sort_order: number;
+}
+
+export interface PackagePricingBreakdown {
+  basePrice: number;
+  serviceFeePercent: number;
+  taxPercent: number;
+  discountPercent: number;
+  serviceFeeAmount: number;
+  taxAmount: number;
+  discountAmount: number;
+  finalPrice: number;
+  hasAdjustments: boolean;
+}
+
+export function computePackagePricing(
+  pkg: Pick<
+    CoinPackage,
+    'package_type' | 'price_idr' | 'service_fee_percent' | 'tax_percent' | 'discount_percent'
+  >
+): PackagePricingBreakdown {
+  if (pkg.package_type === 'NEGO') {
+    return {
+      basePrice: 0,
+      serviceFeePercent: 0,
+      taxPercent: 0,
+      discountPercent: 0,
+      serviceFeeAmount: 0,
+      taxAmount: 0,
+      discountAmount: 0,
+      finalPrice: 0,
+      hasAdjustments: false,
+    };
+  }
+  const basePrice = Math.max(0, Math.round(Number(pkg.price_idr) || 0));
+  const serviceFeePercent = Math.min(Math.max(Number(pkg.service_fee_percent) || 0, 0), 100);
+  const taxPercent = Math.min(Math.max(Number(pkg.tax_percent) || 0, 0), 100);
+  const discountPercent = Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 100);
+
+  const discountAmount = Math.round((basePrice * discountPercent) / 100);
+  const serviceFeeAmount = Math.round((basePrice * serviceFeePercent) / 100);
+  const taxAmount = Math.round((basePrice * taxPercent) / 100);
+  const finalPrice = Math.max(0, basePrice - discountAmount + serviceFeeAmount + taxAmount);
+
+  return {
+    basePrice,
+    serviceFeePercent,
+    taxPercent,
+    discountPercent,
+    serviceFeeAmount,
+    taxAmount,
+    discountAmount,
+    finalPrice,
+    hasAdjustments: serviceFeePercent > 0 || taxPercent > 0 || discountPercent > 0,
+  };
 }
 
 export interface ServerSettings {

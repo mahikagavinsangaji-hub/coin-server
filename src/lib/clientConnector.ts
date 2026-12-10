@@ -29,6 +29,120 @@ export interface OrderApprovalCallbacks {
   onConfigUpdate?: () => void;
 }
 
+export interface ConnectorCoinPackage {
+  id: string;
+  name: string;
+  package_type: 'COIN' | 'UNLIMITED' | 'NEGO';
+  coin_amount: number;
+  duration_months: number;
+  price_idr: number;
+  service_fee_percent?: number;
+  tax_percent?: number;
+  discount_percent?: number;
+  promo_active?: boolean;
+  promo_poster_url?: string;
+  promo_interval_minutes?: number;
+  description: string;
+  qr_code_url: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface ConnectorPricingBreakdown {
+  basePrice: number;
+  serviceFeePercent: number;
+  taxPercent: number;
+  discountPercent: number;
+  serviceFeeAmount: number;
+  taxAmount: number;
+  discountAmount: number;
+  finalPrice: number;
+  hasAdjustments: boolean;
+}
+
+/**
+ * Hitung rincian harga akhir paket (Harga Dasar - Diskon % + Layanan % + Pajak %)
+ * identik dengan perhitungan server & halaman Pusat Coin.
+ */
+export function computeConnectorPackagePricing(
+  pkg: Pick<
+    ConnectorCoinPackage,
+    'package_type' | 'price_idr' | 'service_fee_percent' | 'tax_percent' | 'discount_percent'
+  >
+): ConnectorPricingBreakdown {
+  if (pkg.package_type === 'NEGO') {
+    return {
+      basePrice: 0,
+      serviceFeePercent: 0,
+      taxPercent: 0,
+      discountPercent: 0,
+      serviceFeeAmount: 0,
+      taxAmount: 0,
+      discountAmount: 0,
+      finalPrice: 0,
+      hasAdjustments: false,
+    };
+  }
+  const basePrice = Math.max(0, Math.round(Number(pkg.price_idr) || 0));
+  const serviceFeePercent = Math.min(Math.max(Number(pkg.service_fee_percent) || 0, 0), 100);
+  const taxPercent = Math.min(Math.max(Number(pkg.tax_percent) || 0, 0), 100);
+  const discountPercent = Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 100);
+  const discountAmount = Math.round((basePrice * discountPercent) / 100);
+  const serviceFeeAmount = Math.round((basePrice * serviceFeePercent) / 100);
+  const taxAmount = Math.round((basePrice * taxPercent) / 100);
+  return {
+    basePrice,
+    serviceFeePercent,
+    taxPercent,
+    discountPercent,
+    serviceFeeAmount,
+    taxAmount,
+    discountAmount,
+    finalPrice: Math.max(0, basePrice - discountAmount + serviceFeeAmount + taxAmount),
+    hasAdjustments: serviceFeePercent > 0 || taxPercent > 0 || discountPercent > 0,
+  };
+}
+
+const CLIENT_PROMO_LAST_SHOWN_PREFIX = 'mahika_promo_last_shown_';
+
+/**
+ * Filter paket promosi aktif yang waktunya muncul berdasarkan promo_interval_minutes.
+ * - promo_interval_minutes <= 0: selalu tampil terus.
+ * - promo_interval_minutes > 0: muncul otomatis setiap N menit selama displayWindowMs (default 30 detik).
+ */
+export function filterDuePromoPackages(
+  packages: ConnectorCoinPackage[],
+  visibleUntilMap: Record<string, number>,
+  displayWindowMs = 30_000,
+  nowMs = Date.now()
+): ConnectorCoinPackage[] {
+  return packages.filter((pkg) => {
+    if (!pkg.is_active || !pkg.promo_active || !pkg.promo_poster_url) return false;
+    const intervalMins = Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0);
+    if (intervalMins <= 0) return true;
+
+    const currentUntil = visibleUntilMap[pkg.id] || 0;
+    if (currentUntil > nowMs) return true;
+
+    let lastShown = 0;
+    try {
+      lastShown = Number(localStorage.getItem(`${CLIENT_PROMO_LAST_SHOWN_PREFIX}${pkg.id}`) || '0') || 0;
+    } catch {
+      lastShown = 0;
+    }
+    if (!lastShown || nowMs - lastShown >= intervalMins * 60_000) {
+      visibleUntilMap[pkg.id] = nowMs + displayWindowMs;
+      try {
+        localStorage.setItem(`${CLIENT_PROMO_LAST_SHOWN_PREFIX}${pkg.id}`, String(nowMs));
+      } catch {
+        // Abaikan jika storage terbatas
+      }
+      return true;
+    }
+    return false;
+  });
+}
+
 export class CoinServerConnector {
   private readonly client: SupabaseClient;
   private readonly config: CoinConnectorConfig;
@@ -235,7 +349,7 @@ export class CoinServerConnector {
       this.getStatus(rawPhone),
       this.client
         .from('coin_packages')
-        .select('id, name, package_type, coin_amount, duration_months, price_idr, description, qr_code_url, is_active, sort_order')
+        .select('id, name, package_type, coin_amount, duration_months, price_idr, service_fee_percent, tax_percent, discount_percent, promo_active, promo_poster_url, promo_interval_minutes, description, qr_code_url, is_active, sort_order')
         .eq('is_active', true)
         .order('sort_order', { ascending: true }),
     ]);

@@ -1,11 +1,11 @@
 import { a as __toESM } from "./IU03mCrw.js";
-import { A as ExternalLink, C as ShoppingBag, E as MessageCircle, F as CircleCheck, I as Check, N as Copy, T as QrCode, a as normalizeWhatsApp, c as createClientOrder, d as getClientStatus, f as readClientCloudSnapshot, i as formatWhatsAppDisplay, j as Download, l as fetchActivePackages, n as formatIDR, o as openExternalWhatsApp, p as subscribeClientCloudSync, r as formatJakartaDateTime, t as buildWhatsAppLink, w as RefreshCw, x as Sparkles } from "./DndPj9eX.js";
+import { D as MessageCircle, E as QrCode, I as CircleCheck, L as Check, M as Download, P as Copy, S as Sparkles, T as RefreshCw, a as formatWhatsAppDisplay, f as getClientStatus, i as formatJakartaDateTime, j as ExternalLink, l as createClientOrder, m as subscribeClientCloudSync, n as buildWhatsAppLink, o as normalizeWhatsApp, p as readClientCloudSnapshot, r as formatIDR, s as openExternalWhatsApp, t as computePackagePricing, u as fetchActivePackages, w as ShoppingBag } from "./Cix2FJmn.js";
 import { r as require_react, t as require_jsx_runtime } from "./C-nO3EKH.js";
-import { i as recordTrackedPendingOrder, n as buildNoticeFromSyncPayload, r as detectNewlyApprovedOrder, t as PurchaseApprovedToast } from "./DaTS206-.js";
+import { i as recordTrackedPendingOrder, n as buildNoticeFromSyncPayload, r as detectNewlyApprovedOrder, t as PurchaseApprovedToast } from "./DHmA3ytV.js";
 // src/components/PusatCoinView.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
-var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard }) => {
+var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlightedPkgId = null, promoClickSeq = 0 }) => {
 	const [waInput, setWaInput] = (0, import_react.useState)(activeWa);
 	const [packages, setPackages] = (0, import_react.useState)([]);
 	const [statusData, setStatusData] = (0, import_react.useState)(null);
@@ -15,6 +15,7 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard }) => {
 	const [copiedKey, setCopiedKey] = (0, import_react.useState)(null);
 	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
 	const [approvedNotice, setApprovedNotice] = (0, import_react.useState)(null);
+	const [focusedPromoPkgId, setFocusedPromoPkgId] = (0, import_react.useState)(highlightedPkgId);
 	const [syncedAt, setSyncedAt] = (0, import_react.useState)(() => readClientCloudSnapshot()?.synced_at || "");
 	const normalizedWa = normalizeWhatsApp(waInput);
 	const loadPusatData = (0, import_react.useCallback)(async (forceRefresh = false, silent = false, targetWa = activeWa) => {
@@ -92,6 +93,22 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard }) => {
 		hasPendingOrder,
 		activeWa,
 		loadPusatData
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!highlightedPkgId) return;
+		setFocusedPromoPkgId(highlightedPkgId);
+		const timer = window.setTimeout(() => {
+			const targetEl = document.getElementById(`pkg-${highlightedPkgId}`);
+			if (targetEl) targetEl.scrollIntoView({
+				behavior: "smooth",
+				block: "center"
+			});
+		}, 120);
+		return () => window.clearTimeout(timer);
+	}, [
+		highlightedPkgId,
+		promoClickSeq,
+		packages.length
 	]);
 	const handleConfirmWa = (e) => {
 		e.preventDefault();
@@ -409,8 +426,11 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard }) => {
 				children: packages.map((pkg) => {
 					const isNego = pkg.package_type === "NEGO";
 					const isBusy = submittingPkgId === pkg.id;
+					const pricing = computePackagePricing(pkg);
+					const isPromoFocused = focusedPromoPkgId === pkg.id;
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: `flex flex-col justify-between rounded-2xl border p-5 transition-colors ${isNego ? "border-blue-300 bg-blue-50/40" : "border-slate-200 bg-white"}`,
+						id: `pkg-${pkg.id}`,
+						className: `flex flex-col justify-between rounded-2xl border p-5 transition-all ${isPromoFocused ? "border-blue-600 bg-blue-50/50 ring-2 ring-blue-600/25 shadow-sm" : isNego ? "border-blue-300 bg-blue-50/40" : "border-slate-200 bg-white"}`,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center justify-between gap-2 text-xs text-slate-500",
@@ -419,13 +439,63 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard }) => {
 									children: pkg.package_type === "COIN" ? `${pkg.coin_amount.toLocaleString("id-ID")} Coin Reguler` : pkg.package_type === "UNLIMITED" ? `${pkg.duration_months} Bulan Unlimited` : "1 Tahun Unlimited"
 								}), isNego ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-4 w-4 text-red-600" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShoppingBag, { className: "h-4 w-4 text-blue-700" })]
 							}),
+							pkg.promo_active && pkg.promo_poster_url && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "mt-2.5 overflow-hidden rounded-xl border border-slate-200 bg-slate-100",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									src: pkg.promo_poster_url,
+									alt: `Poster Promosi ${pkg.name}`,
+									referrerPolicy: "no-referrer",
+									className: "h-20 w-full object-cover"
+								})
+							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "mt-2 text-base font-bold text-slate-900",
+								className: "mt-2.5 text-base font-bold text-slate-900",
 								children: pkg.name
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							isNego ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "mt-2 font-mono text-2xl font-bold tabular-nums text-blue-700",
-								children: isNego ? "Nego Admin Server" : formatIDR(pkg.price_idr)
+								children: "Nego Admin Server"
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mt-2",
+								children: [
+									pricing.hasAdjustments && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "font-mono text-xs text-slate-400 line-through",
+										children: formatIDR(pricing.basePrice)
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "font-mono text-2xl font-bold tabular-nums text-blue-700",
+										children: formatIDR(pricing.finalPrice)
+									}),
+									pricing.hasAdjustments && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-1 space-y-0.5 text-[11px] font-medium text-slate-600",
+										children: [
+											pricing.discountPercent > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-emerald-700",
+												children: [
+													"Diskon ",
+													pricing.discountPercent,
+													"% (-",
+													formatIDR(pricing.discountAmount),
+													")"
+												]
+											}),
+											pricing.serviceFeePercent > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+												"Biaya Layanan ",
+												pricing.serviceFeePercent,
+												"% (+",
+												formatIDR(pricing.serviceFeeAmount),
+												")"
+											] }),
+											pricing.taxPercent > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+												"Pajak ",
+												pricing.taxPercent,
+												"% (+",
+												formatIDR(pricing.taxAmount),
+												")"
+											] })
+										]
+									})
+								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "mt-2 text-xs leading-relaxed text-slate-600",
@@ -436,7 +506,7 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard }) => {
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-3.5 w-3.5" }),
 									"QR Code nominal ",
-									formatIDR(pkg.price_idr),
+									formatIDR(pricing.finalPrice),
 									" tersedia"
 								]
 							})

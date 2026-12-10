@@ -24,7 +24,12 @@ import {
   detectNewlyApprovedOrder,
   recordTrackedPendingOrder,
 } from '../lib/orderNotice';
-import type { ClientStatusResponse, CoinOrder, CoinPackage } from '../lib/types';
+import {
+  computePackagePricing,
+  type ClientStatusResponse,
+  type CoinOrder,
+  type CoinPackage,
+} from '../lib/types';
 import {
   buildWhatsAppLink,
   formatIDR,
@@ -39,12 +44,16 @@ interface PusatCoinViewProps {
   activeWa: string;
   onChangeActiveWa: (normalizedWa: string) => void;
   onBackToDashboard: () => void;
+  highlightedPkgId?: string | null;
+  promoClickSeq?: number;
 }
 
 export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
   activeWa,
   onChangeActiveWa,
   onBackToDashboard,
+  highlightedPkgId = null,
+  promoClickSeq = 0,
 }) => {
   const [waInput, setWaInput] = useState(activeWa);
   const [packages, setPackages] = useState<CoinPackage[]>([]);
@@ -55,6 +64,7 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [approvedNotice, setApprovedNotice] = useState<ApprovedPurchaseNotice | null>(null);
+  const [focusedPromoPkgId, setFocusedPromoPkgId] = useState<string | null>(highlightedPkgId);
 
   const [syncedAt, setSyncedAt] = useState<string>(() => readClientCloudSnapshot()?.synced_at || '');
   const normalizedWa = normalizeWhatsApp(waInput);
@@ -157,6 +167,18 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
     }, 8000);
     return () => window.clearInterval(intervalId);
   }, [hasPendingOrder, activeWa, loadPusatData]);
+
+  useEffect(() => {
+    if (!highlightedPkgId) return;
+    setFocusedPromoPkgId(highlightedPkgId);
+    const timer = window.setTimeout(() => {
+      const targetEl = document.getElementById(`pkg-${highlightedPkgId}`);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [highlightedPkgId, promoClickSeq, packages.length]);
 
   const handleConfirmWa = (e: React.FormEvent) => {
     e.preventDefault();
@@ -438,11 +460,18 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
         {packages.map((pkg) => {
           const isNego = pkg.package_type === 'NEGO';
           const isBusy = submittingPkgId === pkg.id;
+          const pricing = computePackagePricing(pkg);
+          const isPromoFocused = focusedPromoPkgId === pkg.id;
           return (
             <div
               key={pkg.id}
-              className={`flex flex-col justify-between rounded-2xl border p-5 transition-colors ${
-                isNego ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200 bg-white'
+              id={`pkg-${pkg.id}`}
+              className={`flex flex-col justify-between rounded-2xl border p-5 transition-all ${
+                isPromoFocused
+                  ? 'border-blue-600 bg-blue-50/50 ring-2 ring-blue-600/25 shadow-sm'
+                  : isNego
+                  ? 'border-blue-300 bg-blue-50/40'
+                  : 'border-slate-200 bg-white'
               }`}
             >
               <div>
@@ -461,18 +490,61 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
                   )}
                 </div>
 
-                <h2 className="mt-2 text-base font-bold text-slate-900">{pkg.name}</h2>
+                {pkg.promo_active && pkg.promo_poster_url && (
+                  <div className="mt-2.5 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                    <img
+                      src={pkg.promo_poster_url}
+                      alt={`Poster Promosi ${pkg.name}`}
+                      referrerPolicy="no-referrer"
+                      className="h-20 w-full object-cover"
+                    />
+                  </div>
+                )}
 
-                <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-blue-700">
-                  {isNego ? 'Nego Admin Server' : formatIDR(pkg.price_idr)}
-                </p>
+                <h2 className="mt-2.5 text-base font-bold text-slate-900">{pkg.name}</h2>
+
+                {isNego ? (
+                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-blue-700">
+                    Nego Admin Server
+                  </p>
+                ) : (
+                  <div className="mt-2">
+                    {pricing.hasAdjustments && (
+                      <p className="font-mono text-xs text-slate-400 line-through">
+                        {formatIDR(pricing.basePrice)}
+                      </p>
+                    )}
+                    <p className="font-mono text-2xl font-bold tabular-nums text-blue-700">
+                      {formatIDR(pricing.finalPrice)}
+                    </p>
+                    {pricing.hasAdjustments && (
+                      <div className="mt-1 space-y-0.5 text-[11px] font-medium text-slate-600">
+                        {pricing.discountPercent > 0 && (
+                          <p className="text-emerald-700">
+                            Diskon {pricing.discountPercent}% (-{formatIDR(pricing.discountAmount)})
+                          </p>
+                        )}
+                        {pricing.serviceFeePercent > 0 && (
+                          <p>
+                            Biaya Layanan {pricing.serviceFeePercent}% (+{formatIDR(pricing.serviceFeeAmount)})
+                          </p>
+                        )}
+                        {pricing.taxPercent > 0 && (
+                          <p>
+                            Pajak {pricing.taxPercent}% (+{formatIDR(pricing.taxAmount)})
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <p className="mt-2 text-xs leading-relaxed text-slate-600">{pkg.description}</p>
 
                 {!isNego && pkg.qr_code_url && (
                   <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
                     <QrCode className="h-3.5 w-3.5" />
-                    QR Code nominal {formatIDR(pkg.price_idr)} tersedia
+                    QR Code nominal {formatIDR(pricing.finalPrice)} tersedia
                   </p>
                 )}
               </div>

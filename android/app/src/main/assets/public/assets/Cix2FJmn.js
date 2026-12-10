@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Z8Y6mche.js","assets/IU03mCrw.js","assets/C-nO3EKH.js","assets/DaTS206-.js","assets/HzhJjcRS.js","assets/74wXHm8v.js","assets/Bcuv9sYy.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/DCX3zZ8v.js","assets/IU03mCrw.js","assets/C-nO3EKH.js","assets/DHmA3ytV.js","assets/HzhJjcRS.js","assets/QOU9Wz8X.js","assets/BzWnIOcj.js"])))=>i.map(i=>d[i]);
 import { a as __toESM } from "./IU03mCrw.js";
 import { n as require_client, r as require_react, t as require_jsx_runtime } from "./C-nO3EKH.js";
 import { a as PresenceContext, c as LayoutGroupContext, i as isHTMLElement, n as usePresence, o as useIsomorphicLayoutEffect, r as MotionConfigContext, s as useConstant, t as motion } from "./HzhJjcRS.js";
@@ -2002,7 +2002,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./4HTAskzx.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./CQJ96fqM.js").then((m) => new m.AppWeb()), []) });
 // node_modules/framer-motion/dist/es/utils/use-composed-ref.mjs
 /**
 * Taken from https://github.com/radix-ui/primitives/blob/main/packages/react/compose-refs/src/compose-refs.tsx
@@ -2368,7 +2368,7 @@ var AnimatePresence = ({ children, custom, initial = true, onExitComplete, prese
 	}) });
 };
 // supabase/schema.sql?raw
-var schema_default = "-- ============================================================================\n-- COIN SERVER & CLIENT PLATFORM - SUPABASE COMPLETE SCHEMA & ATOMIC RPC SCRIPT\n-- Timezone Acuan: Asia/Jakarta (WIB)\n-- Format Nomor HP/WA: Standar tunggal 08xxxxxxxxxx\n-- Keamanan: pgcrypto bcrypt hashing, Admin Session Token, Rate Limit Login,\n--           RLS Ketat (Zero direct table write from anon), Atomic Row Locking\n-- ============================================================================\n\n-- 1. EXTENSIONS\nCREATE EXTENSION IF NOT EXISTS pgcrypto;\nSET search_path TO public, extensions;\n\n-- 2. HELPER FUNCTIONS (WAKTU ASIA/JAKARTA & NORMALISASI WA 08)\nCREATE OR REPLACE FUNCTION public.fn_jakarta_now()\nRETURNS TIMESTAMPTZ\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT now();\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_jakarta_date()\nRETURNS DATE\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT (now() AT TIME ZONE 'Asia/Jakarta')::date;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_jakarta_ym()\nRETURNS TEXT\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM');\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_normalize_wa(p_raw TEXT)\nRETURNS TEXT\nLANGUAGE plpgsql\nIMMUTABLE\nAS $$\nDECLARE\n  v_clean TEXT;\nBEGIN\n  IF p_raw IS NULL THEN\n    RETURN NULL;\n  END IF;\n  -- Hapus spasi, tanda +, -, kurung, dan karakter non-angka\n  v_clean := regexp_replace(p_raw, '[^0-9]', '', 'g');\n  IF v_clean = '' THEN\n    RETURN NULL;\n  END IF;\n  -- Konversi awalan 62 atau 8 menjadi 08\n  IF left(v_clean, 2) = '62' THEN\n    v_clean := '0' || substr(v_clean, 3);\n  ELSIF left(v_clean, 1) = '8' THEN\n    v_clean := '0' || v_clean;\n  END IF;\n  -- Validasi standar 08xxxxxxxxxx (10-14 digit)\n  IF left(v_clean, 2) <> '08' OR length(v_clean) < 10 OR length(v_clean) > 14 THEN\n    RETURN NULL;\n  END IF;\n  RETURN v_clean;\nEND;\n$$;\n\n-- ============================================================================\n-- 3. TABEL KONFIGURASI KECIL (LOW-CHURN, CACHEABLE)\n-- ============================================================================\n\nCREATE TABLE IF NOT EXISTS public.server_settings (\n  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  server_code TEXT NOT NULL DEFAULT 'SRV-CSH-2026-MAIN',\n  admin_wa TEXT NOT NULL DEFAULT '081234567890',\n  bank_name TEXT NOT NULL DEFAULT 'BCA',\n  bank_account_no TEXT NOT NULL DEFAULT '1234567890',\n  bank_account_name TEXT NOT NULL DEFAULT 'PT Coin Server Nusantara',\n  qr_code_url TEXT NOT NULL DEFAULT '',\n  default_free_coins INT NOT NULL DEFAULT 300 CHECK (default_free_coins >= 0),\n  default_cadangan_coins INT NOT NULL DEFAULT 100 CHECK (default_cadangan_coins >= 0),\n  maintenance_mode BOOLEAN NOT NULL DEFAULT FALSE,\n  block_unauthorized_client BOOLEAN NOT NULL DEFAULT FALSE,\n  client_app_signature TEXT NOT NULL DEFAULT 'CS-WEB-APK-2026-SIG',\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.server_settings ADD COLUMN IF NOT EXISTS server_code TEXT NOT NULL DEFAULT 'SRV-CSH-2026-MAIN';\n\nINSERT INTO public.server_settings (id)\nVALUES (1)\nON CONFLICT (id) DO NOTHING;\n\nCREATE TABLE IF NOT EXISTS public.admin_credentials (\n  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  username TEXT NOT NULL UNIQUE,\n  password_hash TEXT NOT NULL,\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\n-- Kredensial default: username = 'admin', password = 'admin123' (di-hash bcrypt)\nINSERT INTO public.admin_credentials (id, username, password_hash)\nVALUES (1, 'admin', crypt('admin123', gen_salt('bf', 10)))\nON CONFLICT (id) DO NOTHING;\n\nCREATE TABLE IF NOT EXISTS public.admin_sessions (\n  token_hash TEXT PRIMARY KEY,\n  admin_username TEXT NOT NULL,\n  expires_at TIMESTAMPTZ NOT NULL,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.admin_login_attempts (\n  attempt_key TEXT PRIMARY KEY,\n  fail_count INT NOT NULL DEFAULT 0,\n  locked_until TIMESTAMPTZ,\n  last_attempt_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.coin_packages (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  package_type TEXT NOT NULL CHECK (package_type IN ('COIN', 'UNLIMITED', 'NEGO')),\n  coin_amount INT NOT NULL DEFAULT 0 CHECK (coin_amount >= 0),\n  duration_months INT NOT NULL DEFAULT 0 CHECK (duration_months >= 0),\n  price_idr BIGINT NOT NULL DEFAULT 0 CHECK (price_idr >= 0),\n  description TEXT NOT NULL DEFAULT '',\n  qr_code_url TEXT NOT NULL DEFAULT '',\n  is_active BOOLEAN NOT NULL DEFAULT TRUE,\n  sort_order INT NOT NULL DEFAULT 10,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS qr_code_url TEXT NOT NULL DEFAULT '';\n\nINSERT INTO public.coin_packages (id, name, package_type, coin_amount, duration_months, price_idr, description, is_active, sort_order)\nVALUES\n  ('pkg-300', 'Paket 300 Coin', 'COIN', 300, 0, 30000, '300 Coin Reguler aktif bulanan tanpa masa hangus', TRUE, 1),\n  ('pkg-600', 'Paket 600 Coin', 'COIN', 600, 0, 50000, '600 Coin Reguler hemat untuk operasional rutin', TRUE, 2),\n  ('pkg-1200', 'Paket 1.200 Coin', 'COIN', 1200, 0, 100000, '1.200 Coin Reguler kapasitas besar dan ekonomis', TRUE, 3),\n  ('pkg-unl-1m', 'Paket 1 Bulan Unlimited Coin', 'UNLIMITED', 0, 1, 45000, 'Transaksi & ekspor tanpa potong saldo selama 1 bulan', TRUE, 4),\n  ('pkg-unl-3m', 'Paket 3 Bulan Unlimited Coin', 'UNLIMITED', 0, 3, 149000, 'Transaksi & ekspor tanpa batas selama 3 bulan penuh', TRUE, 5),\n  ('pkg-unl-1y', 'Paket 1 Tahun Unlimited Coin', 'NEGO', 0, 12, 0, 'Nego langsung via WhatsApp Admin Server. Harga pasti lebih terjangkau dibanding langganan jangka pendek berulang.', TRUE, 6)\nON CONFLICT (id) DO NOTHING;\n\n-- ============================================================================\n-- 4. TABEL BERTUMBUH BESAR (INDEXED UNTUK QUERY CEPAT & HEMAT EGRESS)\n-- ============================================================================\n\nCREATE TABLE IF NOT EXISTS public.clients (\n  no_wa TEXT PRIMARY KEY,\n  customer_name TEXT NOT NULL DEFAULT '',\n  customer_notes TEXT NOT NULL DEFAULT '',\n  coin_free INT NOT NULL DEFAULT 300 CHECK (coin_free >= 0),\n  coin_reguler INT NOT NULL DEFAULT 0 CHECK (coin_reguler >= 0),\n  coin_cadangan INT NOT NULL DEFAULT 100 CHECK (coin_cadangan >= 0),\n  cadangan_terpakai INT NOT NULL DEFAULT 0 CHECK (cadangan_terpakai >= 0),\n  reguler_monthly_quota INT NOT NULL DEFAULT 0 CHECK (reguler_monthly_quota >= 0),\n  free_reset_month TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM'),\n  reguler_reset_month TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM'),\n  cadangan_reset_at DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Jakarta')::date,\n  unlimited_until TIMESTAMPTZ,\n  stop_next_day BOOLEAN NOT NULL DEFAULT FALSE,\n  stop_triggered_date DATE,\n  used_coin_accumulator INT NOT NULL DEFAULT 0 CHECK (used_coin_accumulator >= 0),\n  server_purchase_units INT NOT NULL DEFAULT 0 CHECK (server_purchase_units >= 0),\n  is_blocked BOOLEAN NOT NULL DEFAULT FALSE,\n  block_reason TEXT NOT NULL DEFAULT '',\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.clients ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';\nALTER TABLE public.clients ADD COLUMN IF NOT EXISTS customer_notes TEXT NOT NULL DEFAULT '';\n\nCREATE INDEX IF NOT EXISTS idx_clients_blocked ON public.clients (is_blocked);\nCREATE INDEX IF NOT EXISTS idx_clients_updated ON public.clients (updated_at DESC);\n\nCREATE TABLE IF NOT EXISTS public.coin_orders (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  order_code TEXT NOT NULL UNIQUE,\n  no_wa TEXT NOT NULL REFERENCES public.clients(no_wa) ON DELETE CASCADE,\n  package_id TEXT NOT NULL REFERENCES public.coin_packages(id),\n  package_name TEXT NOT NULL,\n  package_type TEXT NOT NULL,\n  coin_amount INT NOT NULL DEFAULT 0,\n  duration_months INT NOT NULL DEFAULT 0,\n  amount_idr BIGINT NOT NULL DEFAULT 0,\n  status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'EXPIRED')),\n  expires_at TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '24 hours'),\n  processed_at TIMESTAMPTZ,\n  processed_by TEXT,\n  notes TEXT NOT NULL DEFAULT '',\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_orders_status_created ON public.coin_orders (status, created_at DESC);\nCREATE INDEX IF NOT EXISTS idx_orders_no_wa_created ON public.coin_orders (no_wa, created_at DESC);\nCREATE INDEX IF NOT EXISTS idx_orders_pending_exp ON public.coin_orders (expires_at) WHERE status = 'PENDING';\n\nCREATE TABLE IF NOT EXISTS public.coin_logs (\n  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  no_wa TEXT NOT NULL REFERENCES public.clients(no_wa) ON DELETE CASCADE,\n  tipe_mutasi TEXT NOT NULL,\n  perubahan_coin INT NOT NULL,\n  saldo_setelah INT NOT NULL,\n  referensi_kode TEXT NOT NULL DEFAULT '',\n  waktu TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_logs_no_wa_waktu ON public.coin_logs (no_wa, waktu DESC);\nCREATE INDEX IF NOT EXISTS idx_logs_waktu ON public.coin_logs (waktu DESC);\n\nCREATE TABLE IF NOT EXISTS public.order_push_signals (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  order_id UUID NOT NULL,\n  order_code TEXT NOT NULL,\n  package_name TEXT NOT NULL,\n  amount_idr BIGINT NOT NULL DEFAULT 0,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_order_push_signals_created ON public.order_push_signals (created_at DESC);\n\n-- ============================================================================\n-- 5. ROW LEVEL SECURITY (RLS) - STRICT DENY BY DEFAULT\n-- ============================================================================\n\nALTER TABLE public.server_settings ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_credentials ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_sessions ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_login_attempts ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_packages ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.clients ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_orders ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_logs ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.order_push_signals ENABLE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"public_read_active_packages\" ON public.coin_packages;\nCREATE POLICY \"public_read_active_packages\"\n  ON public.coin_packages FOR SELECT\n  TO anon, authenticated\n  USING (is_active = TRUE);\n\nDROP POLICY IF EXISTS \"public_read_order_push_signals\" ON public.order_push_signals;\nCREATE POLICY \"public_read_order_push_signals\"\n  ON public.order_push_signals FOR SELECT\n  TO anon, authenticated\n  USING (created_at >= now() - interval '24 hours');\n\nCREATE OR REPLACE FUNCTION public.fn_notify_new_order_signal()\nRETURNS TRIGGER\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  IF NEW.status = 'PENDING' THEN\n    DELETE FROM public.order_push_signals WHERE created_at < now() - interval '24 hours';\n    INSERT INTO public.order_push_signals (order_id, order_code, package_name, amount_idr)\n    VALUES (NEW.id, NEW.order_code, NEW.package_name, coalesce(NEW.amount_idr, 0));\n  END IF;\n  RETURN NEW;\nEND;\n$$;\n\nDROP TRIGGER IF EXISTS trg_coin_orders_push_signal ON public.coin_orders;\nCREATE TRIGGER trg_coin_orders_push_signal\n  AFTER INSERT ON public.coin_orders\n  FOR EACH ROW\n  EXECUTE FUNCTION public.fn_notify_new_order_signal();\n\n-- ============================================================================\n-- 6. INTERNAL SECURITY & CYCLE FUNCTIONS\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.fn_verify_admin_token(p_token TEXT)\nRETURNS TEXT\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_hash TEXT;\n  v_user TEXT;\nBEGIN\n  IF p_token IS NOT NULL AND length(p_token) >= 16 THEN\n    v_hash := encode(digest(p_token, 'sha256'), 'hex');\n    DELETE FROM public.admin_sessions WHERE expires_at <= now();\n    SELECT admin_username INTO v_user\n    FROM public.admin_sessions\n    WHERE token_hash = v_hash AND expires_at > now();\n    IF v_user IS NOT NULL THEN\n      UPDATE public.admin_sessions\n      SET expires_at = now() + interval '365 days'\n      WHERE token_hash = v_hash;\n    END IF;\n  END IF;\n\n  IF v_user IS NULL THEN\n    RAISE EXCEPTION 'UNAUTHORIZED_ADMIN_SESSION: Sesi admin tidak valid atau sudah berakhir. Silakan login ulang.';\n  END IF;\n  RETURN v_user;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_check_client_integrity(p_no_wa TEXT, p_app_signature TEXT)\nRETURNS VOID\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_settings public.server_settings%ROWTYPE;\n  v_blocked BOOLEAN;\n  v_reason TEXT;\nBEGIN\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  -- Catatan: Ketika maintenance_mode aktif, transaksi client TIDAK dihentikan melainkan dibebaskan (0 coin)\n  IF v_settings.block_unauthorized_client AND coalesce(p_app_signature, '') <> v_settings.client_app_signature THEN\n    RAISE EXCEPTION 'UNAUTHORIZED_CLIENT_BUILD: Aplikasi tidak terotorisasi atau signature integritas tidak valid.';\n  END IF;\n\n  IF p_no_wa IS NOT NULL THEN\n    SELECT is_blocked, block_reason INTO v_blocked, v_reason\n    FROM public.clients WHERE no_wa = p_no_wa;\n    IF coalesce(v_blocked, FALSE) THEN\n      RAISE EXCEPTION 'CLIENT_BLOCKED: Akun client diblokir (%).', coalesce(nullif(v_reason, ''), 'Hubungi Admin Server');\n    END IF;\n  END IF;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_refresh_client_cycles(p_no_wa TEXT)\nRETURNS public.clients\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_settings public.server_settings%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_ym TEXT := public.fn_jakarta_ym();\n  v_today DATE := public.fn_jakarta_date();\n  v_settle INT;\n  v_total INT;\nBEGIN\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  INSERT INTO public.clients (\n    no_wa, coin_free, coin_reguler, coin_cadangan,\n    free_reset_month, reguler_reset_month, cadangan_reset_at\n  )\n  VALUES (\n    p_no_wa, v_settings.default_free_coins, 0, v_settings.default_cadangan_coins,\n    v_ym, v_ym, v_today\n  )\n  ON CONFLICT (no_wa) DO NOTHING;\n\n  SELECT * INTO v_client FROM public.clients WHERE no_wa = p_no_wa FOR UPDATE;\n\n  IF v_client.free_reset_month <> v_ym THEN\n    v_client.coin_free := v_settings.default_free_coins;\n    v_client.free_reset_month := v_ym;\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (p_no_wa, 'RESET_BULANAN_FREE', v_settings.default_free_coins, v_total, 'CYCLE-' || v_ym);\n  END IF;\n\n  IF v_client.reguler_reset_month <> v_ym THEN\n    v_client.reguler_reset_month := v_ym;\n    IF v_client.reguler_monthly_quota > 0 THEN\n      v_client.coin_reguler := v_client.coin_reguler + v_client.reguler_monthly_quota;\n      IF v_client.cadangan_terpakai > 0 THEN\n        v_settle := LEAST(v_client.cadangan_terpakai, v_client.coin_reguler);\n        v_client.coin_reguler := v_client.coin_reguler - v_settle;\n        v_client.cadangan_terpakai := v_client.cadangan_terpakai - v_settle;\n        v_client.coin_cadangan := LEAST(v_settings.default_cadangan_coins, v_client.coin_cadangan + v_settle);\n        IF v_settle > 0 THEN\n          v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n          INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n          VALUES (p_no_wa, 'PELUNASAN_CADANGAN', -v_settle, v_total, 'CYCLE-' || v_ym);\n        END IF;\n      END IF;\n    END IF;\n  END IF;\n\n  IF v_today >= (v_client.cadangan_reset_at + interval '3 months')::date THEN\n    v_client.coin_cadangan := v_settings.default_cadangan_coins;\n    v_client.cadangan_reset_at := v_today;\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (p_no_wa, 'RESET_3BULAN_CADANGAN', v_settings.default_cadangan_coins, v_total, 'QTR-' || v_today::text);\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total > 0 OR (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now()) THEN\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET\n    coin_free = v_client.coin_free,\n    coin_reguler = v_client.coin_reguler,\n    coin_cadangan = v_client.coin_cadangan,\n    cadangan_terpakai = v_client.cadangan_terpakai,\n    free_reset_month = v_client.free_reset_month,\n    reguler_reset_month = v_client.reguler_reset_month,\n    cadangan_reset_at = v_client.cadangan_reset_at,\n    stop_next_day = v_client.stop_next_day,\n    stop_triggered_date = v_client.stop_triggered_date,\n    updated_at = now()\n  WHERE no_wa = p_no_wa;\n\n  RETURN v_client;\nEND;\n$$;\n\n-- ============================================================================\n-- 7. CLIENT RPCs (HEMAT EGRESS, TRANSAKSI ATOMIK)\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.rpc_client_get_status(\n  p_no_wa TEXT,\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_today DATE := public.fn_jakarta_date();\n  v_total INT;\n  v_is_unlimited BOOLEAN;\n  v_blocked_next_day BOOLEAN;\n  v_orders JSONB;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08 (10-14 digit).';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE no_wa = v_wa AND status = 'PENDING' AND expires_at <= now();\n\n  v_client := public.fn_refresh_client_cycles(v_wa);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  v_is_unlimited := (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now());\n  v_blocked_next_day := (v_client.stop_next_day AND v_client.stop_triggered_date IS NOT NULL AND v_today > v_client.stop_triggered_date AND NOT v_is_unlimited AND v_total <= 0);\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, package_id, package_name, package_type, coin_amount, duration_months, amount_idr, status, expires_at, created_at\n    FROM public.coin_orders\n    WHERE no_wa = v_wa\n    ORDER BY created_at DESC\n    LIMIT 5\n  ) o;\n\n  RETURN jsonb_build_object(\n    'client', jsonb_build_object(\n      'no_wa', v_client.no_wa,\n      'customer_name', v_client.customer_name,\n      'coin_free', v_client.coin_free,\n      'coin_reguler', v_client.coin_reguler,\n      'coin_cadangan', v_client.coin_cadangan,\n      'total_coins', v_total,\n      'cadangan_terpakai', v_client.cadangan_terpakai,\n      'unlimited_until', v_client.unlimited_until,\n      'is_unlimited', v_is_unlimited,\n      'stop_next_day', v_client.stop_next_day,\n      'stop_triggered_date', v_client.stop_triggered_date,\n      'is_blocked_next_day', v_blocked_next_day,\n      'low_coin_warning', (NOT v_is_unlimited AND v_total <= 15),\n      'used_coin_accumulator', v_client.used_coin_accumulator,\n      'server_purchase_units', v_client.server_purchase_units,\n      'free_reset_month', v_client.free_reset_month,\n      'cadangan_reset_at', v_client.cadangan_reset_at,\n      'maintenance_mode', v_settings.maintenance_mode\n    ),\n    'maintenance_mode', v_settings.maintenance_mode,\n    'payment_info', jsonb_build_object(\n      'admin_wa', v_settings.admin_wa,\n      'bank_name', v_settings.bank_name,\n      'bank_account_no', v_settings.bank_account_no,\n      'bank_account_name', v_settings.bank_account_name,\n      'qr_code_url', v_settings.qr_code_url,\n      'default_free_coins', v_settings.default_free_coins,\n      'default_cadangan_coins', v_settings.default_cadangan_coins,\n      'config_updated_at', v_settings.updated_at\n    ),\n    'recent_orders', v_orders,\n    'server_time_jakarta', to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_consume_coins(\n  p_no_wa TEXT,\n  p_action_type TEXT,\n  p_ref_code TEXT DEFAULT '',\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_cost INT;\n  v_settings public.server_settings%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_today DATE := public.fn_jakarta_date();\n  v_is_unlimited BOOLEAN;\n  v_total INT;\n  v_rem INT;\n  v_take_free INT := 0;\n  v_take_reg INT := 0;\n  v_take_cad INT := 0;\n  v_new_acc INT;\n  v_added_units INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA tidak valid.';\n  END IF;\n\n  IF p_action_type = 'TRANSAKSI' THEN\n    v_cost := 1;\n  ELSIF p_action_type = 'EKSPOR' THEN\n    v_cost := 50;\n  ELSE\n    RAISE EXCEPTION 'INVALID_ACTION_TYPE: Gunakan TRANSAKSI atau EKSPOR.';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  v_is_unlimited := (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now());\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n\n  -- Jika Maintenance Mode aktif: transaksi client dibebaskan (0 coin) tanpa mengganggu operasional client\n  IF v_settings.maintenance_mode THEN\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_wa, 'MAINTENANCE_FREE_' || p_action_type, 0, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n    RETURN jsonb_build_object(\n      'success', TRUE,\n      'cost', 0,\n      'maintenance_free', TRUE,\n      'is_unlimited', v_is_unlimited,\n      'total_coins', v_total,\n      'added_server_units', 0,\n      'server_purchase_units', v_client.server_purchase_units\n    );\n  END IF;\n\n  IF v_client.stop_next_day AND v_client.stop_triggered_date IS NOT NULL AND v_today > v_client.stop_triggered_date AND NOT v_is_unlimited AND v_total < v_cost THEN\n    RAISE EXCEPTION 'NEXT_DAY_STOPPED: Transaksi dihentikan mulai hari berikutnya karena saldo coin habis. Silakan beli paket coin.';\n  END IF;\n\n  v_new_acc := v_client.used_coin_accumulator + v_cost;\n  v_added_units := floor(v_new_acc / 3);\n  v_client.used_coin_accumulator := v_new_acc % 3;\n  v_client.server_purchase_units := v_client.server_purchase_units + v_added_units;\n\n  IF v_is_unlimited THEN\n    UPDATE public.clients\n    SET used_coin_accumulator = v_client.used_coin_accumulator,\n        server_purchase_units = v_client.server_purchase_units,\n        updated_at = now()\n    WHERE no_wa = v_wa;\n\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_wa, 'UNLIMITED_' || p_action_type, 0, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n    RETURN jsonb_build_object(\n      'success', TRUE,\n      'cost', 0,\n      'is_unlimited', TRUE,\n      'total_coins', v_total,\n      'added_server_units', v_added_units,\n      'server_purchase_units', v_client.server_purchase_units\n    );\n  END IF;\n\n  IF v_total < v_cost THEN\n    UPDATE public.clients\n    SET stop_next_day = TRUE,\n        stop_triggered_date = coalesce(stop_triggered_date, v_today),\n        updated_at = now()\n    WHERE no_wa = v_wa;\n\n    RAISE EXCEPTION 'INSUFFICIENT_COINS: Saldo coin tidak mencukupi (butuh %, sisa %). Transaksi akan dihentikan mulai hari berikutnya bila saldo belum diisi.', v_cost, v_total;\n  END IF;\n\n  v_rem := v_cost;\n  IF v_client.coin_free > 0 AND v_rem > 0 THEN\n    v_take_free := LEAST(v_client.coin_free, v_rem);\n    v_client.coin_free := v_client.coin_free - v_take_free;\n    v_rem := v_rem - v_take_free;\n  END IF;\n\n  IF v_client.coin_reguler > 0 AND v_rem > 0 THEN\n    v_take_reg := LEAST(v_client.coin_reguler, v_rem);\n    v_client.coin_reguler := v_client.coin_reguler - v_take_reg;\n    v_rem := v_rem - v_take_reg;\n  END IF;\n\n  IF v_client.coin_cadangan > 0 AND v_rem > 0 THEN\n    v_take_cad := LEAST(v_client.coin_cadangan, v_rem);\n    v_client.coin_cadangan := v_client.coin_cadangan - v_take_cad;\n    v_client.cadangan_terpakai := v_client.cadangan_terpakai + v_take_cad;\n    v_rem := v_rem - v_take_cad;\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total = 0 THEN\n    v_client.stop_next_day := TRUE;\n    v_client.stop_triggered_date := coalesce(v_client.stop_triggered_date, v_today);\n  END IF;\n\n  UPDATE public.clients\n  SET coin_free = v_client.coin_free,\n      coin_reguler = v_client.coin_reguler,\n      coin_cadangan = v_client.coin_cadangan,\n      cadangan_terpakai = v_client.cadangan_terpakai,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      used_coin_accumulator = v_client.used_coin_accumulator,\n      server_purchase_units = v_client.server_purchase_units,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (v_wa, p_action_type, -v_cost, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'cost', v_cost,\n    'deducted_free', v_take_free,\n    'deducted_reguler', v_take_reg,\n    'deducted_cadangan', v_take_cad,\n    'coin_free', v_client.coin_free,\n    'coin_reguler', v_client.coin_reguler,\n    'coin_cadangan', v_client.coin_cadangan,\n    'cadangan_terpakai', v_client.cadangan_terpakai,\n    'total_coins', v_total,\n    'low_coin_warning', (v_total <= 15),\n    'stop_next_day', v_client.stop_next_day,\n    'added_server_units', v_added_units,\n    'server_purchase_units', v_client.server_purchase_units\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_create_order(\n  p_no_wa TEXT,\n  p_package_id TEXT,\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_pkg public.coin_packages%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_order_code TEXT;\n  v_order_id UUID;\n  v_date_str TEXT := to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYYMMDD');\n  v_rand TEXT;\n  v_effective_qr TEXT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n  PERFORM public.fn_refresh_client_cycles(v_wa);\n\n  SELECT * INTO v_pkg FROM public.coin_packages WHERE id = p_package_id AND is_active = TRUE;\n  IF v_pkg.id IS NULL THEN\n    RAISE EXCEPTION 'PACKAGE_NOT_FOUND: Paket tidak ditemukan atau nonaktif.';\n  END IF;\n\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n  v_effective_qr := coalesce(nullif(v_pkg.qr_code_url, ''), v_settings.qr_code_url);\n\n  v_rand := upper(substr(md5(gen_random_uuid()::text), 1, 4));\n  v_order_code := 'ORD-' || v_date_str || '-' || v_rand;\n\n  INSERT INTO public.coin_orders (\n    order_code, no_wa, package_id, package_name, package_type,\n    coin_amount, duration_months, amount_idr, status, expires_at\n  )\n  VALUES (\n    v_order_code, v_wa, v_pkg.id, v_pkg.name, v_pkg.package_type,\n    v_pkg.coin_amount, v_pkg.duration_months, v_pkg.price_idr, 'PENDING', now() + interval '24 hours'\n  )\n  RETURNING id INTO v_order_id;\n\n  RETURN jsonb_build_object(\n    'order', jsonb_build_object(\n      'id', v_order_id,\n      'order_code', v_order_code,\n      'no_wa', v_wa,\n      'package_id', v_pkg.id,\n      'package_name', v_pkg.name,\n      'package_type', v_pkg.package_type,\n      'coin_amount', v_pkg.coin_amount,\n      'duration_months', v_pkg.duration_months,\n      'amount_idr', v_pkg.price_idr,\n      'qr_code_url', v_effective_qr,\n      'status', 'PENDING',\n      'expires_at', now() + interval '24 hours'\n    ),\n    'payment_info', jsonb_build_object(\n      'admin_wa', v_settings.admin_wa,\n      'bank_name', v_settings.bank_name,\n      'bank_account_no', v_settings.bank_account_no,\n      'bank_account_name', v_settings.bank_account_name,\n      'qr_code_url', v_effective_qr\n    )\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_get_logs(\n  p_no_wa TEXT,\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0,\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_rows JSONB;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n\n  SELECT coalesce(jsonb_agg(row_to_json(l)), '[]'::jsonb) INTO v_rows\n  FROM (\n    SELECT id, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode, waktu\n    FROM public.coin_logs\n    WHERE no_wa = v_wa\n    ORDER BY waktu DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) l;\n\n  RETURN v_rows;\nEND;\n$$;\n\n-- ============================================================================\n-- 8. ADMIN SERVER RPCs & MANAJEMEN PELANGGAN PROFESIONAL\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_login(\n  p_username TEXT,\n  p_password TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cred public.admin_credentials%ROWTYPE;\n  v_token TEXT;\n  v_hash TEXT;\n  v_expires TIMESTAMPTZ := now() + interval '365 days';\nBEGIN\n  SELECT * INTO v_cred FROM public.admin_credentials WHERE id = 1;\n\n  IF v_cred.username = trim(coalesce(p_username, ''))\n     AND crypt(coalesce(p_password, ''), v_cred.password_hash) = v_cred.password_hash THEN\n    v_token := encode(gen_random_bytes(32), 'hex');\n    v_hash := encode(digest(v_token, 'sha256'), 'hex');\n    INSERT INTO public.admin_sessions (token_hash, admin_username, expires_at)\n    VALUES (v_hash, v_cred.username, v_expires);\n\n    RETURN jsonb_build_object(\n      'token', v_token,\n      'username', v_cred.username,\n      'expires_at', v_expires\n    );\n  ELSE\n    RAISE EXCEPTION 'INVALID_CREDENTIALS: Username atau password salah.';\n  END IF;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_change_credentials(\n  p_admin_token TEXT,\n  p_old_password TEXT,\n  p_new_username TEXT,\n  p_new_password TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cred public.admin_credentials%ROWTYPE;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  SELECT * INTO v_cred FROM public.admin_credentials WHERE id = 1 FOR UPDATE;\n\n  IF crypt(p_old_password, v_cred.password_hash) <> v_cred.password_hash THEN\n    RAISE EXCEPTION 'INVALID_OLD_PASSWORD: Password lama tidak sesuai.';\n  END IF;\n\n  IF length(trim(p_new_username)) < 3 OR length(p_new_password) < 6 THEN\n    RAISE EXCEPTION 'WEAK_CREDENTIALS: Username minimal 3 karakter dan password minimal 6 karakter.';\n  END IF;\n\n  UPDATE public.admin_credentials\n  SET username = trim(p_new_username),\n      password_hash = crypt(p_new_password, gen_salt('bf', 10)),\n      updated_at = now()\n  WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'username', trim(p_new_username));\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_overview(\n  p_admin_token TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_pending_count INT;\n  v_total_units INT;\n  v_settings public.server_settings%ROWTYPE;\n  v_packages JSONB;\n  v_clients JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT count(*) INTO v_pending_count FROM public.coin_orders WHERE status = 'PENDING';\n  SELECT coalesce(sum(server_purchase_units), 0) INTO v_total_units FROM public.clients;\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  SELECT coalesce(jsonb_agg(row_to_json(p)), '[]'::jsonb) INTO v_packages\n  FROM (SELECT * FROM public.coin_packages ORDER BY sort_order ASC, created_at ASC) p;\n\n  SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_clients\n  FROM (\n    SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan, cadangan_terpakai,\n           unlimited_until, stop_next_day, stop_triggered_date, server_purchase_units, used_coin_accumulator,\n           is_blocked, block_reason, updated_at\n    FROM public.clients\n    ORDER BY updated_at DESC\n    LIMIT 20\n  ) c;\n\n  RETURN jsonb_build_object(\n    'pending_count', v_pending_count,\n    'total_server_purchase_units', v_total_units,\n    'settings', row_to_json(v_settings),\n    'packages', v_packages,\n    'clients', v_clients\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_orders(\n  p_admin_token TEXT,\n  p_status TEXT DEFAULT 'ALL',\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_orders JSONB;\n  v_pending_count INT;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT count(*) INTO v_pending_count FROM public.coin_orders WHERE status = 'PENDING';\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, no_wa, package_id, package_name, package_type,\n           coin_amount, duration_months, amount_idr, status, expires_at,\n           processed_at, processed_by, notes, created_at\n    FROM public.coin_orders\n    WHERE (p_status = 'ALL' OR status = p_status)\n    ORDER BY created_at DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) o;\n\n  RETURN jsonb_build_object(\n    'pending_count', v_pending_count,\n    'orders', v_orders\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_approve_order(\n  p_admin_token TEXT,\n  p_order_id UUID\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT;\n  v_order public.coin_orders%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_settle INT := 0;\n  v_total INT;\nBEGIN\n  v_admin := public.fn_verify_admin_token(p_admin_token);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  SELECT * INTO v_order\n  FROM public.coin_orders\n  WHERE id = p_order_id AND status = 'PENDING'\n  FOR UPDATE;\n\n  IF v_order.id IS NULL THEN\n    RAISE EXCEPTION 'ORDER_ALREADY_PROCESSED: Order tidak ditemukan atau sudah diproses sebelumnya.';\n  END IF;\n\n  IF v_order.expires_at <= now() THEN\n    UPDATE public.coin_orders\n    SET status = 'EXPIRED', processed_at = now(), processed_by = v_admin\n    WHERE id = p_order_id;\n    RAISE EXCEPTION 'ORDER_EXPIRED: Order sudah melewati batas waktu 24 jam.';\n  END IF;\n\n  v_client := public.fn_refresh_client_cycles(v_order.no_wa);\n\n  IF v_order.package_type = 'COIN' THEN\n    v_client.coin_reguler := v_client.coin_reguler + v_order.coin_amount;\n\n    IF v_client.cadangan_terpakai > 0 THEN\n      v_settle := LEAST(v_client.cadangan_terpakai, v_client.coin_reguler);\n      v_client.coin_reguler := v_client.coin_reguler - v_settle;\n      v_client.cadangan_terpakai := v_client.cadangan_terpakai - v_settle;\n      v_client.coin_cadangan := LEAST(v_settings.default_cadangan_coins, v_client.coin_cadangan + v_settle);\n    END IF;\n\n    UPDATE public.clients\n    SET coin_reguler = v_client.coin_reguler,\n        cadangan_terpakai = v_client.cadangan_terpakai,\n        coin_cadangan = v_client.coin_cadangan,\n        stop_next_day = FALSE,\n        stop_triggered_date = NULL,\n        updated_at = now()\n    WHERE no_wa = v_order.no_wa;\n\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_order.no_wa, 'TOPUP_REGULER', v_order.coin_amount, v_total, v_order.order_code);\n\n    IF v_settle > 0 THEN\n      INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n      VALUES (v_order.no_wa, 'PELUNASAN_CADANGAN', -v_settle, v_total, v_order.order_code);\n    END IF;\n\n  ELSIF v_order.package_type IN ('UNLIMITED', 'NEGO') THEN\n    v_client.unlimited_until := GREATEST(coalesce(v_client.unlimited_until, now()), now()) + (v_order.duration_months || ' months')::interval;\n    UPDATE public.clients\n    SET unlimited_until = v_client.unlimited_until,\n        stop_next_day = FALSE,\n        stop_triggered_date = NULL,\n        updated_at = now()\n    WHERE no_wa = v_order.no_wa;\n\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_order.no_wa, 'AKTIVASI_UNLIMITED', 0, v_total, v_order.order_code);\n  END IF;\n\n  UPDATE public.coin_orders\n  SET status = 'APPROVED', processed_at = now(), processed_by = v_admin\n  WHERE id = p_order_id AND status = 'PENDING';\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'order_code', v_order.order_code,\n    'no_wa', v_order.no_wa,\n    'settled_cadangan', v_settle,\n    'package_name', v_order.package_name,\n    'package_type', v_order.package_type,\n    'coin_amount', v_order.coin_amount,\n    'duration_months', v_order.duration_months,\n    'total_coins', v_total\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_reject_order(\n  p_admin_token TEXT,\n  p_order_id UUID,\n  p_notes TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT;\n  v_updated INT;\nBEGIN\n  v_admin := public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.coin_orders\n  SET status = 'REJECTED', processed_at = now(), processed_by = v_admin, notes = coalesce(p_notes, '')\n  WHERE id = p_order_id AND status = 'PENDING';\n\n  GET DIAGNOSTICS v_updated = ROW_COUNT;\n  IF v_updated = 0 THEN\n    RAISE EXCEPTION 'ORDER_ALREADY_PROCESSED';\n  END IF;\n  RETURN jsonb_build_object('success', TRUE);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_expire_stale_orders(\n  p_admin_token TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_count INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n  GET DIAGNOSTICS v_count = ROW_COUNT;\n  RETURN jsonb_build_object('success', TRUE, 'expired_count', v_count);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_toggle_kill_switch(\n  p_admin_token TEXT,\n  p_maintenance_mode BOOLEAN,\n  p_block_unauthorized_client BOOLEAN\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.server_settings\n  SET maintenance_mode = coalesce(p_maintenance_mode, FALSE),\n      block_unauthorized_client = coalesce(p_block_unauthorized_client, FALSE),\n      updated_at = now()\n  WHERE id = 1;\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'maintenance_mode', coalesce(p_maintenance_mode, FALSE),\n    'block_unauthorized_client', coalesce(p_block_unauthorized_client, FALSE)\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_update_settings(\n  p_admin_token TEXT,\n  p_admin_wa TEXT,\n  p_bank_name TEXT,\n  p_bank_account_no TEXT,\n  p_bank_account_name TEXT,\n  p_qr_code_url TEXT,\n  p_default_free_coins INT,\n  p_default_cadangan_coins INT,\n  p_maintenance_mode BOOLEAN,\n  p_block_unauthorized_client BOOLEAN,\n  p_client_app_signature TEXT,\n  p_server_code TEXT DEFAULT 'SRV-CSH-2026-MAIN'\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_admin_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_ADMIN_WA: Nomor WhatsApp Admin harus berformat 08xxxxxxxxxx.';\n  END IF;\n  IF length(coalesce(p_qr_code_url, '')) > 450000 THEN\n    RAISE EXCEPTION 'QR_IMAGE_TOO_LARGE: Maksimal ukuran QR Code 300 KB.';\n  END IF;\n\n  UPDATE public.server_settings\n  SET server_code = coalesce(nullif(trim(p_server_code), ''), 'SRV-CSH-2026-MAIN'),\n      admin_wa = v_wa,\n      bank_name = trim(p_bank_name),\n      bank_account_no = trim(p_bank_account_no),\n      bank_account_name = trim(p_bank_account_name),\n      qr_code_url = coalesce(p_qr_code_url, ''),\n      default_free_coins = GREATEST(p_default_free_coins, 0),\n      default_cadangan_coins = GREATEST(p_default_cadangan_coins, 0),\n      maintenance_mode = coalesce(p_maintenance_mode, FALSE),\n      block_unauthorized_client = coalesce(p_block_unauthorized_client, FALSE),\n      client_app_signature = trim(p_client_app_signature),\n      updated_at = now()\n  WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'synced_at', now());\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_manage_package(\n  p_admin_token TEXT,\n  p_id TEXT,\n  p_name TEXT,\n  p_package_type TEXT,\n  p_coin_amount INT,\n  p_duration_months INT,\n  p_price_idr BIGINT,\n  p_description TEXT,\n  p_qr_code_url TEXT DEFAULT '',\n  p_is_active BOOLEAN DEFAULT TRUE,\n  p_sort_order INT DEFAULT 10\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF length(coalesce(p_qr_code_url, '')) > 450000 THEN\n    RAISE EXCEPTION 'QR_IMAGE_TOO_LARGE: Maksimal ukuran QR Code paket 300 KB.';\n  END IF;\n\n  INSERT INTO public.coin_packages (id, name, package_type, coin_amount, duration_months, price_idr, description, qr_code_url, is_active, sort_order)\n  VALUES (p_id, trim(p_name), p_package_type, GREATEST(p_coin_amount, 0), GREATEST(p_duration_months, 0), GREATEST(p_price_idr, 0), coalesce(p_description, ''), coalesce(p_qr_code_url, ''), coalesce(p_is_active, TRUE), coalesce(p_sort_order, 10))\n  ON CONFLICT (id) DO UPDATE\n  SET name = EXCLUDED.name,\n      package_type = EXCLUDED.package_type,\n      coin_amount = EXCLUDED.coin_amount,\n      duration_months = EXCLUDED.duration_months,\n      price_idr = EXCLUDED.price_idr,\n      description = EXCLUDED.description,\n      qr_code_url = EXCLUDED.qr_code_url,\n      is_active = EXCLUDED.is_active,\n      sort_order = EXCLUDED.sort_order;\n\n  UPDATE public.server_settings SET updated_at = now() WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'id', p_id, 'synced_at', now());\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_toggle_client_block(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_is_blocked BOOLEAN,\n  p_block_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.clients\n  SET is_blocked = p_is_blocked,\n      block_reason = coalesce(p_block_reason, ''),\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa, 'is_blocked', p_is_blocked);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_set_client_access(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_is_blocked BOOLEAN,\n  p_block_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  RETURN public.rpc_admin_toggle_client_block(p_admin_token, p_no_wa, p_is_blocked, p_block_reason);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_customers(\n  p_admin_token TEXT,\n  p_search TEXT DEFAULT '',\n  p_filter TEXT DEFAULT 'ALL',\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_q TEXT := lower(trim(coalesce(p_search, '')));\n  v_stats JSONB;\n  v_rows JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  SELECT jsonb_build_object(\n    'total_customers', count(*),\n    'active_unlimited', count(*) FILTER (WHERE unlimited_until IS NOT NULL AND unlimited_until > now()),\n    'low_coin_count', count(*) FILTER (WHERE (unlimited_until IS NULL OR unlimited_until <= now()) AND (coin_free + coin_reguler + coin_cadangan) <= 15),\n    'blocked_count', count(*) FILTER (WHERE is_blocked = TRUE),\n    'total_server_units', coalesce(sum(server_purchase_units), 0)\n  ) INTO v_stats\n  FROM public.clients;\n\n  SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_rows\n  FROM (\n    SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan,\n           cadangan_terpakai, unlimited_until, stop_next_day, stop_triggered_date,\n           server_purchase_units, used_coin_accumulator, is_blocked, block_reason,\n           created_at, updated_at\n    FROM public.clients\n    WHERE (\n      v_q = '' OR no_wa ILIKE '%' || v_q || '%' OR lower(customer_name) ILIKE '%' || v_q || '%' OR lower(customer_notes) ILIKE '%' || v_q || '%'\n    )\n    AND (\n      p_filter = 'ALL'\n      OR (p_filter = 'ACTIVE' AND is_blocked = FALSE AND stop_next_day = FALSE)\n      OR (p_filter = 'UNLIMITED' AND unlimited_until IS NOT NULL AND unlimited_until > now())\n      OR (p_filter = 'LOW_COIN' AND (unlimited_until IS NULL OR unlimited_until <= now()) AND (coin_free + coin_reguler + coin_cadangan) <= 15)\n      OR (p_filter = 'STOP_NEXT_DAY' AND stop_next_day = TRUE)\n      OR (p_filter = 'BLOCKED' AND is_blocked = TRUE)\n    )\n    ORDER BY updated_at DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) c;\n\n  RETURN jsonb_build_object('stats', v_stats, 'customers', v_rows);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_upsert_customer(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_customer_name TEXT DEFAULT '',\n  p_customer_notes TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  PERFORM public.fn_refresh_client_cycles(v_wa);\n\n  UPDATE public.clients\n  SET customer_name = trim(coalesce(p_customer_name, '')),\n      customer_notes = trim(coalesce(p_customer_notes, '')),\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_delete_customer(\n  p_admin_token TEXT,\n  p_no_wa TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_deleted INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  DELETE FROM public.clients WHERE no_wa = v_wa;\n  GET DIAGNOSTICS v_deleted = ROW_COUNT;\n\n  IF v_deleted = 0 THEN\n    RAISE EXCEPTION 'CUSTOMER_NOT_FOUND: Data pelanggan tidak ditemukan.';\n  END IF;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_adjust_customer_coins(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_bucket TEXT, -- 'FREE' | 'REGULER' | 'CADANGAN'\n  p_delta INT,\n  p_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT := public.fn_verify_admin_token(p_admin_token);\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_total INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  IF p_delta = 0 THEN\n    RAISE EXCEPTION 'INVALID_DELTA: Perubahan coin tidak boleh 0.';\n  END IF;\n\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  IF p_bucket = 'FREE' THEN\n    v_client.coin_free := GREATEST(v_client.coin_free + p_delta, 0);\n  ELSIF p_bucket = 'REGULER' THEN\n    v_client.coin_reguler := GREATEST(v_client.coin_reguler + p_delta, 0);\n  ELSIF p_bucket = 'CADANGAN' THEN\n    v_client.coin_cadangan := GREATEST(v_client.coin_cadangan + p_delta, 0);\n  ELSE\n    RAISE EXCEPTION 'INVALID_BUCKET';\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total > 0 THEN\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET coin_free = v_client.coin_free,\n      coin_reguler = v_client.coin_reguler,\n      coin_cadangan = v_client.coin_cadangan,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (v_wa, 'ADMIN_ADJUST_' || p_bucket, p_delta, v_total, coalesce(nullif(trim(p_reason), ''), 'BY-' || v_admin));\n\n  RETURN jsonb_build_object('success', TRUE, 'total_coins', v_total);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_set_customer_unlimited(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_months INT DEFAULT 1,\n  p_clear BOOLEAN DEFAULT FALSE\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT := public.fn_verify_admin_token(p_admin_token);\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_total INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  IF p_clear THEN\n    v_client.unlimited_until := NULL;\n  ELSE\n    v_client.unlimited_until := GREATEST(coalesce(v_client.unlimited_until, now()), now()) + (GREATEST(p_months, 1) || ' months')::interval;\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET unlimited_until = v_client.unlimited_until,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (\n    v_wa,\n    CASE WHEN p_clear THEN 'ADMIN_CABUT_UNLIMITED' ELSE 'ADMIN_AKTIF_UNLIMITED' END,\n    0,\n    v_total,\n    CASE WHEN p_clear THEN 'BY-' || v_admin ELSE p_months || 'BLN-' || v_admin END\n  );\n\n  RETURN jsonb_build_object('success', TRUE, 'unlimited_until', v_client.unlimited_until);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_customer_detail(\n  p_admin_token TEXT,\n  p_no_wa TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_orders JSONB;\n  v_logs JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, package_name, package_type, coin_amount, duration_months, amount_idr, status, expires_at, created_at\n    FROM public.coin_orders WHERE no_wa = v_wa ORDER BY created_at DESC LIMIT 10\n  ) o;\n\n  SELECT coalesce(jsonb_agg(row_to_json(l)), '[]'::jsonb) INTO v_logs\n  FROM (\n    SELECT id, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode, waktu\n    FROM public.coin_logs WHERE no_wa = v_wa ORDER BY waktu DESC LIMIT 20\n  ) l;\n\n  RETURN jsonb_build_object(\n    'customer', row_to_json(v_client),\n    'orders', v_orders,\n    'logs', v_logs\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_dashboard(\n  p_admin_token TEXT,\n  p_include_lists BOOLEAN DEFAULT FALSE\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cur_week_start DATE := date_trunc('week', (now() AT TIME ZONE 'Asia/Jakarta'))::date;\n  v_cur_month_start DATE := date_trunc('month', (now() AT TIME ZONE 'Asia/Jakarta'))::date;\n  v_stats JSONB;\n  v_weekly JSONB;\n  v_monthly JSONB;\n  v_clients JSONB := '[]'::jsonb;\n  v_orders JSONB := '[]'::jsonb;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT jsonb_build_object(\n    'total_customers', count(*),\n    'active_customers', count(*) FILTER (WHERE NOT is_blocked AND NOT stop_next_day),\n    'active_unlimited', count(*) FILTER (WHERE unlimited_until IS NOT NULL AND unlimited_until > now()),\n    'low_coin_count', count(*) FILTER (\n      WHERE (unlimited_until IS NULL OR unlimited_until <= now())\n        AND (coin_free + coin_reguler + coin_cadangan) <= 15\n    ),\n    'blocked_or_stopped_count', count(*) FILTER (WHERE is_blocked OR stop_next_day),\n    'pending_orders_count', (SELECT count(*) FROM public.coin_orders WHERE status = 'PENDING'),\n    'approved_orders_count', (SELECT count(*) FROM public.coin_orders WHERE status = 'APPROVED'),\n    'approved_revenue_idr', (SELECT coalesce(sum(amount_idr), 0) FROM public.coin_orders WHERE status = 'APPROVED'),\n    'total_server_units', coalesce(sum(server_purchase_units), 0)\n  ) INTO v_stats\n  FROM public.clients;\n\n  SELECT coalesce(jsonb_agg(row_to_json(w) ORDER BY w.week_start ASC), '[]'::jsonb) INTO v_weekly\n  FROM (\n    SELECT\n      to_char(gs.week_start::date, 'YYYY-\"W\"IW') AS key,\n      to_char(gs.week_start::date, 'DD Mon') AS label,\n      to_char(gs.week_start::date, 'DD Mon') || ' - ' || to_char((gs.week_start::date + 6), 'DD Mon') AS range_label,\n      gs.week_start::date AS week_start,\n      count(o.id)::int AS total,\n      count(o.id) FILTER (WHERE o.status = 'APPROVED')::int AS approved,\n      count(o.id) FILTER (WHERE o.status = 'PENDING')::int AS pending,\n      count(o.id) FILTER (WHERE o.status IN ('REJECTED', 'EXPIRED'))::int AS other,\n      coalesce(sum(o.amount_idr) FILTER (WHERE o.status = 'APPROVED'), 0)::bigint AS revenue_idr\n    FROM generate_series(\n      (v_cur_week_start - interval '7 weeks')::timestamp,\n      v_cur_week_start::timestamp,\n      interval '1 week'\n    ) AS gs(week_start)\n    LEFT JOIN public.coin_orders o\n      ON (o.created_at AT TIME ZONE 'Asia/Jakarta')::date >= gs.week_start::date\n     AND (o.created_at AT TIME ZONE 'Asia/Jakarta')::date < (gs.week_start::date + 7)\n    GROUP BY gs.week_start::date\n  ) w;\n\n  SELECT coalesce(jsonb_agg(row_to_json(m) ORDER BY m.month_start ASC), '[]'::jsonb) INTO v_monthly\n  FROM (\n    SELECT\n      to_char(gs.month_start::date, 'YYYY-MM') AS key,\n      to_char(gs.month_start::date, 'Mon YY') AS label,\n      trim(to_char(gs.month_start::date, 'Month')) || ' ' || to_char(gs.month_start::date, 'YYYY') AS range_label,\n      gs.month_start::date AS month_start,\n      count(o.id)::int AS total,\n      count(o.id) FILTER (WHERE o.status = 'APPROVED')::int AS approved,\n      count(o.id) FILTER (WHERE o.status = 'PENDING')::int AS pending,\n      count(o.id) FILTER (WHERE o.status IN ('REJECTED', 'EXPIRED'))::int AS other,\n      coalesce(sum(o.amount_idr) FILTER (WHERE o.status = 'APPROVED'), 0)::bigint AS revenue_idr\n    FROM generate_series(\n      (v_cur_month_start - interval '5 months')::timestamp,\n      v_cur_month_start::timestamp,\n      interval '1 month'\n    ) AS gs(month_start)\n    LEFT JOIN public.coin_orders o\n      ON date_trunc('month', o.created_at AT TIME ZONE 'Asia/Jakarta')::date = gs.month_start::date\n    GROUP BY gs.month_start::date\n  ) m;\n\n  IF coalesce(p_include_lists, FALSE) THEN\n    SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_clients\n    FROM (\n      SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan, cadangan_terpakai,\n             unlimited_until, stop_next_day, stop_triggered_date, server_purchase_units, used_coin_accumulator,\n             is_blocked, block_reason, updated_at\n      FROM public.clients\n      ORDER BY updated_at DESC\n      LIMIT 50\n    ) c;\n\n    SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n    FROM (\n      SELECT id, order_code, no_wa, package_id, package_name, package_type, coin_amount, duration_months,\n             amount_idr, status, expires_at, processed_at, processed_by, notes, created_at\n      FROM public.coin_orders\n      ORDER BY created_at DESC\n      LIMIT 50\n    ) o;\n  END IF;\n\n  RETURN jsonb_build_object(\n    'stats', v_stats,\n    'weekly_orders', v_weekly,\n    'monthly_orders', v_monthly,\n    'clients', v_clients,\n    'recent_orders', v_orders\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_keepalive_ping()\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_active_packages INT := 0;\n  v_total_clients INT := 0;\nBEGIN\n  SELECT count(*)::int INTO v_active_packages FROM public.coin_packages WHERE is_active = TRUE;\n  SELECT count(*)::int INTO v_total_clients FROM public.clients;\n  DELETE FROM public.order_push_signals WHERE created_at < now() - interval '24 hours';\n\n  RETURN jsonb_build_object(\n    'ok', TRUE,\n    'mode', 'supabase',\n    'server_time_jakarta', to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS'),\n    'active_packages', v_active_packages,\n    'total_clients', v_total_clients\n  );\nEND;\n$$;\n\nGRANT USAGE ON SCHEMA public TO anon, authenticated;\nGRANT SELECT ON public.coin_packages TO anon, authenticated;\nGRANT SELECT ON public.order_push_signals TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_keepalive_ping() TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_get_status(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_consume_coins(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_create_order(TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_get_logs(TEXT, INT, INT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_login(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_change_credentials(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_overview(TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_orders(TEXT, TEXT, INT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_approve_order(TEXT, UUID) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_reject_order(TEXT, UUID, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_expire_stale_orders(TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_kill_switch(TEXT, BOOLEAN, BOOLEAN) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_update_settings(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INT, INT, BOOLEAN, BOOLEAN, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_client_block(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_set_client_access(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_customers(TEXT, TEXT, TEXT, INT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_upsert_customer(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_delete_customer(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_adjust_customer_coins(TEXT, TEXT, TEXT, INT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_set_customer_unlimited(TEXT, TEXT, INT, BOOLEAN) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_customer_detail(TEXT, TEXT) TO anon, authenticated;\n\nDO $$\nBEGIN\n  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN\n    BEGIN\n      ALTER PUBLICATION supabase_realtime ADD TABLE public.coin_packages;\n    EXCEPTION\n      WHEN duplicate_object THEN NULL;\n      WHEN OTHERS THEN NULL;\n    END;\n\n    BEGIN\n      ALTER PUBLICATION supabase_realtime ADD TABLE public.order_push_signals;\n    EXCEPTION\n      WHEN duplicate_object THEN NULL;\n      WHEN OTHERS THEN NULL;\n    END;\n  END IF;\nEND $$;\n\nNOTIFY pgrst, 'reload schema';\n";
+var schema_default = "-- ============================================================================\n-- COIN SERVER & CLIENT PLATFORM - SUPABASE COMPLETE SCHEMA & ATOMIC RPC SCRIPT\n-- Timezone Acuan: Asia/Jakarta (WIB)\n-- Format Nomor HP/WA: Standar tunggal 08xxxxxxxxxx\n-- Keamanan: pgcrypto bcrypt hashing, Admin Session Token, Rate Limit Login,\n--           RLS Ketat (Zero direct table write from anon), Atomic Row Locking\n-- ============================================================================\n\n-- 1. EXTENSIONS\nCREATE EXTENSION IF NOT EXISTS pgcrypto;\nSET search_path TO public, extensions;\n\n-- 2. HELPER FUNCTIONS (WAKTU ASIA/JAKARTA & NORMALISASI WA 08)\nCREATE OR REPLACE FUNCTION public.fn_jakarta_now()\nRETURNS TIMESTAMPTZ\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT now();\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_jakarta_date()\nRETURNS DATE\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT (now() AT TIME ZONE 'Asia/Jakarta')::date;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_jakarta_ym()\nRETURNS TEXT\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM');\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_normalize_wa(p_raw TEXT)\nRETURNS TEXT\nLANGUAGE plpgsql\nIMMUTABLE\nAS $$\nDECLARE\n  v_clean TEXT;\nBEGIN\n  IF p_raw IS NULL THEN\n    RETURN NULL;\n  END IF;\n  -- Hapus spasi, tanda +, -, kurung, dan karakter non-angka\n  v_clean := regexp_replace(p_raw, '[^0-9]', '', 'g');\n  IF v_clean = '' THEN\n    RETURN NULL;\n  END IF;\n  -- Konversi awalan 62 atau 8 menjadi 08\n  IF left(v_clean, 2) = '62' THEN\n    v_clean := '0' || substr(v_clean, 3);\n  ELSIF left(v_clean, 1) = '8' THEN\n    v_clean := '0' || v_clean;\n  END IF;\n  -- Validasi standar 08xxxxxxxxxx (10-14 digit)\n  IF left(v_clean, 2) <> '08' OR length(v_clean) < 10 OR length(v_clean) > 14 THEN\n    RETURN NULL;\n  END IF;\n  RETURN v_clean;\nEND;\n$$;\n\n-- ============================================================================\n-- 3. TABEL KONFIGURASI KECIL (LOW-CHURN, CACHEABLE)\n-- ============================================================================\n\nCREATE TABLE IF NOT EXISTS public.server_settings (\n  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  server_code TEXT NOT NULL DEFAULT 'SRV-CSH-2026-MAIN',\n  admin_wa TEXT NOT NULL DEFAULT '081234567890',\n  bank_name TEXT NOT NULL DEFAULT 'BCA',\n  bank_account_no TEXT NOT NULL DEFAULT '1234567890',\n  bank_account_name TEXT NOT NULL DEFAULT 'PT Coin Server Nusantara',\n  qr_code_url TEXT NOT NULL DEFAULT '',\n  default_free_coins INT NOT NULL DEFAULT 300 CHECK (default_free_coins >= 0),\n  default_cadangan_coins INT NOT NULL DEFAULT 100 CHECK (default_cadangan_coins >= 0),\n  maintenance_mode BOOLEAN NOT NULL DEFAULT FALSE,\n  block_unauthorized_client BOOLEAN NOT NULL DEFAULT FALSE,\n  client_app_signature TEXT NOT NULL DEFAULT 'CS-WEB-APK-2026-SIG',\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.server_settings ADD COLUMN IF NOT EXISTS server_code TEXT NOT NULL DEFAULT 'SRV-CSH-2026-MAIN';\n\nINSERT INTO public.server_settings (id)\nVALUES (1)\nON CONFLICT (id) DO NOTHING;\n\nCREATE TABLE IF NOT EXISTS public.admin_credentials (\n  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  username TEXT NOT NULL UNIQUE,\n  password_hash TEXT NOT NULL,\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\n-- Kredensial default: username = 'admin', password = 'admin123' (di-hash bcrypt)\nINSERT INTO public.admin_credentials (id, username, password_hash)\nVALUES (1, 'admin', crypt('admin123', gen_salt('bf', 10)))\nON CONFLICT (id) DO NOTHING;\n\nCREATE TABLE IF NOT EXISTS public.admin_sessions (\n  token_hash TEXT PRIMARY KEY,\n  admin_username TEXT NOT NULL,\n  expires_at TIMESTAMPTZ NOT NULL,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.admin_login_attempts (\n  attempt_key TEXT PRIMARY KEY,\n  fail_count INT NOT NULL DEFAULT 0,\n  locked_until TIMESTAMPTZ,\n  last_attempt_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.coin_packages (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  package_type TEXT NOT NULL CHECK (package_type IN ('COIN', 'UNLIMITED', 'NEGO')),\n  coin_amount INT NOT NULL DEFAULT 0 CHECK (coin_amount >= 0),\n  duration_months INT NOT NULL DEFAULT 0 CHECK (duration_months >= 0),\n  price_idr BIGINT NOT NULL DEFAULT 0 CHECK (price_idr >= 0),\n  service_fee_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (service_fee_percent >= 0 AND service_fee_percent <= 100),\n  tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (tax_percent >= 0 AND tax_percent <= 100),\n  discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (discount_percent >= 0 AND discount_percent <= 100),\n  promo_active BOOLEAN NOT NULL DEFAULT FALSE,\n  promo_poster_url TEXT NOT NULL DEFAULT '',\n  promo_interval_minutes INT NOT NULL DEFAULT 0 CHECK (promo_interval_minutes >= 0),\n  description TEXT NOT NULL DEFAULT '',\n  qr_code_url TEXT NOT NULL DEFAULT '',\n  is_active BOOLEAN NOT NULL DEFAULT TRUE,\n  sort_order INT NOT NULL DEFAULT 10,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS qr_code_url TEXT NOT NULL DEFAULT '';\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS service_fee_percent NUMERIC(5,2) NOT NULL DEFAULT 0;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_active BOOLEAN NOT NULL DEFAULT FALSE;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_poster_url TEXT NOT NULL DEFAULT '';\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_interval_minutes INT NOT NULL DEFAULT 0;\n\nINSERT INTO public.coin_packages (id, name, package_type, coin_amount, duration_months, price_idr, description, is_active, sort_order)\nVALUES\n  ('pkg-300', 'Paket 300 Coin', 'COIN', 300, 0, 30000, '300 Coin Reguler aktif bulanan tanpa masa hangus', TRUE, 1),\n  ('pkg-600', 'Paket 600 Coin', 'COIN', 600, 0, 50000, '600 Coin Reguler hemat untuk operasional rutin', TRUE, 2),\n  ('pkg-1200', 'Paket 1.200 Coin', 'COIN', 1200, 0, 100000, '1.200 Coin Reguler kapasitas besar dan ekonomis', TRUE, 3),\n  ('pkg-unl-1m', 'Paket 1 Bulan Unlimited Coin', 'UNLIMITED', 0, 1, 45000, 'Transaksi & ekspor tanpa potong saldo selama 1 bulan', TRUE, 4),\n  ('pkg-unl-3m', 'Paket 3 Bulan Unlimited Coin', 'UNLIMITED', 0, 3, 149000, 'Transaksi & ekspor tanpa batas selama 3 bulan penuh', TRUE, 5),\n  ('pkg-unl-1y', 'Paket 1 Tahun Unlimited Coin', 'NEGO', 0, 12, 0, 'Nego langsung via WhatsApp Admin Server. Harga pasti lebih terjangkau dibanding langganan jangka pendek berulang.', TRUE, 6)\nON CONFLICT (id) DO NOTHING;\n\n-- ============================================================================\n-- 4. TABEL BERTUMBUH BESAR (INDEXED UNTUK QUERY CEPAT & HEMAT EGRESS)\n-- ============================================================================\n\nCREATE TABLE IF NOT EXISTS public.clients (\n  no_wa TEXT PRIMARY KEY,\n  customer_name TEXT NOT NULL DEFAULT '',\n  customer_notes TEXT NOT NULL DEFAULT '',\n  coin_free INT NOT NULL DEFAULT 300 CHECK (coin_free >= 0),\n  coin_reguler INT NOT NULL DEFAULT 0 CHECK (coin_reguler >= 0),\n  coin_cadangan INT NOT NULL DEFAULT 100 CHECK (coin_cadangan >= 0),\n  cadangan_terpakai INT NOT NULL DEFAULT 0 CHECK (cadangan_terpakai >= 0),\n  reguler_monthly_quota INT NOT NULL DEFAULT 0 CHECK (reguler_monthly_quota >= 0),\n  free_reset_month TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM'),\n  reguler_reset_month TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM'),\n  cadangan_reset_at DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Jakarta')::date,\n  unlimited_until TIMESTAMPTZ,\n  stop_next_day BOOLEAN NOT NULL DEFAULT FALSE,\n  stop_triggered_date DATE,\n  used_coin_accumulator INT NOT NULL DEFAULT 0 CHECK (used_coin_accumulator >= 0),\n  server_purchase_units INT NOT NULL DEFAULT 0 CHECK (server_purchase_units >= 0),\n  is_blocked BOOLEAN NOT NULL DEFAULT FALSE,\n  block_reason TEXT NOT NULL DEFAULT '',\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.clients ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';\nALTER TABLE public.clients ADD COLUMN IF NOT EXISTS customer_notes TEXT NOT NULL DEFAULT '';\n\nCREATE INDEX IF NOT EXISTS idx_clients_blocked ON public.clients (is_blocked);\nCREATE INDEX IF NOT EXISTS idx_clients_updated ON public.clients (updated_at DESC);\n\nCREATE TABLE IF NOT EXISTS public.coin_orders (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  order_code TEXT NOT NULL UNIQUE,\n  no_wa TEXT NOT NULL REFERENCES public.clients(no_wa) ON DELETE CASCADE,\n  package_id TEXT NOT NULL REFERENCES public.coin_packages(id),\n  package_name TEXT NOT NULL,\n  package_type TEXT NOT NULL,\n  coin_amount INT NOT NULL DEFAULT 0,\n  duration_months INT NOT NULL DEFAULT 0,\n  amount_idr BIGINT NOT NULL DEFAULT 0,\n  status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'EXPIRED')),\n  expires_at TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '24 hours'),\n  processed_at TIMESTAMPTZ,\n  processed_by TEXT,\n  notes TEXT NOT NULL DEFAULT '',\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_orders_status_created ON public.coin_orders (status, created_at DESC);\nCREATE INDEX IF NOT EXISTS idx_orders_no_wa_created ON public.coin_orders (no_wa, created_at DESC);\nCREATE INDEX IF NOT EXISTS idx_orders_pending_exp ON public.coin_orders (expires_at) WHERE status = 'PENDING';\n\nCREATE TABLE IF NOT EXISTS public.coin_logs (\n  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  no_wa TEXT NOT NULL REFERENCES public.clients(no_wa) ON DELETE CASCADE,\n  tipe_mutasi TEXT NOT NULL,\n  perubahan_coin INT NOT NULL,\n  saldo_setelah INT NOT NULL,\n  referensi_kode TEXT NOT NULL DEFAULT '',\n  waktu TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_logs_no_wa_waktu ON public.coin_logs (no_wa, waktu DESC);\nCREATE INDEX IF NOT EXISTS idx_logs_waktu ON public.coin_logs (waktu DESC);\n\nCREATE TABLE IF NOT EXISTS public.order_push_signals (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  order_id UUID NOT NULL,\n  order_code TEXT NOT NULL,\n  package_name TEXT NOT NULL,\n  amount_idr BIGINT NOT NULL DEFAULT 0,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_order_push_signals_created ON public.order_push_signals (created_at DESC);\n\n-- ============================================================================\n-- 5. ROW LEVEL SECURITY (RLS) - STRICT DENY BY DEFAULT\n-- ============================================================================\n\nALTER TABLE public.server_settings ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_credentials ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_sessions ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_login_attempts ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_packages ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.clients ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_orders ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_logs ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.order_push_signals ENABLE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"public_read_active_packages\" ON public.coin_packages;\nCREATE POLICY \"public_read_active_packages\"\n  ON public.coin_packages FOR SELECT\n  TO anon, authenticated\n  USING (is_active = TRUE);\n\nDROP POLICY IF EXISTS \"public_read_order_push_signals\" ON public.order_push_signals;\nCREATE POLICY \"public_read_order_push_signals\"\n  ON public.order_push_signals FOR SELECT\n  TO anon, authenticated\n  USING (created_at >= now() - interval '24 hours');\n\nCREATE OR REPLACE FUNCTION public.fn_notify_new_order_signal()\nRETURNS TRIGGER\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  IF NEW.status = 'PENDING' THEN\n    DELETE FROM public.order_push_signals WHERE created_at < now() - interval '24 hours';\n    INSERT INTO public.order_push_signals (order_id, order_code, package_name, amount_idr)\n    VALUES (NEW.id, NEW.order_code, NEW.package_name, coalesce(NEW.amount_idr, 0));\n  END IF;\n  RETURN NEW;\nEND;\n$$;\n\nDROP TRIGGER IF EXISTS trg_coin_orders_push_signal ON public.coin_orders;\nCREATE TRIGGER trg_coin_orders_push_signal\n  AFTER INSERT ON public.coin_orders\n  FOR EACH ROW\n  EXECUTE FUNCTION public.fn_notify_new_order_signal();\n\n-- ============================================================================\n-- 6. INTERNAL SECURITY & CYCLE FUNCTIONS\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.fn_verify_admin_token(p_token TEXT)\nRETURNS TEXT\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_hash TEXT;\n  v_user TEXT;\nBEGIN\n  IF p_token IS NOT NULL AND length(p_token) >= 16 THEN\n    v_hash := encode(digest(p_token, 'sha256'), 'hex');\n    DELETE FROM public.admin_sessions WHERE expires_at <= now();\n    SELECT admin_username INTO v_user\n    FROM public.admin_sessions\n    WHERE token_hash = v_hash AND expires_at > now();\n    IF v_user IS NOT NULL THEN\n      UPDATE public.admin_sessions\n      SET expires_at = now() + interval '365 days'\n      WHERE token_hash = v_hash;\n    END IF;\n  END IF;\n\n  IF v_user IS NULL THEN\n    RAISE EXCEPTION 'UNAUTHORIZED_ADMIN_SESSION: Sesi admin tidak valid atau sudah berakhir. Silakan login ulang.';\n  END IF;\n  RETURN v_user;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_check_client_integrity(p_no_wa TEXT, p_app_signature TEXT)\nRETURNS VOID\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_settings public.server_settings%ROWTYPE;\n  v_blocked BOOLEAN;\n  v_reason TEXT;\nBEGIN\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  -- Catatan: Ketika maintenance_mode aktif, transaksi client TIDAK dihentikan melainkan dibebaskan (0 coin)\n  IF v_settings.block_unauthorized_client AND coalesce(p_app_signature, '') <> v_settings.client_app_signature THEN\n    RAISE EXCEPTION 'UNAUTHORIZED_CLIENT_BUILD: Aplikasi tidak terotorisasi atau signature integritas tidak valid.';\n  END IF;\n\n  IF p_no_wa IS NOT NULL THEN\n    SELECT is_blocked, block_reason INTO v_blocked, v_reason\n    FROM public.clients WHERE no_wa = p_no_wa;\n    IF coalesce(v_blocked, FALSE) THEN\n      RAISE EXCEPTION 'CLIENT_BLOCKED: Akun client diblokir (%).', coalesce(nullif(v_reason, ''), 'Hubungi Admin Server');\n    END IF;\n  END IF;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_refresh_client_cycles(p_no_wa TEXT)\nRETURNS public.clients\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_settings public.server_settings%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_ym TEXT := public.fn_jakarta_ym();\n  v_today DATE := public.fn_jakarta_date();\n  v_settle INT;\n  v_total INT;\nBEGIN\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  INSERT INTO public.clients (\n    no_wa, coin_free, coin_reguler, coin_cadangan,\n    free_reset_month, reguler_reset_month, cadangan_reset_at\n  )\n  VALUES (\n    p_no_wa, v_settings.default_free_coins, 0, v_settings.default_cadangan_coins,\n    v_ym, v_ym, v_today\n  )\n  ON CONFLICT (no_wa) DO NOTHING;\n\n  SELECT * INTO v_client FROM public.clients WHERE no_wa = p_no_wa FOR UPDATE;\n\n  IF v_client.free_reset_month <> v_ym THEN\n    v_client.coin_free := v_settings.default_free_coins;\n    v_client.free_reset_month := v_ym;\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (p_no_wa, 'RESET_BULANAN_FREE', v_settings.default_free_coins, v_total, 'CYCLE-' || v_ym);\n  END IF;\n\n  IF v_client.reguler_reset_month <> v_ym THEN\n    v_client.reguler_reset_month := v_ym;\n    IF v_client.reguler_monthly_quota > 0 THEN\n      v_client.coin_reguler := v_client.coin_reguler + v_client.reguler_monthly_quota;\n      IF v_client.cadangan_terpakai > 0 THEN\n        v_settle := LEAST(v_client.cadangan_terpakai, v_client.coin_reguler);\n        v_client.coin_reguler := v_client.coin_reguler - v_settle;\n        v_client.cadangan_terpakai := v_client.cadangan_terpakai - v_settle;\n        v_client.coin_cadangan := LEAST(v_settings.default_cadangan_coins, v_client.coin_cadangan + v_settle);\n        IF v_settle > 0 THEN\n          v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n          INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n          VALUES (p_no_wa, 'PELUNASAN_CADANGAN', -v_settle, v_total, 'CYCLE-' || v_ym);\n        END IF;\n      END IF;\n    END IF;\n  END IF;\n\n  IF v_today >= (v_client.cadangan_reset_at + interval '3 months')::date THEN\n    v_client.coin_cadangan := v_settings.default_cadangan_coins;\n    v_client.cadangan_reset_at := v_today;\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (p_no_wa, 'RESET_3BULAN_CADANGAN', v_settings.default_cadangan_coins, v_total, 'QTR-' || v_today::text);\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total > 0 OR (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now()) THEN\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET\n    coin_free = v_client.coin_free,\n    coin_reguler = v_client.coin_reguler,\n    coin_cadangan = v_client.coin_cadangan,\n    cadangan_terpakai = v_client.cadangan_terpakai,\n    free_reset_month = v_client.free_reset_month,\n    reguler_reset_month = v_client.reguler_reset_month,\n    cadangan_reset_at = v_client.cadangan_reset_at,\n    stop_next_day = v_client.stop_next_day,\n    stop_triggered_date = v_client.stop_triggered_date,\n    updated_at = now()\n  WHERE no_wa = p_no_wa;\n\n  RETURN v_client;\nEND;\n$$;\n\n-- ============================================================================\n-- 7. CLIENT RPCs (HEMAT EGRESS, TRANSAKSI ATOMIK)\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.rpc_client_get_status(\n  p_no_wa TEXT,\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_today DATE := public.fn_jakarta_date();\n  v_total INT;\n  v_is_unlimited BOOLEAN;\n  v_blocked_next_day BOOLEAN;\n  v_orders JSONB;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08 (10-14 digit).';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE no_wa = v_wa AND status = 'PENDING' AND expires_at <= now();\n\n  v_client := public.fn_refresh_client_cycles(v_wa);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  v_is_unlimited := (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now());\n  v_blocked_next_day := (v_client.stop_next_day AND v_client.stop_triggered_date IS NOT NULL AND v_today > v_client.stop_triggered_date AND NOT v_is_unlimited AND v_total <= 0);\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, package_id, package_name, package_type, coin_amount, duration_months, amount_idr, status, expires_at, created_at\n    FROM public.coin_orders\n    WHERE no_wa = v_wa\n    ORDER BY created_at DESC\n    LIMIT 5\n  ) o;\n\n  RETURN jsonb_build_object(\n    'client', jsonb_build_object(\n      'no_wa', v_client.no_wa,\n      'customer_name', v_client.customer_name,\n      'coin_free', v_client.coin_free,\n      'coin_reguler', v_client.coin_reguler,\n      'coin_cadangan', v_client.coin_cadangan,\n      'total_coins', v_total,\n      'cadangan_terpakai', v_client.cadangan_terpakai,\n      'unlimited_until', v_client.unlimited_until,\n      'is_unlimited', v_is_unlimited,\n      'stop_next_day', v_client.stop_next_day,\n      'stop_triggered_date', v_client.stop_triggered_date,\n      'is_blocked_next_day', v_blocked_next_day,\n      'low_coin_warning', (NOT v_is_unlimited AND v_total <= 15),\n      'used_coin_accumulator', v_client.used_coin_accumulator,\n      'server_purchase_units', v_client.server_purchase_units,\n      'free_reset_month', v_client.free_reset_month,\n      'cadangan_reset_at', v_client.cadangan_reset_at,\n      'maintenance_mode', v_settings.maintenance_mode\n    ),\n    'maintenance_mode', v_settings.maintenance_mode,\n    'payment_info', jsonb_build_object(\n      'admin_wa', v_settings.admin_wa,\n      'bank_name', v_settings.bank_name,\n      'bank_account_no', v_settings.bank_account_no,\n      'bank_account_name', v_settings.bank_account_name,\n      'qr_code_url', v_settings.qr_code_url,\n      'default_free_coins', v_settings.default_free_coins,\n      'default_cadangan_coins', v_settings.default_cadangan_coins,\n      'config_updated_at', v_settings.updated_at\n    ),\n    'recent_orders', v_orders,\n    'server_time_jakarta', to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_consume_coins(\n  p_no_wa TEXT,\n  p_action_type TEXT,\n  p_ref_code TEXT DEFAULT '',\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_cost INT;\n  v_settings public.server_settings%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_today DATE := public.fn_jakarta_date();\n  v_is_unlimited BOOLEAN;\n  v_total INT;\n  v_rem INT;\n  v_take_free INT := 0;\n  v_take_reg INT := 0;\n  v_take_cad INT := 0;\n  v_new_acc INT;\n  v_added_units INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA tidak valid.';\n  END IF;\n\n  IF p_action_type = 'TRANSAKSI' THEN\n    v_cost := 1;\n  ELSIF p_action_type = 'EKSPOR' THEN\n    v_cost := 50;\n  ELSE\n    RAISE EXCEPTION 'INVALID_ACTION_TYPE: Gunakan TRANSAKSI atau EKSPOR.';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  v_is_unlimited := (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now());\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n\n  -- Jika Maintenance Mode aktif: transaksi client dibebaskan (0 coin) tanpa mengganggu operasional client\n  IF v_settings.maintenance_mode THEN\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_wa, 'MAINTENANCE_FREE_' || p_action_type, 0, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n    RETURN jsonb_build_object(\n      'success', TRUE,\n      'cost', 0,\n      'maintenance_free', TRUE,\n      'is_unlimited', v_is_unlimited,\n      'total_coins', v_total,\n      'added_server_units', 0,\n      'server_purchase_units', v_client.server_purchase_units\n    );\n  END IF;\n\n  IF v_client.stop_next_day AND v_client.stop_triggered_date IS NOT NULL AND v_today > v_client.stop_triggered_date AND NOT v_is_unlimited AND v_total < v_cost THEN\n    RAISE EXCEPTION 'NEXT_DAY_STOPPED: Transaksi dihentikan mulai hari berikutnya karena saldo coin habis. Silakan beli paket coin.';\n  END IF;\n\n  v_new_acc := v_client.used_coin_accumulator + v_cost;\n  v_added_units := floor(v_new_acc / 3);\n  v_client.used_coin_accumulator := v_new_acc % 3;\n  v_client.server_purchase_units := v_client.server_purchase_units + v_added_units;\n\n  IF v_is_unlimited THEN\n    UPDATE public.clients\n    SET used_coin_accumulator = v_client.used_coin_accumulator,\n        server_purchase_units = v_client.server_purchase_units,\n        updated_at = now()\n    WHERE no_wa = v_wa;\n\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_wa, 'UNLIMITED_' || p_action_type, 0, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n    RETURN jsonb_build_object(\n      'success', TRUE,\n      'cost', 0,\n      'is_unlimited', TRUE,\n      'total_coins', v_total,\n      'added_server_units', v_added_units,\n      'server_purchase_units', v_client.server_purchase_units\n    );\n  END IF;\n\n  IF v_total < v_cost THEN\n    UPDATE public.clients\n    SET stop_next_day = TRUE,\n        stop_triggered_date = coalesce(stop_triggered_date, v_today),\n        updated_at = now()\n    WHERE no_wa = v_wa;\n\n    RAISE EXCEPTION 'INSUFFICIENT_COINS: Saldo coin tidak mencukupi (butuh %, sisa %). Transaksi akan dihentikan mulai hari berikutnya bila saldo belum diisi.', v_cost, v_total;\n  END IF;\n\n  v_rem := v_cost;\n  IF v_client.coin_free > 0 AND v_rem > 0 THEN\n    v_take_free := LEAST(v_client.coin_free, v_rem);\n    v_client.coin_free := v_client.coin_free - v_take_free;\n    v_rem := v_rem - v_take_free;\n  END IF;\n\n  IF v_client.coin_reguler > 0 AND v_rem > 0 THEN\n    v_take_reg := LEAST(v_client.coin_reguler, v_rem);\n    v_client.coin_reguler := v_client.coin_reguler - v_take_reg;\n    v_rem := v_rem - v_take_reg;\n  END IF;\n\n  IF v_client.coin_cadangan > 0 AND v_rem > 0 THEN\n    v_take_cad := LEAST(v_client.coin_cadangan, v_rem);\n    v_client.coin_cadangan := v_client.coin_cadangan - v_take_cad;\n    v_client.cadangan_terpakai := v_client.cadangan_terpakai + v_take_cad;\n    v_rem := v_rem - v_take_cad;\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total = 0 THEN\n    v_client.stop_next_day := TRUE;\n    v_client.stop_triggered_date := coalesce(v_client.stop_triggered_date, v_today);\n  END IF;\n\n  UPDATE public.clients\n  SET coin_free = v_client.coin_free,\n      coin_reguler = v_client.coin_reguler,\n      coin_cadangan = v_client.coin_cadangan,\n      cadangan_terpakai = v_client.cadangan_terpakai,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      used_coin_accumulator = v_client.used_coin_accumulator,\n      server_purchase_units = v_client.server_purchase_units,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (v_wa, p_action_type, -v_cost, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'cost', v_cost,\n    'deducted_free', v_take_free,\n    'deducted_reguler', v_take_reg,\n    'deducted_cadangan', v_take_cad,\n    'coin_free', v_client.coin_free,\n    'coin_reguler', v_client.coin_reguler,\n    'coin_cadangan', v_client.coin_cadangan,\n    'cadangan_terpakai', v_client.cadangan_terpakai,\n    'total_coins', v_total,\n    'low_coin_warning', (v_total <= 15),\n    'stop_next_day', v_client.stop_next_day,\n    'added_server_units', v_added_units,\n    'server_purchase_units', v_client.server_purchase_units\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_compute_package_final_price(\n  p_price_idr BIGINT,\n  p_service_fee_percent NUMERIC DEFAULT 0,\n  p_tax_percent NUMERIC DEFAULT 0,\n  p_discount_percent NUMERIC DEFAULT 0\n)\nRETURNS BIGINT\nLANGUAGE plpgsql\nIMMUTABLE\nAS $$\nDECLARE\n  v_base NUMERIC := GREATEST(coalesce(p_price_idr, 0), 0);\n  v_disc NUMERIC := LEAST(GREATEST(coalesce(p_discount_percent, 0), 0), 100);\n  v_serv NUMERIC := LEAST(GREATEST(coalesce(p_service_fee_percent, 0), 0), 100);\n  v_tax  NUMERIC := LEAST(GREATEST(coalesce(p_tax_percent, 0), 0), 100);\n  v_disc_amt BIGINT := round(v_base * (v_disc / 100.0))::bigint;\n  v_serv_amt BIGINT := round(v_base * (v_serv / 100.0))::bigint;\n  v_tax_amt  BIGINT := round(v_base * (v_tax / 100.0))::bigint;\nBEGIN\n  RETURN GREATEST(0, p_price_idr - v_disc_amt + v_serv_amt + v_tax_amt);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_create_order(\n  p_no_wa TEXT,\n  p_package_id TEXT,\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_pkg public.coin_packages%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_order_code TEXT;\n  v_order_id UUID;\n  v_date_str TEXT := to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYYMMDD');\n  v_rand TEXT;\n  v_effective_qr TEXT;\n  v_final_amount_idr BIGINT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n  PERFORM public.fn_refresh_client_cycles(v_wa);\n\n  SELECT * INTO v_pkg FROM public.coin_packages WHERE id = p_package_id AND is_active = TRUE;\n  IF v_pkg.id IS NULL THEN\n    RAISE EXCEPTION 'PACKAGE_NOT_FOUND: Paket tidak ditemukan atau nonaktif.';\n  END IF;\n\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n  v_effective_qr := coalesce(nullif(v_pkg.qr_code_url, ''), v_settings.qr_code_url);\n\n  IF v_pkg.package_type = 'NEGO' THEN\n    v_final_amount_idr := 0;\n  ELSE\n    v_final_amount_idr := public.fn_compute_package_final_price(\n      v_pkg.price_idr,\n      v_pkg.service_fee_percent,\n      v_pkg.tax_percent,\n      v_pkg.discount_percent\n    );\n  END IF;\n\n  v_rand := upper(substr(md5(gen_random_uuid()::text), 1, 4));\n  v_order_code := 'ORD-' || v_date_str || '-' || v_rand;\n\n  INSERT INTO public.coin_orders (\n    order_code, no_wa, package_id, package_name, package_type,\n    coin_amount, duration_months, amount_idr, status, expires_at\n  )\n  VALUES (\n    v_order_code, v_wa, v_pkg.id, v_pkg.name, v_pkg.package_type,\n    v_pkg.coin_amount, v_pkg.duration_months, v_final_amount_idr, 'PENDING', now() + interval '24 hours'\n  )\n  RETURNING id INTO v_order_id;\n\n  RETURN jsonb_build_object(\n    'order', jsonb_build_object(\n      'id', v_order_id,\n      'order_code', v_order_code,\n      'no_wa', v_wa,\n      'package_id', v_pkg.id,\n      'package_name', v_pkg.name,\n      'package_type', v_pkg.package_type,\n      'coin_amount', v_pkg.coin_amount,\n      'duration_months', v_pkg.duration_months,\n      'amount_idr', v_final_amount_idr,\n      'qr_code_url', v_effective_qr,\n      'status', 'PENDING',\n      'expires_at', now() + interval '24 hours'\n    ),\n    'payment_info', jsonb_build_object(\n      'admin_wa', v_settings.admin_wa,\n      'bank_name', v_settings.bank_name,\n      'bank_account_no', v_settings.bank_account_no,\n      'bank_account_name', v_settings.bank_account_name,\n      'qr_code_url', v_effective_qr\n    )\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_get_logs(\n  p_no_wa TEXT,\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0,\n  p_app_signature TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_rows JSONB;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n\n  SELECT coalesce(jsonb_agg(row_to_json(l)), '[]'::jsonb) INTO v_rows\n  FROM (\n    SELECT id, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode, waktu\n    FROM public.coin_logs\n    WHERE no_wa = v_wa\n    ORDER BY waktu DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) l;\n\n  RETURN v_rows;\nEND;\n$$;\n\n-- ============================================================================\n-- 8. ADMIN SERVER RPCs & MANAJEMEN PELANGGAN PROFESIONAL\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_login(\n  p_username TEXT,\n  p_password TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cred public.admin_credentials%ROWTYPE;\n  v_token TEXT;\n  v_hash TEXT;\n  v_expires TIMESTAMPTZ := now() + interval '365 days';\nBEGIN\n  SELECT * INTO v_cred FROM public.admin_credentials WHERE id = 1;\n\n  IF v_cred.username = trim(coalesce(p_username, ''))\n     AND crypt(coalesce(p_password, ''), v_cred.password_hash) = v_cred.password_hash THEN\n    v_token := encode(gen_random_bytes(32), 'hex');\n    v_hash := encode(digest(v_token, 'sha256'), 'hex');\n    INSERT INTO public.admin_sessions (token_hash, admin_username, expires_at)\n    VALUES (v_hash, v_cred.username, v_expires);\n\n    RETURN jsonb_build_object(\n      'token', v_token,\n      'username', v_cred.username,\n      'expires_at', v_expires\n    );\n  ELSE\n    RAISE EXCEPTION 'INVALID_CREDENTIALS: Username atau password salah.';\n  END IF;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_change_credentials(\n  p_admin_token TEXT,\n  p_old_password TEXT,\n  p_new_username TEXT,\n  p_new_password TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cred public.admin_credentials%ROWTYPE;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  SELECT * INTO v_cred FROM public.admin_credentials WHERE id = 1 FOR UPDATE;\n\n  IF crypt(p_old_password, v_cred.password_hash) <> v_cred.password_hash THEN\n    RAISE EXCEPTION 'INVALID_OLD_PASSWORD: Password lama tidak sesuai.';\n  END IF;\n\n  IF length(trim(p_new_username)) < 3 OR length(p_new_password) < 6 THEN\n    RAISE EXCEPTION 'WEAK_CREDENTIALS: Username minimal 3 karakter dan password minimal 6 karakter.';\n  END IF;\n\n  UPDATE public.admin_credentials\n  SET username = trim(p_new_username),\n      password_hash = crypt(p_new_password, gen_salt('bf', 10)),\n      updated_at = now()\n  WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'username', trim(p_new_username));\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_overview(\n  p_admin_token TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_pending_count INT;\n  v_total_units INT;\n  v_settings public.server_settings%ROWTYPE;\n  v_packages JSONB;\n  v_clients JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT count(*) INTO v_pending_count FROM public.coin_orders WHERE status = 'PENDING';\n  SELECT coalesce(sum(server_purchase_units), 0) INTO v_total_units FROM public.clients;\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  SELECT coalesce(jsonb_agg(row_to_json(p)), '[]'::jsonb) INTO v_packages\n  FROM (SELECT * FROM public.coin_packages ORDER BY sort_order ASC, created_at ASC) p;\n\n  SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_clients\n  FROM (\n    SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan, cadangan_terpakai,\n           unlimited_until, stop_next_day, stop_triggered_date, server_purchase_units, used_coin_accumulator,\n           is_blocked, block_reason, updated_at\n    FROM public.clients\n    ORDER BY updated_at DESC\n    LIMIT 20\n  ) c;\n\n  RETURN jsonb_build_object(\n    'pending_count', v_pending_count,\n    'total_server_purchase_units', v_total_units,\n    'settings', row_to_json(v_settings),\n    'packages', v_packages,\n    'clients', v_clients\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_orders(\n  p_admin_token TEXT,\n  p_status TEXT DEFAULT 'ALL',\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_orders JSONB;\n  v_pending_count INT;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT count(*) INTO v_pending_count FROM public.coin_orders WHERE status = 'PENDING';\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, no_wa, package_id, package_name, package_type,\n           coin_amount, duration_months, amount_idr, status, expires_at,\n           processed_at, processed_by, notes, created_at\n    FROM public.coin_orders\n    WHERE (p_status = 'ALL' OR status = p_status)\n    ORDER BY created_at DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) o;\n\n  RETURN jsonb_build_object(\n    'pending_count', v_pending_count,\n    'orders', v_orders\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_approve_order(\n  p_admin_token TEXT,\n  p_order_id UUID\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT;\n  v_order public.coin_orders%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_settle INT := 0;\n  v_total INT;\nBEGIN\n  v_admin := public.fn_verify_admin_token(p_admin_token);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  SELECT * INTO v_order\n  FROM public.coin_orders\n  WHERE id = p_order_id AND status = 'PENDING'\n  FOR UPDATE;\n\n  IF v_order.id IS NULL THEN\n    RAISE EXCEPTION 'ORDER_ALREADY_PROCESSED: Order tidak ditemukan atau sudah diproses sebelumnya.';\n  END IF;\n\n  IF v_order.expires_at <= now() THEN\n    UPDATE public.coin_orders\n    SET status = 'EXPIRED', processed_at = now(), processed_by = v_admin\n    WHERE id = p_order_id;\n    RAISE EXCEPTION 'ORDER_EXPIRED: Order sudah melewati batas waktu 24 jam.';\n  END IF;\n\n  v_client := public.fn_refresh_client_cycles(v_order.no_wa);\n\n  IF v_order.package_type = 'COIN' THEN\n    v_client.coin_reguler := v_client.coin_reguler + v_order.coin_amount;\n\n    IF v_client.cadangan_terpakai > 0 THEN\n      v_settle := LEAST(v_client.cadangan_terpakai, v_client.coin_reguler);\n      v_client.coin_reguler := v_client.coin_reguler - v_settle;\n      v_client.cadangan_terpakai := v_client.cadangan_terpakai - v_settle;\n      v_client.coin_cadangan := LEAST(v_settings.default_cadangan_coins, v_client.coin_cadangan + v_settle);\n    END IF;\n\n    UPDATE public.clients\n    SET coin_reguler = v_client.coin_reguler,\n        cadangan_terpakai = v_client.cadangan_terpakai,\n        coin_cadangan = v_client.coin_cadangan,\n        stop_next_day = FALSE,\n        stop_triggered_date = NULL,\n        updated_at = now()\n    WHERE no_wa = v_order.no_wa;\n\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_order.no_wa, 'TOPUP_REGULER', v_order.coin_amount, v_total, v_order.order_code);\n\n    IF v_settle > 0 THEN\n      INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n      VALUES (v_order.no_wa, 'PELUNASAN_CADANGAN', -v_settle, v_total, v_order.order_code);\n    END IF;\n\n  ELSIF v_order.package_type IN ('UNLIMITED', 'NEGO') THEN\n    v_client.unlimited_until := GREATEST(coalesce(v_client.unlimited_until, now()), now()) + (v_order.duration_months || ' months')::interval;\n    UPDATE public.clients\n    SET unlimited_until = v_client.unlimited_until,\n        stop_next_day = FALSE,\n        stop_triggered_date = NULL,\n        updated_at = now()\n    WHERE no_wa = v_order.no_wa;\n\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_order.no_wa, 'AKTIVASI_UNLIMITED', 0, v_total, v_order.order_code);\n  END IF;\n\n  UPDATE public.coin_orders\n  SET status = 'APPROVED', processed_at = now(), processed_by = v_admin\n  WHERE id = p_order_id AND status = 'PENDING';\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'order_code', v_order.order_code,\n    'no_wa', v_order.no_wa,\n    'settled_cadangan', v_settle,\n    'package_name', v_order.package_name,\n    'package_type', v_order.package_type,\n    'coin_amount', v_order.coin_amount,\n    'duration_months', v_order.duration_months,\n    'total_coins', v_total\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_reject_order(\n  p_admin_token TEXT,\n  p_order_id UUID,\n  p_notes TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT;\n  v_updated INT;\nBEGIN\n  v_admin := public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.coin_orders\n  SET status = 'REJECTED', processed_at = now(), processed_by = v_admin, notes = coalesce(p_notes, '')\n  WHERE id = p_order_id AND status = 'PENDING';\n\n  GET DIAGNOSTICS v_updated = ROW_COUNT;\n  IF v_updated = 0 THEN\n    RAISE EXCEPTION 'ORDER_ALREADY_PROCESSED';\n  END IF;\n  RETURN jsonb_build_object('success', TRUE);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_expire_stale_orders(\n  p_admin_token TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_count INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n  GET DIAGNOSTICS v_count = ROW_COUNT;\n  RETURN jsonb_build_object('success', TRUE, 'expired_count', v_count);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_toggle_kill_switch(\n  p_admin_token TEXT,\n  p_maintenance_mode BOOLEAN,\n  p_block_unauthorized_client BOOLEAN\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.server_settings\n  SET maintenance_mode = coalesce(p_maintenance_mode, FALSE),\n      block_unauthorized_client = coalesce(p_block_unauthorized_client, FALSE),\n      updated_at = now()\n  WHERE id = 1;\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'maintenance_mode', coalesce(p_maintenance_mode, FALSE),\n    'block_unauthorized_client', coalesce(p_block_unauthorized_client, FALSE)\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_update_settings(\n  p_admin_token TEXT,\n  p_admin_wa TEXT,\n  p_bank_name TEXT,\n  p_bank_account_no TEXT,\n  p_bank_account_name TEXT,\n  p_qr_code_url TEXT,\n  p_default_free_coins INT,\n  p_default_cadangan_coins INT,\n  p_maintenance_mode BOOLEAN,\n  p_block_unauthorized_client BOOLEAN,\n  p_client_app_signature TEXT,\n  p_server_code TEXT DEFAULT 'SRV-CSH-2026-MAIN'\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_admin_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_ADMIN_WA: Nomor WhatsApp Admin harus berformat 08xxxxxxxxxx.';\n  END IF;\n  IF length(coalesce(p_qr_code_url, '')) > 450000 THEN\n    RAISE EXCEPTION 'QR_IMAGE_TOO_LARGE: Maksimal ukuran QR Code 300 KB.';\n  END IF;\n\n  UPDATE public.server_settings\n  SET server_code = coalesce(nullif(trim(p_server_code), ''), 'SRV-CSH-2026-MAIN'),\n      admin_wa = v_wa,\n      bank_name = trim(p_bank_name),\n      bank_account_no = trim(p_bank_account_no),\n      bank_account_name = trim(p_bank_account_name),\n      qr_code_url = coalesce(p_qr_code_url, ''),\n      default_free_coins = GREATEST(p_default_free_coins, 0),\n      default_cadangan_coins = GREATEST(p_default_cadangan_coins, 0),\n      maintenance_mode = coalesce(p_maintenance_mode, FALSE),\n      block_unauthorized_client = coalesce(p_block_unauthorized_client, FALSE),\n      client_app_signature = trim(p_client_app_signature),\n      updated_at = now()\n  WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'synced_at', now());\nEND;\n$$;\n\nDROP FUNCTION IF EXISTS public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT);\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_manage_package(\n  p_admin_token TEXT,\n  p_id TEXT,\n  p_name TEXT,\n  p_package_type TEXT,\n  p_coin_amount INT,\n  p_duration_months INT,\n  p_price_idr BIGINT,\n  p_description TEXT,\n  p_qr_code_url TEXT DEFAULT '',\n  p_is_active BOOLEAN DEFAULT TRUE,\n  p_sort_order INT DEFAULT 10,\n  p_service_fee_percent NUMERIC DEFAULT 0,\n  p_tax_percent NUMERIC DEFAULT 0,\n  p_discount_percent NUMERIC DEFAULT 0,\n  p_promo_active BOOLEAN DEFAULT FALSE,\n  p_promo_poster_url TEXT DEFAULT '',\n  p_promo_interval_minutes INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF length(coalesce(p_qr_code_url, '')) > 450000 THEN\n    RAISE EXCEPTION 'QR_IMAGE_TOO_LARGE: Maksimal ukuran QR Code paket 300 KB.';\n  END IF;\n  IF length(coalesce(p_promo_poster_url, '')) > 600000 THEN\n    RAISE EXCEPTION 'POSTER_IMAGE_TOO_LARGE: Maksimal ukuran Poster Promosi 400 KB.';\n  END IF;\n\n  INSERT INTO public.coin_packages (\n    id, name, package_type, coin_amount, duration_months, price_idr,\n    service_fee_percent, tax_percent, discount_percent, promo_active, promo_poster_url, promo_interval_minutes,\n    description, qr_code_url, is_active, sort_order\n  )\n  VALUES (\n    p_id,\n    trim(p_name),\n    p_package_type,\n    GREATEST(p_coin_amount, 0),\n    GREATEST(p_duration_months, 0),\n    GREATEST(p_price_idr, 0),\n    LEAST(GREATEST(coalesce(p_service_fee_percent, 0), 0), 100),\n    LEAST(GREATEST(coalesce(p_tax_percent, 0), 0), 100),\n    LEAST(GREATEST(coalesce(p_discount_percent, 0), 0), 100),\n    coalesce(p_promo_active, FALSE),\n    coalesce(p_promo_poster_url, ''),\n    GREATEST(coalesce(p_promo_interval_minutes, 0), 0),\n    coalesce(p_description, ''),\n    coalesce(p_qr_code_url, ''),\n    coalesce(p_is_active, TRUE),\n    coalesce(p_sort_order, 10)\n  )\n  ON CONFLICT (id) DO UPDATE\n  SET name = EXCLUDED.name,\n      package_type = EXCLUDED.package_type,\n      coin_amount = EXCLUDED.coin_amount,\n      duration_months = EXCLUDED.duration_months,\n      price_idr = EXCLUDED.price_idr,\n      service_fee_percent = EXCLUDED.service_fee_percent,\n      tax_percent = EXCLUDED.tax_percent,\n      discount_percent = EXCLUDED.discount_percent,\n      promo_active = EXCLUDED.promo_active,\n      promo_poster_url = EXCLUDED.promo_poster_url,\n      promo_interval_minutes = EXCLUDED.promo_interval_minutes,\n      description = EXCLUDED.description,\n      qr_code_url = EXCLUDED.qr_code_url,\n      is_active = EXCLUDED.is_active,\n      sort_order = EXCLUDED.sort_order;\n\n  UPDATE public.server_settings SET updated_at = now() WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'id', p_id, 'synced_at', now());\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_toggle_client_block(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_is_blocked BOOLEAN,\n  p_block_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.clients\n  SET is_blocked = p_is_blocked,\n      block_reason = coalesce(p_block_reason, ''),\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa, 'is_blocked', p_is_blocked);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_set_client_access(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_is_blocked BOOLEAN,\n  p_block_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  RETURN public.rpc_admin_toggle_client_block(p_admin_token, p_no_wa, p_is_blocked, p_block_reason);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_customers(\n  p_admin_token TEXT,\n  p_search TEXT DEFAULT '',\n  p_filter TEXT DEFAULT 'ALL',\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_q TEXT := lower(trim(coalesce(p_search, '')));\n  v_stats JSONB;\n  v_rows JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  SELECT jsonb_build_object(\n    'total_customers', count(*),\n    'active_unlimited', count(*) FILTER (WHERE unlimited_until IS NOT NULL AND unlimited_until > now()),\n    'low_coin_count', count(*) FILTER (WHERE (unlimited_until IS NULL OR unlimited_until <= now()) AND (coin_free + coin_reguler + coin_cadangan) <= 15),\n    'blocked_count', count(*) FILTER (WHERE is_blocked = TRUE),\n    'total_server_units', coalesce(sum(server_purchase_units), 0)\n  ) INTO v_stats\n  FROM public.clients;\n\n  SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_rows\n  FROM (\n    SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan,\n           cadangan_terpakai, unlimited_until, stop_next_day, stop_triggered_date,\n           server_purchase_units, used_coin_accumulator, is_blocked, block_reason,\n           created_at, updated_at\n    FROM public.clients\n    WHERE (\n      v_q = '' OR no_wa ILIKE '%' || v_q || '%' OR lower(customer_name) ILIKE '%' || v_q || '%' OR lower(customer_notes) ILIKE '%' || v_q || '%'\n    )\n    AND (\n      p_filter = 'ALL'\n      OR (p_filter = 'ACTIVE' AND is_blocked = FALSE AND stop_next_day = FALSE)\n      OR (p_filter = 'UNLIMITED' AND unlimited_until IS NOT NULL AND unlimited_until > now())\n      OR (p_filter = 'LOW_COIN' AND (unlimited_until IS NULL OR unlimited_until <= now()) AND (coin_free + coin_reguler + coin_cadangan) <= 15)\n      OR (p_filter = 'STOP_NEXT_DAY' AND stop_next_day = TRUE)\n      OR (p_filter = 'BLOCKED' AND is_blocked = TRUE)\n    )\n    ORDER BY updated_at DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) c;\n\n  RETURN jsonb_build_object('stats', v_stats, 'customers', v_rows);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_upsert_customer(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_customer_name TEXT DEFAULT '',\n  p_customer_notes TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  PERFORM public.fn_refresh_client_cycles(v_wa);\n\n  UPDATE public.clients\n  SET customer_name = trim(coalesce(p_customer_name, '')),\n      customer_notes = trim(coalesce(p_customer_notes, '')),\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_delete_customer(\n  p_admin_token TEXT,\n  p_no_wa TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_deleted INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  DELETE FROM public.order_push_signals\n  WHERE order_id IN (SELECT id FROM public.coin_orders WHERE no_wa = v_wa);\n  DELETE FROM public.coin_orders WHERE no_wa = v_wa;\n  DELETE FROM public.coin_logs WHERE no_wa = v_wa;\n  DELETE FROM public.clients WHERE no_wa = v_wa;\n  GET DIAGNOSTICS v_deleted = ROW_COUNT;\n\n  IF v_deleted = 0 THEN\n    RAISE EXCEPTION 'CUSTOMER_NOT_FOUND: Data pelanggan tidak ditemukan.';\n  END IF;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_prune_inactive_customers(\n  p_admin_token TEXT,\n  p_inactive_days INT DEFAULT 30\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_days INT := GREATEST(coalesce(p_inactive_days, 30), 1);\n  v_cutoff TIMESTAMPTZ := now() - (v_days || ' days')::interval;\n  v_target_was TEXT[] := ARRAY[]::TEXT[];\n  v_deleted INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  SELECT coalesce(array_agg(c.no_wa), ARRAY[]::TEXT[])\n  INTO v_target_was\n  FROM public.clients c\n  WHERE coalesce(c.created_at, c.updated_at) < v_cutoff\n    AND (c.unlimited_until IS NULL OR c.unlimited_until < v_cutoff)\n    AND NOT EXISTS (\n      SELECT 1 FROM public.coin_orders o\n      WHERE o.no_wa = c.no_wa\n        AND o.created_at >= v_cutoff\n    )\n    AND NOT EXISTS (\n      SELECT 1 FROM public.coin_logs l\n      WHERE l.no_wa = c.no_wa\n        AND l.waktu >= v_cutoff\n        AND (\n          l.tipe_mutasi IN (\n            'TRANSAKSI',\n            'EKSPOR',\n            'TOPUP_REGULER',\n            'AKTIVASI_UNLIMITED',\n            'ADMIN_AKTIF_UNLIMITED',\n            'PELUNASAN_CADANGAN'\n          )\n          OR l.tipe_mutasi LIKE 'UNLIMITED_%'\n          OR l.tipe_mutasi LIKE 'MAINTENANCE_FREE_%'\n        )\n    );\n\n  IF array_length(v_target_was, 1) IS NOT NULL AND array_length(v_target_was, 1) > 0 THEN\n    DELETE FROM public.order_push_signals\n    WHERE order_id IN (SELECT id FROM public.coin_orders WHERE no_wa = ANY(v_target_was));\n    DELETE FROM public.coin_orders WHERE no_wa = ANY(v_target_was);\n    DELETE FROM public.coin_logs WHERE no_wa = ANY(v_target_was);\n    DELETE FROM public.clients WHERE no_wa = ANY(v_target_was);\n    GET DIAGNOSTICS v_deleted = ROW_COUNT;\n  END IF;\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'deleted_count', v_deleted,\n    'deleted_was', to_jsonb(v_target_was),\n    'inactive_days', v_days\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_adjust_customer_coins(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_bucket TEXT, -- 'FREE' | 'REGULER' | 'CADANGAN'\n  p_delta INT,\n  p_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT := public.fn_verify_admin_token(p_admin_token);\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_total INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  IF p_delta = 0 THEN\n    RAISE EXCEPTION 'INVALID_DELTA: Perubahan coin tidak boleh 0.';\n  END IF;\n\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  IF p_bucket = 'FREE' THEN\n    v_client.coin_free := GREATEST(v_client.coin_free + p_delta, 0);\n  ELSIF p_bucket = 'REGULER' THEN\n    v_client.coin_reguler := GREATEST(v_client.coin_reguler + p_delta, 0);\n  ELSIF p_bucket = 'CADANGAN' THEN\n    v_client.coin_cadangan := GREATEST(v_client.coin_cadangan + p_delta, 0);\n  ELSE\n    RAISE EXCEPTION 'INVALID_BUCKET';\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total > 0 THEN\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET coin_free = v_client.coin_free,\n      coin_reguler = v_client.coin_reguler,\n      coin_cadangan = v_client.coin_cadangan,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (v_wa, 'ADMIN_ADJUST_' || p_bucket, p_delta, v_total, coalesce(nullif(trim(p_reason), ''), 'BY-' || v_admin));\n\n  RETURN jsonb_build_object('success', TRUE, 'total_coins', v_total);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_set_customer_unlimited(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_months INT DEFAULT 1,\n  p_clear BOOLEAN DEFAULT FALSE\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT := public.fn_verify_admin_token(p_admin_token);\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_total INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  IF p_clear THEN\n    v_client.unlimited_until := NULL;\n  ELSE\n    v_client.unlimited_until := GREATEST(coalesce(v_client.unlimited_until, now()), now()) + (GREATEST(p_months, 1) || ' months')::interval;\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET unlimited_until = v_client.unlimited_until,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (\n    v_wa,\n    CASE WHEN p_clear THEN 'ADMIN_CABUT_UNLIMITED' ELSE 'ADMIN_AKTIF_UNLIMITED' END,\n    0,\n    v_total,\n    CASE WHEN p_clear THEN 'BY-' || v_admin ELSE p_months || 'BLN-' || v_admin END\n  );\n\n  RETURN jsonb_build_object('success', TRUE, 'unlimited_until', v_client.unlimited_until);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_customer_detail(\n  p_admin_token TEXT,\n  p_no_wa TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_orders JSONB;\n  v_logs JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, package_name, package_type, coin_amount, duration_months, amount_idr, status, expires_at, created_at\n    FROM public.coin_orders WHERE no_wa = v_wa ORDER BY created_at DESC LIMIT 10\n  ) o;\n\n  SELECT coalesce(jsonb_agg(row_to_json(l)), '[]'::jsonb) INTO v_logs\n  FROM (\n    SELECT id, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode, waktu\n    FROM public.coin_logs WHERE no_wa = v_wa ORDER BY waktu DESC LIMIT 20\n  ) l;\n\n  RETURN jsonb_build_object(\n    'customer', row_to_json(v_client),\n    'orders', v_orders,\n    'logs', v_logs\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_dashboard(\n  p_admin_token TEXT,\n  p_include_lists BOOLEAN DEFAULT FALSE\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cur_week_start DATE := date_trunc('week', (now() AT TIME ZONE 'Asia/Jakarta'))::date;\n  v_cur_month_start DATE := date_trunc('month', (now() AT TIME ZONE 'Asia/Jakarta'))::date;\n  v_stats JSONB;\n  v_weekly JSONB;\n  v_monthly JSONB;\n  v_clients JSONB := '[]'::jsonb;\n  v_orders JSONB := '[]'::jsonb;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT jsonb_build_object(\n    'total_customers', count(*),\n    'active_customers', count(*) FILTER (WHERE NOT is_blocked AND NOT stop_next_day),\n    'active_unlimited', count(*) FILTER (WHERE unlimited_until IS NOT NULL AND unlimited_until > now()),\n    'low_coin_count', count(*) FILTER (\n      WHERE (unlimited_until IS NULL OR unlimited_until <= now())\n        AND (coin_free + coin_reguler + coin_cadangan) <= 15\n    ),\n    'blocked_or_stopped_count', count(*) FILTER (WHERE is_blocked OR stop_next_day),\n    'pending_orders_count', (SELECT count(*) FROM public.coin_orders WHERE status = 'PENDING'),\n    'approved_orders_count', (SELECT count(*) FROM public.coin_orders WHERE status = 'APPROVED'),\n    'approved_revenue_idr', (SELECT coalesce(sum(amount_idr), 0) FROM public.coin_orders WHERE status = 'APPROVED'),\n    'total_server_units', coalesce(sum(server_purchase_units), 0)\n  ) INTO v_stats\n  FROM public.clients;\n\n  SELECT coalesce(jsonb_agg(row_to_json(w) ORDER BY w.week_start ASC), '[]'::jsonb) INTO v_weekly\n  FROM (\n    SELECT\n      to_char(gs.week_start::date, 'YYYY-\"W\"IW') AS key,\n      to_char(gs.week_start::date, 'DD Mon') AS label,\n      to_char(gs.week_start::date, 'DD Mon') || ' - ' || to_char((gs.week_start::date + 6), 'DD Mon') AS range_label,\n      gs.week_start::date AS week_start,\n      count(o.id)::int AS total,\n      count(o.id) FILTER (WHERE o.status = 'APPROVED')::int AS approved,\n      count(o.id) FILTER (WHERE o.status = 'PENDING')::int AS pending,\n      count(o.id) FILTER (WHERE o.status IN ('REJECTED', 'EXPIRED'))::int AS other,\n      coalesce(sum(o.amount_idr) FILTER (WHERE o.status = 'APPROVED'), 0)::bigint AS revenue_idr\n    FROM generate_series(\n      (v_cur_week_start - interval '7 weeks')::timestamp,\n      v_cur_week_start::timestamp,\n      interval '1 week'\n    ) AS gs(week_start)\n    LEFT JOIN public.coin_orders o\n      ON (o.created_at AT TIME ZONE 'Asia/Jakarta')::date >= gs.week_start::date\n     AND (o.created_at AT TIME ZONE 'Asia/Jakarta')::date < (gs.week_start::date + 7)\n    GROUP BY gs.week_start::date\n  ) w;\n\n  SELECT coalesce(jsonb_agg(row_to_json(m) ORDER BY m.month_start ASC), '[]'::jsonb) INTO v_monthly\n  FROM (\n    SELECT\n      to_char(gs.month_start::date, 'YYYY-MM') AS key,\n      to_char(gs.month_start::date, 'Mon YY') AS label,\n      trim(to_char(gs.month_start::date, 'Month')) || ' ' || to_char(gs.month_start::date, 'YYYY') AS range_label,\n      gs.month_start::date AS month_start,\n      count(o.id)::int AS total,\n      count(o.id) FILTER (WHERE o.status = 'APPROVED')::int AS approved,\n      count(o.id) FILTER (WHERE o.status = 'PENDING')::int AS pending,\n      count(o.id) FILTER (WHERE o.status IN ('REJECTED', 'EXPIRED'))::int AS other,\n      coalesce(sum(o.amount_idr) FILTER (WHERE o.status = 'APPROVED'), 0)::bigint AS revenue_idr\n    FROM generate_series(\n      (v_cur_month_start - interval '5 months')::timestamp,\n      v_cur_month_start::timestamp,\n      interval '1 month'\n    ) AS gs(month_start)\n    LEFT JOIN public.coin_orders o\n      ON date_trunc('month', o.created_at AT TIME ZONE 'Asia/Jakarta')::date = gs.month_start::date\n    GROUP BY gs.month_start::date\n  ) m;\n\n  IF coalesce(p_include_lists, FALSE) THEN\n    SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_clients\n    FROM (\n      SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan, cadangan_terpakai,\n             unlimited_until, stop_next_day, stop_triggered_date, server_purchase_units, used_coin_accumulator,\n             is_blocked, block_reason, updated_at\n      FROM public.clients\n      ORDER BY updated_at DESC\n      LIMIT 50\n    ) c;\n\n    SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n    FROM (\n      SELECT id, order_code, no_wa, package_id, package_name, package_type, coin_amount, duration_months,\n             amount_idr, status, expires_at, processed_at, processed_by, notes, created_at\n      FROM public.coin_orders\n      ORDER BY created_at DESC\n      LIMIT 50\n    ) o;\n  END IF;\n\n  RETURN jsonb_build_object(\n    'stats', v_stats,\n    'weekly_orders', v_weekly,\n    'monthly_orders', v_monthly,\n    'clients', v_clients,\n    'recent_orders', v_orders\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_keepalive_ping()\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_active_packages INT := 0;\n  v_total_clients INT := 0;\nBEGIN\n  SELECT count(*)::int INTO v_active_packages FROM public.coin_packages WHERE is_active = TRUE;\n  SELECT count(*)::int INTO v_total_clients FROM public.clients;\n  DELETE FROM public.order_push_signals WHERE created_at < now() - interval '24 hours';\n\n  RETURN jsonb_build_object(\n    'ok', TRUE,\n    'mode', 'supabase',\n    'server_time_jakarta', to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS'),\n    'active_packages', v_active_packages,\n    'total_clients', v_total_clients\n  );\nEND;\n$$;\n\nGRANT USAGE ON SCHEMA public TO anon, authenticated;\nGRANT SELECT ON public.coin_packages TO anon, authenticated;\nGRANT SELECT ON public.order_push_signals TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_keepalive_ping() TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_get_status(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_consume_coins(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_create_order(TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_get_logs(TEXT, INT, INT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_login(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_change_credentials(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_overview(TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_orders(TEXT, TEXT, INT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_approve_order(TEXT, UUID) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_reject_order(TEXT, UUID, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_expire_stale_orders(TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_kill_switch(TEXT, BOOLEAN, BOOLEAN) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_update_settings(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INT, INT, BOOLEAN, BOOLEAN, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.fn_compute_package_final_price(BIGINT, NUMERIC, NUMERIC, NUMERIC) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT, NUMERIC, NUMERIC, NUMERIC, BOOLEAN, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_client_block(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_set_client_access(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_customers(TEXT, TEXT, TEXT, INT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_upsert_customer(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_delete_customer(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_prune_inactive_customers(TEXT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_adjust_customer_coins(TEXT, TEXT, TEXT, INT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_set_customer_unlimited(TEXT, TEXT, INT, BOOLEAN) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_customer_detail(TEXT, TEXT) TO anon, authenticated;\n\nDO $$\nBEGIN\n  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN\n    BEGIN\n      ALTER PUBLICATION supabase_realtime ADD TABLE public.coin_packages;\n    EXCEPTION\n      WHEN duplicate_object THEN NULL;\n      WHEN OTHERS THEN NULL;\n    END;\n\n    BEGIN\n      ALTER PUBLICATION supabase_realtime ADD TABLE public.order_push_signals;\n    EXCEPTION\n      WHEN duplicate_object THEN NULL;\n      WHEN OTHERS THEN NULL;\n    END;\n  END IF;\nEND $$;\n\nNOTIFY pgrst, 'reload schema';\n";
 // src/lib/supabaseClient.ts
 var envSupabaseUrl = "https://sougwmixswttcmhmpkru.supabase.co".trim().replace(/\/+$/, "");
 var envSupabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvdWd3bWl4c3d0dGNtaG1wa3J1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MzE3NDQsImV4cCI6MjExMjIwNzc0NH0.VeNCIUmeKbXPFnsxAKqpMKjagnJKqlrkhDMKgnhQ1yM".trim();
@@ -3782,7 +3782,7 @@ async function fetchActivePackages(forceRefresh = false) {
 	const client = getSupabaseClient();
 	let pkgs;
 	if (isSupabaseReady() && client) try {
-		const { data, error } = await client.from("coin_packages").select("id, name, package_type, coin_amount, duration_months, price_idr, description, qr_code_url, is_active, sort_order").eq("is_active", true).order("sort_order", { ascending: true });
+		const { data, error } = await client.from("coin_packages").select("id, name, package_type, coin_amount, duration_months, price_idr, service_fee_percent, tax_percent, discount_percent, promo_active, promo_poster_url, promo_interval_minutes, description, qr_code_url, is_active, sort_order").eq("is_active", true).order("sort_order", { ascending: true });
 		if (error) {
 			const formatted = formatSupabaseRpcError(error.message);
 			if (isDatabaseConnectionError(formatted)) notifyDatabaseDisconnected(formatted);
@@ -4217,7 +4217,13 @@ async function adminManagePackage(token, pkg) {
 		p_description: pkg.description,
 		p_qr_code_url: pkg.qr_code_url || "",
 		p_is_active: pkg.is_active,
-		p_sort_order: pkg.sort_order
+		p_sort_order: pkg.sort_order,
+		p_service_fee_percent: Math.min(Math.max(Number(pkg.service_fee_percent) || 0, 0), 100),
+		p_tax_percent: Math.min(Math.max(Number(pkg.tax_percent) || 0, 0), 100),
+		p_discount_percent: Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 100),
+		p_promo_active: Boolean(pkg.promo_active),
+		p_promo_poster_url: pkg.promo_poster_url || "",
+		p_promo_interval_minutes: Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0)
 	}, token);
 	try {
 		writeClientCloudSnapshot({
@@ -4284,6 +4290,18 @@ async function adminDeleteCustomer(token, noWa) {
 		no_wa: res.no_wa || noWa
 	});
 	return res;
+}
+async function adminPruneInactiveCustomers(token, inactiveDays = 30) {
+	invalidateDashboardCache();
+	const res = await callRpc("rpc_admin_prune_inactive_customers", { p_inactive_days: inactiveDays }, token);
+	const deletedCount = Number(res?.deleted_count || 0);
+	if (deletedCount > 0) broadcastClientCloudSync("customers-pruned", { event: "BALANCE_UPDATED" });
+	return {
+		success: Boolean(res?.success ?? true),
+		deleted_count: deletedCount,
+		deleted_was: Array.isArray(res?.deleted_was) ? res.deleted_was : [],
+		inactive_days: Number(res?.inactive_days || inactiveDays)
+	};
 }
 async function adminAdjustCustomerCoins(token, noWa, bucket, delta, reason = "") {
 	invalidateDashboardCache();
@@ -4361,6 +4379,51 @@ async function compressQrImageToDataUrl(file) {
 	return {
 		dataUrl: fallbackJpeg,
 		sizeKb: Math.round(fallbackBytes / 1024)
+	};
+}
+async function compressPromoPosterToDataUrl(file) {
+	if (!file.type.startsWith("image/")) throw new Error("File harus berupa gambar poster (PNG, JPG, atau WebP).");
+	const bitmap = await createImageBitmap(file);
+	const maxDim = 1080;
+	let width = bitmap.width;
+	let height = bitmap.height;
+	if (width > maxDim || height > maxDim) {
+		const ratio = Math.min(maxDim / width, maxDim / height);
+		width = Math.round(width * ratio);
+		height = Math.round(height * ratio);
+	}
+	const canvas = document.createElement("canvas");
+	canvas.width = width;
+	canvas.height = height;
+	const ctx = canvas.getContext("2d");
+	if (!ctx) throw new Error("Gagal memproses kanvas gambar poster.");
+	ctx.fillStyle = "#ffffff";
+	ctx.fillRect(0, 0, width, height);
+	ctx.drawImage(bitmap, 0, 0, width, height);
+	bitmap.close();
+	for (const q of [
+		.85,
+		.72,
+		.58,
+		.45
+	]) {
+		const dataUrl = canvas.toDataURL("image/webp", q);
+		const approxBytes = Math.ceil(dataUrl.length * 3 / 4);
+		if (approxBytes <= 389120) return {
+			dataUrl,
+			sizeKb: Math.round(approxBytes / 1024),
+			width,
+			height
+		};
+	}
+	const fallbackJpeg = canvas.toDataURL("image/jpeg", .5);
+	const fallbackBytes = Math.ceil(fallbackJpeg.length * 3 / 4);
+	if (fallbackBytes > 389120) throw new Error("Ukuran poster promosi melebihi batas maksimal 380 KB setelah kompresi.");
+	return {
+		dataUrl: fallbackJpeg,
+		sizeKb: Math.round(fallbackBytes / 1024),
+		width,
+		height
 	};
 }
 // src/components/AdminLoginView.tsx
@@ -4636,7 +4699,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./pef91MCT.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./CAjH8Cmx.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // src/lib/wa.ts
 /**
 * Normalisasi format Nomor HP / WhatsApp ke standar tunggal `08xxxxxxxxxx`
@@ -4895,8 +4958,40 @@ function dispatchApkAndBrowserOrderNotification(order, totalPending) {
 		}
 	} catch {}
 }
+// src/lib/types.ts
+function computePackagePricing(pkg) {
+	if (pkg.package_type === "NEGO") return {
+		basePrice: 0,
+		serviceFeePercent: 0,
+		taxPercent: 0,
+		discountPercent: 0,
+		serviceFeeAmount: 0,
+		taxAmount: 0,
+		discountAmount: 0,
+		finalPrice: 0,
+		hasAdjustments: false
+	};
+	const basePrice = Math.max(0, Math.round(Number(pkg.price_idr) || 0));
+	const serviceFeePercent = Math.min(Math.max(Number(pkg.service_fee_percent) || 0, 0), 100);
+	const taxPercent = Math.min(Math.max(Number(pkg.tax_percent) || 0, 0), 100);
+	const discountPercent = Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 100);
+	const discountAmount = Math.round(basePrice * discountPercent / 100);
+	const serviceFeeAmount = Math.round(basePrice * serviceFeePercent / 100);
+	const taxAmount = Math.round(basePrice * taxPercent / 100);
+	return {
+		basePrice,
+		serviceFeePercent,
+		taxPercent,
+		discountPercent,
+		serviceFeeAmount,
+		taxAmount,
+		discountAmount,
+		finalPrice: Math.max(0, basePrice - discountAmount + serviceFeeAmount + taxAmount),
+		hasAdjustments: serviceFeePercent > 0 || taxPercent > 0 || discountPercent > 0
+	};
+}
 // src/lib/clientConnector.ts?raw
-var clientConnector_default = "/**\n * MODUL PENGHUBUNG COIN SERVER <-> APLIKASI CLIENT (WEB & ANDROID APK)\n * Salin file ini ke proyek aplikasi Client Anda (misal: src/lib/clientConnector.ts).\n * Membutuhkan dependensi: @supabase/supabase-js\n */\nimport { createClient, type SupabaseClient } from '@supabase/supabase-js';\n\nexport interface CoinConnectorConfig {\n  serverCode: string;\n  clientAccessKey: string;\n  supabaseUrl: string;\n  supabaseAnonKey: string;\n}\n\nexport interface ApprovedOrderNotification {\n  order_code: string;\n  no_wa: string;\n  package_name?: string;\n  package_type?: 'COIN' | 'UNLIMITED' | 'NEGO';\n  coin_amount?: number;\n  duration_months?: number;\n  total_coins?: number;\n  synced_at: string;\n}\n\nexport interface OrderApprovalCallbacks {\n  onStatusUpdate: (statusData: Record<string, unknown>) => void;\n  onOrderApproved?: (notice: ApprovedOrderNotification) => void;\n  onConfigUpdate?: () => void;\n}\n\nexport class CoinServerConnector {\n  private readonly client: SupabaseClient;\n  private readonly config: CoinConnectorConfig;\n\n  constructor(config: CoinConnectorConfig) {\n    this.config = config;\n    this.client = createClient(config.supabaseUrl, config.supabaseAnonKey, {\n      auth: { persistSession: false, autoRefreshToken: false },\n    });\n  }\n\n  /**\n   * Normalisasi nomor HP/WA ke standar 08xxxxxxxxxx\n   */\n  static normalizePhone08(raw: string): string | null {\n    let clean = (raw || '').replace(/[^0-9]/g, '');\n    if (clean.startsWith('62')) clean = '0' + clean.slice(2);\n    else if (clean.startsWith('8')) clean = '0' + clean;\n    if (!clean.startsWith('08') || clean.length < 10 || clean.length > 14) return null;\n    return clean;\n  }\n\n  /**\n   * Simpan nomor HP/WA client secara permanen agar tidak hilang saat disegarkan / buka ulang app\n   */\n  static saveClientPhone(rawPhone: string): string | null {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) return null;\n    const key = 'mahika_client_wa_v1';\n    try {\n      localStorage.setItem(key, phone);\n    } catch {\n      // Abaikan\n    }\n    try {\n      sessionStorage.setItem(key, phone);\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        document.cookie = `${key}=${encodeURIComponent(phone)}; path=/; max-age=31536000; SameSite=Lax`;\n      }\n    } catch {\n      // Abaikan\n    }\n    return phone;\n  }\n\n  /**\n   * Ambil nomor HP/WA client yang tersimpan (tahan refresh)\n   */\n  static getSavedClientPhone(): string | null {\n    const key = 'mahika_client_wa_v1';\n    const candidates: Array<string | null> = [];\n    try {\n      candidates.push(localStorage.getItem(key));\n    } catch {\n      // Abaikan\n    }\n    try {\n      candidates.push(sessionStorage.getItem(key));\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        const m = document.cookie.split('; ').find((r) => r.startsWith(`${key}=`));\n        if (m) candidates.push(decodeURIComponent(m.split('=').slice(1).join('=')));\n      }\n    } catch {\n      // Abaikan\n    }\n    for (const c of candidates) {\n      const normalized = c ? CoinServerConnector.normalizePhone08(c) : null;\n      if (normalized) return normalized;\n    }\n    return null;\n  }\n\n  /**\n   * Hapus nomor WA tersimpan (panggil hanya saat user logout akun client)\n   */\n  static clearSavedClientPhone(): void {\n    const key = 'mahika_client_wa_v1';\n    try {\n      localStorage.removeItem(key);\n    } catch {\n      // Abaikan\n    }\n    try {\n      sessionStorage.removeItem(key);\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        document.cookie = `${key}=; path=/; max-age=0; SameSite=Lax`;\n      }\n    } catch {\n      // Abaikan\n    }\n  }\n\n  /**\n   * Cek status server (maintenance / blokir / integritas) & ambil saldo terpisah client.\n   * Panggil saat aplikasi dibuka, tombol Segarkan ditekan, atau sebelum transaksi.\n   */\n  async getStatus(rawPhone: string) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid (wajib format 08...).');\n\n    const { data, error } = await this.client.rpc('rpc_client_get_status', {\n      p_no_wa: phone,\n      p_app_signature: this.config.clientAccessKey,\n    });\n    if (error) throw new Error(error.message);\n    return data;\n  }\n\n  /**\n   * Potong 1 Coin untuk 1 Transaksi (atau 0 jika Unlimited aktif).\n   */\n  async consumeTransaction(rawPhone: string, refCode = '') {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid.');\n\n    const { data, error } = await this.client.rpc('rpc_client_consume_coins', {\n      p_no_wa: phone,\n      p_action_type: 'TRANSAKSI',\n      p_ref_code: refCode,\n      p_app_signature: this.config.clientAccessKey,\n    });\n    if (error) throw new Error(error.message);\n    return data;\n  }\n\n  /**\n   * Potong 50 Coin untuk 1 Ekspor Data (atau 0 jika Unlimited aktif).\n   */\n  async consumeExport(rawPhone: string, refCode = '') {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid.');\n\n    const { data, error } = await this.client.rpc('rpc_client_consume_coins', {\n      p_no_wa: phone,\n      p_action_type: 'EKSPOR',\n      p_ref_code: refCode,\n      p_app_signature: this.config.clientAccessKey,\n    });\n    if (error) throw new Error(error.message);\n    return data;\n  }\n\n  /**\n   * Buat Order Pembelian Coin (menghasilkan ORD-YYYYMMDD-XXXX + QR Code khusus paket).\n   */\n  async createOrder(rawPhone: string, packageId: string) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid.');\n\n    const { data, error } = await this.client.rpc('rpc_client_create_order', {\n      p_no_wa: phone,\n      p_package_id: packageId,\n      p_app_signature: this.config.clientAccessKey,\n    });\n    if (error) throw new Error(error.message);\n\n    try {\n      const ord = (data as { order?: { id?: string; order_code?: string; package_name?: string; amount_idr?: number } })?.order;\n      const ch = this.client.channel('mahika-admin-orders');\n      ch.subscribe((status) => {\n        if (status === 'SUBSCRIBED') {\n          void ch\n            .send({\n              type: 'broadcast',\n              event: 'new-order',\n              payload: {\n                order_id: ord?.id,\n                order_code: ord?.order_code,\n                package_name: ord?.package_name,\n                amount_idr: ord?.amount_idr,\n                created_at: new Date().toISOString(),\n              },\n            })\n            .finally(() => {\n              void this.client.removeChannel(ch);\n            });\n        }\n      });\n    } catch {\n      // Abaikan jika realtime sedang tidak tersambung; trigger DB tetap aktif\n    }\n\n    return data;\n  }\n\n  /**\n   * Sinkronkan daftar paket aktif dan info pembayaran terbaru dari cloud Supabase\n   * lalu simpan ke penyimpanan cloud/lokal aplikasi client.\n   */\n  async syncPackagesAndPayment(rawPhone: string) {\n    const [statusRes, pkgRes] = await Promise.all([\n      this.getStatus(rawPhone),\n      this.client\n        .from('coin_packages')\n        .select('id, name, package_type, coin_amount, duration_months, price_idr, description, qr_code_url, is_active, sort_order')\n        .eq('is_active', true)\n        .order('sort_order', { ascending: true }),\n    ]);\n    if (pkgRes.error) throw new Error(pkgRes.error.message);\n\n    const snapshot = {\n      packages: pkgRes.data || [],\n      payment_info: statusRes?.payment_info || null,\n      maintenance_mode: Boolean(statusRes?.maintenance_mode),\n      synced_at: new Date().toISOString(),\n    };\n    try {\n      localStorage.setItem('mahika_client_cloud_snapshot', JSON.stringify(snapshot));\n    } catch {\n      // Abaikan jika storage terbatas\n    }\n    return snapshot;\n  }\n\n  /**\n   * Berlangganan pembaruan paket & pembayaran secara real-time dari cloud Supabase.\n   */\n  subscribeConfigUpdates(onUpdate: () => void) {\n    const channel = this.client\n      .channel('mahika-client-config-sync')\n      .on('postgres_changes', { event: '*', schema: 'public', table: 'coin_packages' }, () => {\n        onUpdate();\n      })\n      .subscribe();\n\n    return () => {\n      this.client.removeChannel(channel);\n    };\n  }\n\n  /**\n   * Berlangganan persetujuan order & pembaruan saldo coin secara otomatis (real-time).\n   * Saat Admin menekan \"Setujui\", saldo di Client langsung terupdate dan memicu notifikasi \"Pembelian Berhasil\".\n   * Hemat egress: hanya melakukan cek cadangan setiap 10 detik JIKA ada order berstatus PENDING.\n   */\n  subscribeOrderApproval(rawPhone: string, callbacks: OrderApprovalCallbacks) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid (wajib format 08...).');\n\n    const seenKey = `mahika_seen_approved_${phone}`;\n    let seenCodes: Set<string>;\n    try {\n      seenCodes = new Set(JSON.parse(localStorage.getItem(seenKey) || '[]'));\n    } catch {\n      seenCodes = new Set();\n    }\n    const pendingCodes = new Set<string>();\n    let timer: ReturnType<typeof setInterval> | null = null;\n    let disposed = false;\n\n    const saveSeen = () => {\n      try {\n        localStorage.setItem(seenKey, JSON.stringify(Array.from(seenCodes).slice(-30)));\n      } catch {\n        // Abaikan\n      }\n    };\n\n    const syncNow = async () => {\n      if (disposed) return;\n      try {\n        const res = await this.getStatus(phone);\n        if (disposed) return;\n        callbacks.onStatusUpdate(res);\n\n        const orders = Array.isArray(res?.recent_orders) ? res.recent_orders : [];\n        let hasPending = false;\n\n        for (const ord of orders) {\n          if (ord.status === 'PENDING') {\n            hasPending = true;\n            pendingCodes.add(ord.order_code);\n          } else if (ord.status === 'APPROVED' && !seenCodes.has(ord.order_code)) {\n            const approvedAt = new Date(ord.processed_at || ord.created_at).getTime();\n            const isFresh = pendingCodes.has(ord.order_code) || Date.now() - approvedAt <= 180000;\n            seenCodes.add(ord.order_code);\n            pendingCodes.delete(ord.order_code);\n            if (isFresh) {\n              callbacks.onOrderApproved?.({\n                order_code: ord.order_code,\n                no_wa: phone,\n                package_name: ord.package_name,\n                package_type: ord.package_type,\n                coin_amount: ord.coin_amount,\n                duration_months: ord.duration_months,\n                total_coins: res?.client?.total_coins,\n                synced_at: ord.processed_at || new Date().toISOString(),\n              });\n            }\n          }\n        }\n        saveSeen();\n\n        if (hasPending && !timer) {\n          timer = setInterval(() => {\n            if (typeof document === 'undefined' || document.visibilityState === 'visible') {\n              void syncNow();\n            }\n          }, 10000);\n        } else if (!hasPending && timer) {\n          clearInterval(timer);\n          timer = null;\n        }\n      } catch {\n        // Abaikan error sementara saat reconnect\n      }\n    };\n\n    const channel = this.client\n      .channel('mahika-client-sync', { config: { broadcast: { self: false } } })\n      .on('broadcast', { event: 'sync' }, ({ payload }) => {\n        if (!payload) return;\n        if (payload.event === 'CONFIG_UPDATED') {\n          callbacks.onConfigUpdate?.();\n          void syncNow();\n          return;\n        }\n        if (payload.no_wa && payload.no_wa !== phone) return;\n\n        if (payload.event === 'ORDER_APPROVED' && payload.order_code && !seenCodes.has(payload.order_code)) {\n          seenCodes.add(payload.order_code);\n          pendingCodes.delete(payload.order_code);\n          saveSeen();\n          callbacks.onOrderApproved?.({\n            order_code: payload.order_code,\n            no_wa: phone,\n            package_name: payload.package_name,\n            package_type: payload.package_type,\n            coin_amount: payload.coin_amount,\n            duration_months: payload.duration_months,\n            total_coins: payload.total_coins,\n            synced_at: payload.synced_at || new Date().toISOString(),\n          });\n        }\n        void syncNow();\n      })\n      .subscribe();\n\n    const onWindowFocus = () => {\n      void syncNow();\n    };\n    if (typeof window !== 'undefined') {\n      window.addEventListener('focus', onWindowFocus);\n    }\n\n    void syncNow();\n\n    return () => {\n      disposed = true;\n      if (timer) clearInterval(timer);\n      if (typeof window !== 'undefined') {\n        window.removeEventListener('focus', onWindowFocus);\n      }\n      this.client.removeChannel(channel);\n    };\n  }\n}\n";
+var clientConnector_default = "/**\n * MODUL PENGHUBUNG COIN SERVER <-> APLIKASI CLIENT (WEB & ANDROID APK)\n * Salin file ini ke proyek aplikasi Client Anda (misal: src/lib/clientConnector.ts).\n * Membutuhkan dependensi: @supabase/supabase-js\n */\nimport { createClient, type SupabaseClient } from '@supabase/supabase-js';\n\nexport interface CoinConnectorConfig {\n  serverCode: string;\n  clientAccessKey: string;\n  supabaseUrl: string;\n  supabaseAnonKey: string;\n}\n\nexport interface ApprovedOrderNotification {\n  order_code: string;\n  no_wa: string;\n  package_name?: string;\n  package_type?: 'COIN' | 'UNLIMITED' | 'NEGO';\n  coin_amount?: number;\n  duration_months?: number;\n  total_coins?: number;\n  synced_at: string;\n}\n\nexport interface OrderApprovalCallbacks {\n  onStatusUpdate: (statusData: Record<string, unknown>) => void;\n  onOrderApproved?: (notice: ApprovedOrderNotification) => void;\n  onConfigUpdate?: () => void;\n}\n\nexport interface ConnectorCoinPackage {\n  id: string;\n  name: string;\n  package_type: 'COIN' | 'UNLIMITED' | 'NEGO';\n  coin_amount: number;\n  duration_months: number;\n  price_idr: number;\n  service_fee_percent?: number;\n  tax_percent?: number;\n  discount_percent?: number;\n  promo_active?: boolean;\n  promo_poster_url?: string;\n  promo_interval_minutes?: number;\n  description: string;\n  qr_code_url: string;\n  is_active: boolean;\n  sort_order: number;\n}\n\nexport interface ConnectorPricingBreakdown {\n  basePrice: number;\n  serviceFeePercent: number;\n  taxPercent: number;\n  discountPercent: number;\n  serviceFeeAmount: number;\n  taxAmount: number;\n  discountAmount: number;\n  finalPrice: number;\n  hasAdjustments: boolean;\n}\n\n/**\n * Hitung rincian harga akhir paket (Harga Dasar - Diskon % + Layanan % + Pajak %)\n * identik dengan perhitungan server & halaman Pusat Coin.\n */\nexport function computeConnectorPackagePricing(\n  pkg: Pick<\n    ConnectorCoinPackage,\n    'package_type' | 'price_idr' | 'service_fee_percent' | 'tax_percent' | 'discount_percent'\n  >\n): ConnectorPricingBreakdown {\n  if (pkg.package_type === 'NEGO') {\n    return {\n      basePrice: 0,\n      serviceFeePercent: 0,\n      taxPercent: 0,\n      discountPercent: 0,\n      serviceFeeAmount: 0,\n      taxAmount: 0,\n      discountAmount: 0,\n      finalPrice: 0,\n      hasAdjustments: false,\n    };\n  }\n  const basePrice = Math.max(0, Math.round(Number(pkg.price_idr) || 0));\n  const serviceFeePercent = Math.min(Math.max(Number(pkg.service_fee_percent) || 0, 0), 100);\n  const taxPercent = Math.min(Math.max(Number(pkg.tax_percent) || 0, 0), 100);\n  const discountPercent = Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 100);\n  const discountAmount = Math.round((basePrice * discountPercent) / 100);\n  const serviceFeeAmount = Math.round((basePrice * serviceFeePercent) / 100);\n  const taxAmount = Math.round((basePrice * taxPercent) / 100);\n  return {\n    basePrice,\n    serviceFeePercent,\n    taxPercent,\n    discountPercent,\n    serviceFeeAmount,\n    taxAmount,\n    discountAmount,\n    finalPrice: Math.max(0, basePrice - discountAmount + serviceFeeAmount + taxAmount),\n    hasAdjustments: serviceFeePercent > 0 || taxPercent > 0 || discountPercent > 0,\n  };\n}\n\nconst CLIENT_PROMO_LAST_SHOWN_PREFIX = 'mahika_promo_last_shown_';\n\n/**\n * Filter paket promosi aktif yang waktunya muncul berdasarkan promo_interval_minutes.\n * - promo_interval_minutes <= 0: selalu tampil terus.\n * - promo_interval_minutes > 0: muncul otomatis setiap N menit selama displayWindowMs (default 30 detik).\n */\nexport function filterDuePromoPackages(\n  packages: ConnectorCoinPackage[],\n  visibleUntilMap: Record<string, number>,\n  displayWindowMs = 30_000,\n  nowMs = Date.now()\n): ConnectorCoinPackage[] {\n  return packages.filter((pkg) => {\n    if (!pkg.is_active || !pkg.promo_active || !pkg.promo_poster_url) return false;\n    const intervalMins = Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0);\n    if (intervalMins <= 0) return true;\n\n    const currentUntil = visibleUntilMap[pkg.id] || 0;\n    if (currentUntil > nowMs) return true;\n\n    let lastShown = 0;\n    try {\n      lastShown = Number(localStorage.getItem(`${CLIENT_PROMO_LAST_SHOWN_PREFIX}${pkg.id}`) || '0') || 0;\n    } catch {\n      lastShown = 0;\n    }\n    if (!lastShown || nowMs - lastShown >= intervalMins * 60_000) {\n      visibleUntilMap[pkg.id] = nowMs + displayWindowMs;\n      try {\n        localStorage.setItem(`${CLIENT_PROMO_LAST_SHOWN_PREFIX}${pkg.id}`, String(nowMs));\n      } catch {\n        // Abaikan jika storage terbatas\n      }\n      return true;\n    }\n    return false;\n  });\n}\n\nexport class CoinServerConnector {\n  private readonly client: SupabaseClient;\n  private readonly config: CoinConnectorConfig;\n\n  constructor(config: CoinConnectorConfig) {\n    this.config = config;\n    this.client = createClient(config.supabaseUrl, config.supabaseAnonKey, {\n      auth: { persistSession: false, autoRefreshToken: false },\n    });\n  }\n\n  /**\n   * Normalisasi nomor HP/WA ke standar 08xxxxxxxxxx\n   */\n  static normalizePhone08(raw: string): string | null {\n    let clean = (raw || '').replace(/[^0-9]/g, '');\n    if (clean.startsWith('62')) clean = '0' + clean.slice(2);\n    else if (clean.startsWith('8')) clean = '0' + clean;\n    if (!clean.startsWith('08') || clean.length < 10 || clean.length > 14) return null;\n    return clean;\n  }\n\n  /**\n   * Simpan nomor HP/WA client secara permanen agar tidak hilang saat disegarkan / buka ulang app\n   */\n  static saveClientPhone(rawPhone: string): string | null {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) return null;\n    const key = 'mahika_client_wa_v1';\n    try {\n      localStorage.setItem(key, phone);\n    } catch {\n      // Abaikan\n    }\n    try {\n      sessionStorage.setItem(key, phone);\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        document.cookie = `${key}=${encodeURIComponent(phone)}; path=/; max-age=31536000; SameSite=Lax`;\n      }\n    } catch {\n      // Abaikan\n    }\n    return phone;\n  }\n\n  /**\n   * Ambil nomor HP/WA client yang tersimpan (tahan refresh)\n   */\n  static getSavedClientPhone(): string | null {\n    const key = 'mahika_client_wa_v1';\n    const candidates: Array<string | null> = [];\n    try {\n      candidates.push(localStorage.getItem(key));\n    } catch {\n      // Abaikan\n    }\n    try {\n      candidates.push(sessionStorage.getItem(key));\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        const m = document.cookie.split('; ').find((r) => r.startsWith(`${key}=`));\n        if (m) candidates.push(decodeURIComponent(m.split('=').slice(1).join('=')));\n      }\n    } catch {\n      // Abaikan\n    }\n    for (const c of candidates) {\n      const normalized = c ? CoinServerConnector.normalizePhone08(c) : null;\n      if (normalized) return normalized;\n    }\n    return null;\n  }\n\n  /**\n   * Hapus nomor WA tersimpan (panggil hanya saat user logout akun client)\n   */\n  static clearSavedClientPhone(): void {\n    const key = 'mahika_client_wa_v1';\n    try {\n      localStorage.removeItem(key);\n    } catch {\n      // Abaikan\n    }\n    try {\n      sessionStorage.removeItem(key);\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        document.cookie = `${key}=; path=/; max-age=0; SameSite=Lax`;\n      }\n    } catch {\n      // Abaikan\n    }\n  }\n\n  /**\n   * Cek status server (maintenance / blokir / integritas) & ambil saldo terpisah client.\n   * Panggil saat aplikasi dibuka, tombol Segarkan ditekan, atau sebelum transaksi.\n   */\n  async getStatus(rawPhone: string) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid (wajib format 08...).');\n\n    const { data, error } = await this.client.rpc('rpc_client_get_status', {\n      p_no_wa: phone,\n      p_app_signature: this.config.clientAccessKey,\n    });\n    if (error) throw new Error(error.message);\n    return data;\n  }\n\n  /**\n   * Potong 1 Coin untuk 1 Transaksi (atau 0 jika Unlimited aktif).\n   */\n  async consumeTransaction(rawPhone: string, refCode = '') {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid.');\n\n    const { data, error } = await this.client.rpc('rpc_client_consume_coins', {\n      p_no_wa: phone,\n      p_action_type: 'TRANSAKSI',\n      p_ref_code: refCode,\n      p_app_signature: this.config.clientAccessKey,\n    });\n    if (error) throw new Error(error.message);\n    return data;\n  }\n\n  /**\n   * Potong 50 Coin untuk 1 Ekspor Data (atau 0 jika Unlimited aktif).\n   */\n  async consumeExport(rawPhone: string, refCode = '') {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid.');\n\n    const { data, error } = await this.client.rpc('rpc_client_consume_coins', {\n      p_no_wa: phone,\n      p_action_type: 'EKSPOR',\n      p_ref_code: refCode,\n      p_app_signature: this.config.clientAccessKey,\n    });\n    if (error) throw new Error(error.message);\n    return data;\n  }\n\n  /**\n   * Buat Order Pembelian Coin (menghasilkan ORD-YYYYMMDD-XXXX + QR Code khusus paket).\n   */\n  async createOrder(rawPhone: string, packageId: string) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid.');\n\n    const { data, error } = await this.client.rpc('rpc_client_create_order', {\n      p_no_wa: phone,\n      p_package_id: packageId,\n      p_app_signature: this.config.clientAccessKey,\n    });\n    if (error) throw new Error(error.message);\n\n    try {\n      const ord = (data as { order?: { id?: string; order_code?: string; package_name?: string; amount_idr?: number } })?.order;\n      const ch = this.client.channel('mahika-admin-orders');\n      ch.subscribe((status) => {\n        if (status === 'SUBSCRIBED') {\n          void ch\n            .send({\n              type: 'broadcast',\n              event: 'new-order',\n              payload: {\n                order_id: ord?.id,\n                order_code: ord?.order_code,\n                package_name: ord?.package_name,\n                amount_idr: ord?.amount_idr,\n                created_at: new Date().toISOString(),\n              },\n            })\n            .finally(() => {\n              void this.client.removeChannel(ch);\n            });\n        }\n      });\n    } catch {\n      // Abaikan jika realtime sedang tidak tersambung; trigger DB tetap aktif\n    }\n\n    return data;\n  }\n\n  /**\n   * Sinkronkan daftar paket aktif dan info pembayaran terbaru dari cloud Supabase\n   * lalu simpan ke penyimpanan cloud/lokal aplikasi client.\n   */\n  async syncPackagesAndPayment(rawPhone: string) {\n    const [statusRes, pkgRes] = await Promise.all([\n      this.getStatus(rawPhone),\n      this.client\n        .from('coin_packages')\n        .select('id, name, package_type, coin_amount, duration_months, price_idr, service_fee_percent, tax_percent, discount_percent, promo_active, promo_poster_url, promo_interval_minutes, description, qr_code_url, is_active, sort_order')\n        .eq('is_active', true)\n        .order('sort_order', { ascending: true }),\n    ]);\n    if (pkgRes.error) throw new Error(pkgRes.error.message);\n\n    const snapshot = {\n      packages: pkgRes.data || [],\n      payment_info: statusRes?.payment_info || null,\n      maintenance_mode: Boolean(statusRes?.maintenance_mode),\n      synced_at: new Date().toISOString(),\n    };\n    try {\n      localStorage.setItem('mahika_client_cloud_snapshot', JSON.stringify(snapshot));\n    } catch {\n      // Abaikan jika storage terbatas\n    }\n    return snapshot;\n  }\n\n  /**\n   * Berlangganan pembaruan paket & pembayaran secara real-time dari cloud Supabase.\n   */\n  subscribeConfigUpdates(onUpdate: () => void) {\n    const channel = this.client\n      .channel('mahika-client-config-sync')\n      .on('postgres_changes', { event: '*', schema: 'public', table: 'coin_packages' }, () => {\n        onUpdate();\n      })\n      .subscribe();\n\n    return () => {\n      this.client.removeChannel(channel);\n    };\n  }\n\n  /**\n   * Berlangganan persetujuan order & pembaruan saldo coin secara otomatis (real-time).\n   * Saat Admin menekan \"Setujui\", saldo di Client langsung terupdate dan memicu notifikasi \"Pembelian Berhasil\".\n   * Hemat egress: hanya melakukan cek cadangan setiap 10 detik JIKA ada order berstatus PENDING.\n   */\n  subscribeOrderApproval(rawPhone: string, callbacks: OrderApprovalCallbacks) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid (wajib format 08...).');\n\n    const seenKey = `mahika_seen_approved_${phone}`;\n    let seenCodes: Set<string>;\n    try {\n      seenCodes = new Set(JSON.parse(localStorage.getItem(seenKey) || '[]'));\n    } catch {\n      seenCodes = new Set();\n    }\n    const pendingCodes = new Set<string>();\n    let timer: ReturnType<typeof setInterval> | null = null;\n    let disposed = false;\n\n    const saveSeen = () => {\n      try {\n        localStorage.setItem(seenKey, JSON.stringify(Array.from(seenCodes).slice(-30)));\n      } catch {\n        // Abaikan\n      }\n    };\n\n    const syncNow = async () => {\n      if (disposed) return;\n      try {\n        const res = await this.getStatus(phone);\n        if (disposed) return;\n        callbacks.onStatusUpdate(res);\n\n        const orders = Array.isArray(res?.recent_orders) ? res.recent_orders : [];\n        let hasPending = false;\n\n        for (const ord of orders) {\n          if (ord.status === 'PENDING') {\n            hasPending = true;\n            pendingCodes.add(ord.order_code);\n          } else if (ord.status === 'APPROVED' && !seenCodes.has(ord.order_code)) {\n            const approvedAt = new Date(ord.processed_at || ord.created_at).getTime();\n            const isFresh = pendingCodes.has(ord.order_code) || Date.now() - approvedAt <= 180000;\n            seenCodes.add(ord.order_code);\n            pendingCodes.delete(ord.order_code);\n            if (isFresh) {\n              callbacks.onOrderApproved?.({\n                order_code: ord.order_code,\n                no_wa: phone,\n                package_name: ord.package_name,\n                package_type: ord.package_type,\n                coin_amount: ord.coin_amount,\n                duration_months: ord.duration_months,\n                total_coins: res?.client?.total_coins,\n                synced_at: ord.processed_at || new Date().toISOString(),\n              });\n            }\n          }\n        }\n        saveSeen();\n\n        if (hasPending && !timer) {\n          timer = setInterval(() => {\n            if (typeof document === 'undefined' || document.visibilityState === 'visible') {\n              void syncNow();\n            }\n          }, 10000);\n        } else if (!hasPending && timer) {\n          clearInterval(timer);\n          timer = null;\n        }\n      } catch {\n        // Abaikan error sementara saat reconnect\n      }\n    };\n\n    const channel = this.client\n      .channel('mahika-client-sync', { config: { broadcast: { self: false } } })\n      .on('broadcast', { event: 'sync' }, ({ payload }) => {\n        if (!payload) return;\n        if (payload.event === 'CONFIG_UPDATED') {\n          callbacks.onConfigUpdate?.();\n          void syncNow();\n          return;\n        }\n        if (payload.no_wa && payload.no_wa !== phone) return;\n\n        if (payload.event === 'ORDER_APPROVED' && payload.order_code && !seenCodes.has(payload.order_code)) {\n          seenCodes.add(payload.order_code);\n          pendingCodes.delete(payload.order_code);\n          saveSeen();\n          callbacks.onOrderApproved?.({\n            order_code: payload.order_code,\n            no_wa: phone,\n            package_name: payload.package_name,\n            package_type: payload.package_type,\n            coin_amount: payload.coin_amount,\n            duration_months: payload.duration_months,\n            total_coins: payload.total_coins,\n            synced_at: payload.synced_at || new Date().toISOString(),\n          });\n        }\n        void syncNow();\n      })\n      .subscribe();\n\n    const onWindowFocus = () => {\n      void syncNow();\n    };\n    if (typeof window !== 'undefined') {\n      window.addEventListener('focus', onWindowFocus);\n    }\n\n    void syncNow();\n\n    return () => {\n      disposed = true;\n      if (timer) clearInterval(timer);\n      if (typeof window !== 'undefined') {\n        window.removeEventListener('focus', onWindowFocus);\n      }\n      this.client.removeChannel(channel);\n    };\n  }\n}\n";
 // src/components/AdminConnectionsView.tsx
 var AdminConnectionsView = ({ token, settings, clients, onRefresh, onAuthError }) => {
 	const [copiedKey, setCopiedKey] = (0, import_react.useState)(null);
@@ -5334,6 +5429,8 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 	const [busyAction, setBusyAction] = (0, import_react.useState)(false);
 	const [deleteTarget, setDeleteTarget] = (0, import_react.useState)(null);
 	const [deletingCustomer, setDeletingCustomer] = (0, import_react.useState)(false);
+	const [showPruneModal, setShowPruneModal] = (0, import_react.useState)(false);
+	const [pruningInactive, setPruningInactive] = (0, import_react.useState)(false);
 	const [waTarget, setWaTarget] = (0, import_react.useState)(null);
 	const [waTemplateId, setWaTemplateId] = (0, import_react.useState)("lengkapi_data");
 	const [waFieldName, setWaFieldName] = (0, import_react.useState)("");
@@ -5594,6 +5691,36 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 			setDeletingCustomer(false);
 		}
 	};
+	const handleConfirmPruneInactive = async () => {
+		if (pruningInactive) return;
+		setPruningInactive(true);
+		setFeedback(null);
+		try {
+			const res = await adminPruneInactiveCustomers(token, 30);
+			setShowPruneModal(false);
+			if (selectedWa && res.deleted_was.includes(selectedWa)) {
+				setSelectedWa(null);
+				setDetail(null);
+			}
+			setFeedback({
+				type: "success",
+				text: res.deleted_count > 0 ? `${res.deleted_count} pelanggan nonaktif (>30 hari tanpa transaksi) beserta seluruh data di database berhasil dihapus permanen.` : "Tidak ditemukan pelanggan dengan riwayat >30 hari tanpa transaksi."
+			});
+			await loadCustomers(true);
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "Gagal menghapus pelanggan nonaktif >30 hari.";
+			if (msg.includes("UNAUTHORIZED_ADMIN_SESSION")) onAuthError(err);
+			else {
+				setFeedback({
+					type: "error",
+					text: msg
+				});
+				setShowPruneModal(false);
+			}
+		} finally {
+			setPruningInactive(false);
+		}
+	};
 	const handleExportCsv = () => {
 		const header = [
 			"No_HP_WA",
@@ -5746,18 +5873,29 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 							children: "Kelola profil pelanggan (format 08), sesuaikan coin manual teraudit, aktivasi unlimited, dan kontrol blokir."
 						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex flex-wrap items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: handleExportCsv,
-								disabled: customers.length === 0,
-								className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 whitespace-nowrap",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "h-3.5 w-3.5" }), "Ekspor CSV"]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => setShowAddModal(true),
-								className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 whitespace-nowrap",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserPlus, { className: "h-3.5 w-3.5" }), "Tambah Pelanggan"]
-							})]
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleExportCsv,
+									disabled: customers.length === 0,
+									className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 whitespace-nowrap",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "h-3.5 w-3.5" }), "Ekspor CSV"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setShowPruneModal(true),
+									disabled: pruningInactive,
+									title: "Hapus otomatis pelanggan yang >30 hari tidak ada transaksi/penggunaan koin dan tidak terhubung paket Unlimited",
+									className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 whitespace-nowrap",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), "Hapus >30 Hari Nonaktif"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setShowAddModal(true),
+									className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 whitespace-nowrap",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserPlus, { className: "h-3.5 w-3.5" }), "Tambah Pelanggan"]
+								})
+							]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -5784,12 +5922,15 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 									className: "min-h-[42px] rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap",
 									children: "Cari"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => loadCustomers(true),
-									className: "inline-flex min-h-[42px] items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-slate-700 hover:bg-slate-50",
+									className: "inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 shrink-0",
 									"aria-label": "Segarkan daftar pelanggan",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-4 w-4 ${loading ? "animate-spin" : ""}` })
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-4 w-4 ${loading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "hidden sm:inline",
+										children: "Reload"
+									})]
 								})
 							]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -6607,6 +6748,56 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 							onClick: handleConfirmDeleteCustomer,
 							className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), deletingCustomer ? "Menghapus..." : "Ya, Hapus Permanen"]
+						})]
+					})]
+				})
+			}),
+			showPruneModal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "h-5 w-5" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex-1",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "text-base font-bold text-slate-900",
+									children: "Hapus Pelanggan Nonaktif (>30 Hari)?"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "mt-1 text-xs leading-relaxed text-slate-600",
+									children: [
+										"Sistem akan memindai database dan menghapus otomatis semua pelanggan yang sudah terdaftar lebih dari ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "30 hari" }),
+										", tidak memiliki transaksi atau penggunaan koin, serta ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "tidak terhubung ke paket Unlimited" }),
+										" dalam 30 hari terakhir."
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-800",
+									children: "Seluruh data di database untuk pelanggan tersebut (profil pelanggan, saldo coin, riwayat order, dan log mutasi) ikut terhapus permanen."
+								})
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-5 flex items-center justify-end gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							disabled: pruningInactive,
+							onClick: () => setShowPruneModal(false),
+							className: "min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50",
+							children: "Batal"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							disabled: pruningInactive,
+							onClick: handleConfirmPruneInactive,
+							className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), pruningInactive ? "Memproses..." : "Hapus Pelanggan >30 Hari"]
 						})]
 					})]
 				})
@@ -7733,7 +7924,14 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 	const [newPassword, setNewPassword] = (0, import_react.useState)("");
 	const [savingCreds, setSavingCreds] = (0, import_react.useState)(false);
 	const [editingPkg, setEditingPkg] = (0, import_react.useState)(null);
+	const [serviceFeeInput, setServiceFeeInput] = (0, import_react.useState)("");
+	const [taxInput, setTaxInput] = (0, import_react.useState)("");
+	const [discountInput, setDiscountInput] = (0, import_react.useState)("");
 	const [pkgQrNote, setPkgQrNote] = (0, import_react.useState)("");
+	const [pkgPosterNote, setPkgPosterNote] = (0, import_react.useState)("");
+	const [pkgPosterMeta, setPkgPosterMeta] = (0, import_react.useState)(null);
+	const [promoIntervalInput, setPromoIntervalInput] = (0, import_react.useState)("");
+	const [promoIntervalUnit, setPromoIntervalUnit] = (0, import_react.useState)("MINUTES");
 	const [savingPkg, setSavingPkg] = (0, import_react.useState)(false);
 	const [popupOrder, setPopupOrder] = (0, import_react.useState)(null);
 	const [notifPerm, setNotifPerm] = (0, import_react.useState)(getNotificationPermissionState);
@@ -8127,6 +8325,84 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 			});
 		}
 	};
+	const handlePackagePosterUpload = async (e) => {
+		const file = e.target.files?.[0];
+		if (!file || !editingPkg) return;
+		setFeedback(null);
+		try {
+			const { dataUrl, sizeKb, width, height } = await compressPromoPosterToDataUrl(file);
+			setEditingPkg({
+				...editingPkg,
+				promo_active: true,
+				promo_poster_url: dataUrl
+			});
+			setPkgPosterMeta({
+				width,
+				height,
+				sizeKb
+			});
+			setPkgPosterNote(`Poster promosi siap (${width} × ${height} px · ${sizeKb} KB, tampil berjalan di header Client).`);
+		} catch (err) {
+			setFeedback({
+				type: "error",
+				text: err instanceof Error ? err.message : "Gagal memproses gambar poster promosi."
+			});
+		}
+	};
+	const syncPromoIntervalFromMinutes = (minutes) => {
+		const m = Math.max(Math.trunc(Number(minutes) || 0), 0);
+		if (m <= 0) {
+			setPromoIntervalInput("");
+			setPromoIntervalUnit("MINUTES");
+		} else if (m >= 60 && m % 60 === 0) {
+			setPromoIntervalInput(String(m / 60));
+			setPromoIntervalUnit("HOURS");
+		} else {
+			setPromoIntervalInput(String(m));
+			setPromoIntervalUnit("MINUTES");
+		}
+	};
+	const handleQuickTogglePromo = async (pkg) => {
+		if (savingPkg) return;
+		const nextPromoActive = !pkg.promo_active;
+		if (nextPromoActive && !pkg.promo_poster_url) {
+			setPkgQrNote("");
+			setPkgPosterMeta(null);
+			setServiceFeeInput(pkg.service_fee_percent ? String(pkg.service_fee_percent) : "");
+			setTaxInput(pkg.tax_percent ? String(pkg.tax_percent) : "");
+			setDiscountInput(pkg.discount_percent ? String(pkg.discount_percent) : "");
+			syncPromoIntervalFromMinutes(pkg.promo_interval_minutes);
+			setPkgPosterNote("Unggah gambar poster promosi terlebih dahulu agar Post Promosi bisa berjalan di header Client.");
+			setEditingPkg({
+				...pkg,
+				service_fee_percent: pkg.service_fee_percent ?? 0,
+				tax_percent: pkg.tax_percent ?? 0,
+				discount_percent: pkg.discount_percent ?? 0,
+				promo_active: true,
+				promo_poster_url: pkg.promo_poster_url || "",
+				promo_interval_minutes: pkg.promo_interval_minutes ?? 0,
+				qr_code_url: pkg.qr_code_url || ""
+			});
+			return;
+		}
+		setSavingPkg(true);
+		setFeedback(null);
+		try {
+			await adminManagePackage(session.token, {
+				...pkg,
+				promo_active: nextPromoActive
+			});
+			setFeedback({
+				type: "success",
+				text: nextPromoActive ? `Post promosi "${pkg.name}" diaktifkan dan tampil di header Client.` : `Post promosi "${pkg.name}" dinonaktifkan dari header Client.`
+			});
+			await loadData(statusFilter, true);
+		} catch (err) {
+			handleAuthError(err);
+		} finally {
+			setSavingPkg(false);
+		}
+	};
 	const handleSaveSettings = async (e) => {
 		e.preventDefault();
 		if (!settingsForm || savingSettings) return;
@@ -8172,10 +8448,17 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 		try {
 			await adminManagePackage(session.token, editingPkg);
 			setEditingPkg(null);
+			setServiceFeeInput("");
+			setTaxInput("");
+			setDiscountInput("");
+			setPromoIntervalInput("");
+			setPromoIntervalUnit("MINUTES");
 			setPkgQrNote("");
+			setPkgPosterNote("");
+			setPkgPosterMeta(null);
 			setFeedback({
 				type: "success",
-				text: "Paket coin & QR Code pembayaran disimpan dan otomatis disinkronkan ke cloud Client."
+				text: "Paket coin, tarif %, QR Code, & status post promosi disimpan dan otomatis disinkronkan ke Client."
 			});
 			await loadData(statusFilter, true);
 		} catch (err) {
@@ -8186,6 +8469,13 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 	};
 	const openNewPackage = () => {
 		setPkgQrNote("");
+		setPkgPosterNote("");
+		setPkgPosterMeta(null);
+		setServiceFeeInput("");
+		setTaxInput("");
+		setDiscountInput("");
+		setPromoIntervalInput("");
+		setPromoIntervalUnit("MINUTES");
 		setEditingPkg({
 			id: `pkg-${Date.now()}`,
 			name: "",
@@ -8193,6 +8483,12 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 			coin_amount: 500,
 			duration_months: 0,
 			price_idr: 4e4,
+			service_fee_percent: 0,
+			tax_percent: 0,
+			discount_percent: 0,
+			promo_active: false,
+			promo_poster_url: "",
+			promo_interval_minutes: 0,
 			description: "",
 			qr_code_url: "",
 			is_active: true,
@@ -8615,8 +8911,74 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 										}),
 										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono"
 									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "mb-1 block text-xs font-semibold text-slate-700",
+										children: "Layanan (% Harga)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 0,
+										max: 100,
+										step: "0.1",
+										placeholder: "Kosong = 0%",
+										disabled: editingPkg.package_type === "NEGO",
+										value: serviceFeeInput,
+										onChange: (e) => {
+											const raw = e.target.value;
+											setServiceFeeInput(raw);
+											const parsed = raw.trim() === "" ? 0 : Math.min(Math.max(Number(raw) || 0, 0), 100);
+											setEditingPkg({
+												...editingPkg,
+												service_fee_percent: parsed
+											});
+										},
+										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono placeholder:text-slate-400 disabled:bg-slate-100"
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "mb-1 block text-xs font-semibold text-slate-700",
+										children: "Pajak (% Harga)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 0,
+										max: 100,
+										step: "0.1",
+										placeholder: "Kosong = 0%",
+										disabled: editingPkg.package_type === "NEGO",
+										value: taxInput,
+										onChange: (e) => {
+											const raw = e.target.value;
+											setTaxInput(raw);
+											const parsed = raw.trim() === "" ? 0 : Math.min(Math.max(Number(raw) || 0, 0), 100);
+											setEditingPkg({
+												...editingPkg,
+												tax_percent: parsed
+											});
+										},
+										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono placeholder:text-slate-400 disabled:bg-slate-100"
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "mb-1 block text-xs font-semibold text-slate-700",
+										children: "Diskon (% Harga)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 0,
+										max: 100,
+										step: "0.1",
+										placeholder: "Kosong = 0%",
+										disabled: editingPkg.package_type === "NEGO",
+										value: discountInput,
+										onChange: (e) => {
+											const raw = e.target.value;
+											setDiscountInput(raw);
+											const parsed = raw.trim() === "" ? 0 : Math.min(Math.max(Number(raw) || 0, 0), 100);
+											setEditingPkg({
+												...editingPkg,
+												discount_percent: parsed
+											});
+										},
+										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono placeholder:text-slate-400 disabled:bg-slate-100"
+									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex items-end pb-2",
+										className: "flex items-end pb-2 sm:col-span-2 lg:col-span-3",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 											className: "flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-800",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -8632,6 +8994,57 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 									})
 								]
 							}),
+							editingPkg.package_type !== "NEGO" && (() => {
+								const pricing = computePackagePricing(editingPkg);
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-xl border border-blue-200 bg-white p-3.5 text-xs",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-semibold text-slate-700",
+											children: "Ringkasan Kalkulasi Harga Paket"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "font-mono text-base font-extrabold text-blue-700",
+											children: ["Total Akhir: ", formatIDR(pricing.finalPrice)]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-2 grid grid-cols-2 gap-2 text-[11px] text-slate-600 sm:grid-cols-4",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["Harga Dasar: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+												className: "font-mono text-slate-900",
+												children: formatIDR(pricing.basePrice)
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+												"Diskon (",
+												pricing.discountPercent,
+												"%): ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+													className: "font-mono text-emerald-700",
+													children: ["-", formatIDR(pricing.discountAmount)]
+												})
+											] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+												"Layanan (",
+												pricing.serviceFeePercent,
+												"%): ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+													className: "font-mono text-slate-900",
+													children: ["+", formatIDR(pricing.serviceFeeAmount)]
+												})
+											] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+												"Pajak (",
+												pricing.taxPercent,
+												"%): ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+													className: "font-mono text-slate-900",
+													children: ["+", formatIDR(pricing.taxAmount)]
+												})
+											] })
+										]
+									})]
+								});
+							})(),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 								className: "mb-1 block text-xs font-semibold text-slate-700",
 								children: "Deskripsi"
@@ -8646,14 +9059,183 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "rounded-xl border border-slate-200 bg-white p-4 space-y-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs font-bold text-slate-900",
+										children: "Post Promosi Header Client (Poster Berjalan Kanan ke Kiri)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs text-slate-500",
+										children: "Jika diaktifkan, poster promosi akan tampil berjalan dari kanan ke kiri di header notifikasi Client dan mengarah ke pembelian paket ini saat diklik."
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setEditingPkg({
+											...editingPkg,
+											promo_active: !editingPkg.promo_active
+										}),
+										className: `inline-flex min-h-[40px] items-center justify-center rounded-xl px-4 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${editingPkg.promo_active ? "bg-emerald-600 text-white hover:bg-emerald-700" : "border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
+										children: editingPkg.promo_active ? "Post Promosi: AKTIF" : "Post Promosi: TIDAK AKTIF"
+									})]
+								}), editingPkg.promo_active && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs font-bold text-emerald-950",
+												children: "Upload Poster Promosi"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-[11px] text-emerald-800",
+												children: [
+													"Ukuran disarankan: ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "1200 × 300 px" }),
+													" (rasio banner horizontal 4:1), format PNG/JPG/WebP, dikompresi otomatis maks sisi 1080 px & 380 KB."
+												]
+											})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+												className: "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "h-3.5 w-3.5" }),
+													"Unggah Poster Promosi",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+														type: "file",
+														accept: "image/*",
+														onChange: handlePackagePosterUpload,
+														className: "hidden"
+													})
+												]
+											})]
+										}),
+										pkgPosterNote && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs font-medium text-emerald-800",
+											children: pkgPosterNote
+										}),
+										editingPkg.promo_poster_url ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-4",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+												src: editingPkg.promo_poster_url,
+												alt: `Poster Promosi ${editingPkg.name}`,
+												referrerPolicy: "no-referrer",
+												onLoad: (e) => {
+													const w = e.currentTarget.naturalWidth;
+													const h = e.currentTarget.naturalHeight;
+													const url = editingPkg.promo_poster_url || "";
+													const approxKb = url.startsWith("data:") ? Math.round(url.length * 3 / 4 / 1024) : 0;
+													if (w > 0 && h > 0) setPkgPosterMeta((prev) => prev && prev.width === w && prev.height === h ? prev : {
+														width: w,
+														height: h,
+														sizeKb: approxKb || prev?.sizeKb || 0
+													});
+												},
+												className: "h-16 w-auto max-w-[260px] rounded-lg border border-emerald-200 bg-white object-cover shadow-xs"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "space-y-1",
+												children: [pkgPosterMeta && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+													className: "text-[11px] font-semibold text-emerald-900",
+													children: [
+														"Ukuran terpasang: ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+															className: "font-mono",
+															children: [
+																pkgPosterMeta.width,
+																" × ",
+																pkgPosterMeta.height,
+																" px"
+															]
+														}),
+														pkgPosterMeta.sizeKb > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+															className: "font-mono",
+															children: [
+																" · ",
+																pkgPosterMeta.sizeKb,
+																" KB"
+															]
+														}) : null
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => {
+														setEditingPkg({
+															...editingPkg,
+															promo_poster_url: ""
+														});
+														setPkgPosterNote("");
+														setPkgPosterMeta(null);
+													},
+													className: "text-xs font-semibold text-red-700 hover:underline",
+													children: "Hapus Poster Promosi"
+												})]
+											})]
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[11px] font-medium text-amber-800",
+											children: "Belum ada poster diunggah — unggah gambar poster agar tampil di header Client."
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "border-t border-emerald-200 pt-3",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+													className: "mb-1 block text-xs font-bold text-emerald-950",
+													children: "Jadwal Kemunculan Promosi (Setiap Menit / Jam)"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex flex-wrap items-center gap-2",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+														type: "number",
+														min: 0,
+														max: 10080,
+														placeholder: "Kosong = Selalu tampil",
+														value: promoIntervalInput,
+														onChange: (e) => {
+															const raw = e.target.value;
+															setPromoIntervalInput(raw);
+															const num = raw.trim() === "" ? 0 : Math.max(Math.trunc(Number(raw) || 0), 0);
+															const mins = promoIntervalUnit === "HOURS" ? num * 60 : num;
+															setEditingPkg({
+																...editingPkg,
+																promo_interval_minutes: mins
+															});
+														},
+														className: "min-h-[38px] w-44 rounded-lg border border-emerald-300 bg-white px-3 text-xs font-mono text-slate-900 placeholder:text-slate-400"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+														value: promoIntervalUnit,
+														onChange: (e) => {
+															const nextUnit = e.target.value;
+															setPromoIntervalUnit(nextUnit);
+															const num = promoIntervalInput.trim() === "" ? 0 : Math.max(Math.trunc(Number(promoIntervalInput) || 0), 0);
+															const mins = nextUnit === "HOURS" ? num * 60 : num;
+															setEditingPkg({
+																...editingPkg,
+																promo_interval_minutes: mins
+															});
+														},
+														className: "min-h-[38px] rounded-lg border border-emerald-300 bg-white px-3 text-xs font-semibold text-slate-800",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+															value: "MINUTES",
+															children: "Menit Sekali"
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+															value: "HOURS",
+															children: "Jam Sekali"
+														})]
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "mt-1 text-[11px] text-emerald-800",
+													children: (editingPkg.promo_interval_minutes || 0) > 0 ? `Promosi akan otomatis muncul di header Client setiap ${promoIntervalUnit === "HOURS" ? `${Math.max(Math.trunc(Number(promoIntervalInput) || 0), 0)} jam sekali (${editingPkg.promo_interval_minutes} menit)` : `${editingPkg.promo_interval_minutes} menit sekali`} (tampil 30 detik setiap siklus).` : "Kosongkan atau isi 0 agar poster promosi selalu tampil terus-menerus di header Client."
+												})
+											]
+										})
+									]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-xl border border-slate-200 bg-white p-4 space-y-3",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 											className: "text-xs font-bold text-slate-900",
 											children: [
-												"QR Code Pembayaran Khusus Paket Ini (Nominal ",
-												formatIDR(editingPkg.price_idr),
+												"QR Code Pembayaran Khusus Paket Ini (Total Akhir ",
+												formatIDR(computePackagePricing(editingPkg).finalPrice),
 												")"
 											]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -8710,7 +9292,14 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 									type: "button",
 									onClick: () => {
 										setEditingPkg(null);
+										setServiceFeeInput("");
+										setTaxInput("");
+										setDiscountInput("");
+										setPromoIntervalInput("");
+										setPromoIntervalUnit("MINUTES");
 										setPkgQrNote("");
+										setPkgPosterNote("");
+										setPkgPosterMeta(null);
 									},
 									className: "min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700",
 									children: "Batal"
@@ -8720,58 +9309,122 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3",
-						children: (overview?.packages || []).map((pkg) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-										className: "text-sm font-bold text-slate-900",
-										children: pkg.name
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: `text-xs font-semibold ${pkg.is_active ? "text-emerald-700" : "text-slate-400"}`,
-										children: pkg.is_active ? "Aktif" : "Nonaktif"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mt-2 font-mono text-lg font-bold text-blue-700",
-									children: pkg.package_type === "NEGO" ? "Nego via WA Admin" : formatIDR(pkg.price_idr)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mt-1 text-xs text-slate-600",
-									children: pkg.description
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "mt-3 flex items-center gap-2 text-xs",
-									children: pkg.qr_code_url ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-800",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-											src: pkg.qr_code_url,
-											alt: `QR ${pkg.name}`,
-											referrerPolicy: "no-referrer",
-											className: "h-7 w-7 rounded bg-white object-contain"
+						children: (overview?.packages || []).map((pkg) => {
+							const pricing = computePackagePricing(pkg);
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											className: "text-sm font-bold text-slate-900",
+											children: pkg.name
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-semibold",
-											children: "QR Khusus Paket Terpasang"
+											className: `text-xs font-semibold ${pkg.is_active ? "text-emerald-700" : "text-slate-400"}`,
+											children: pkg.is_active ? "Aktif" : "Nonaktif"
 										})]
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-1.5 text-slate-500",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pkg.package_type === "NEGO" ? "Nego WhatsApp" : "Pakai QR Global / Rekening" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "mt-2",
+										children: pkg.package_type === "NEGO" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "font-mono text-lg font-bold text-blue-700",
+											children: "Nego via WA Admin"
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+											pricing.hasAdjustments && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "font-mono text-xs text-slate-400 line-through",
+												children: formatIDR(pricing.basePrice)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "font-mono text-lg font-bold text-blue-700",
+												children: formatIDR(pricing.finalPrice)
+											}),
+											pricing.hasAdjustments && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "mt-0.5 text-[11px] font-medium text-slate-500",
+												children: [
+													pricing.discountPercent > 0 ? `Diskon ${pricing.discountPercent}%` : "",
+													pricing.discountPercent > 0 && (pricing.serviceFeePercent > 0 || pricing.taxPercent > 0) ? " · " : "",
+													pricing.serviceFeePercent > 0 ? `Layanan +${pricing.serviceFeePercent}%` : "",
+													pricing.serviceFeePercent > 0 && pricing.taxPercent > 0 ? " · " : "",
+													pricing.taxPercent > 0 ? `Pajak +${pricing.taxPercent}%` : ""
+												]
+											})
+										] })
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-xs text-slate-600",
+										children: pkg.description
+									}),
+									pkg.promo_active && pkg.promo_poster_url && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-3 overflow-hidden rounded-lg border border-emerald-200 bg-emerald-50/70 p-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "mb-1 flex items-center justify-between gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[10.5px] font-bold text-emerald-800",
+												children: "Poster Promosi Aktif di Header Client"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[10px] font-semibold text-emerald-700",
+												children: (pkg.promo_interval_minutes || 0) > 0 ? (pkg.promo_interval_minutes || 0) >= 60 && (pkg.promo_interval_minutes || 0) % 60 === 0 ? `Tiap ${(pkg.promo_interval_minutes || 0) / 60} jam` : `Tiap ${pkg.promo_interval_minutes} menit` : "Selalu tampil"
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											src: pkg.promo_poster_url,
+											alt: `Poster ${pkg.name}`,
+											referrerPolicy: "no-referrer",
+											className: "h-12 w-full rounded object-cover"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "mt-3 flex items-center gap-2 text-xs",
+										children: pkg.qr_code_url ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+												src: pkg.qr_code_url,
+												alt: `QR ${pkg.name}`,
+												referrerPolicy: "no-referrer",
+												className: "h-7 w-7 rounded bg-white object-contain"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-semibold",
+												children: "QR Khusus Paket Terpasang"
+											})]
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-1.5 text-slate-500",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pkg.package_type === "NEGO" ? "Nego WhatsApp" : "Pakai QR Global / Rekening" })]
+										})
 									})
-								})
-							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => {
-									setPkgQrNote("");
-									setEditingPkg({
-										...pkg,
-										qr_code_url: pkg.qr_code_url || ""
-									});
-								},
-								className: "mt-4 min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50",
-								children: "Edit Paket & Unggah QR"
-							})]
-						}, pkg.id))
+								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-4 flex flex-col gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: savingPkg,
+										onClick: () => handleQuickTogglePromo(pkg),
+										className: `min-h-[38px] w-full rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${pkg.promo_active ? "border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"}`,
+										children: pkg.promo_active ? "Post Promosi: Aktif (Klik Nonaktifkan)" : "Post Promosi: Nonaktif (Klik Aktifkan)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => {
+											setPkgQrNote("");
+											setPkgPosterNote("");
+											setPkgPosterMeta(null);
+											setServiceFeeInput(pkg.service_fee_percent ? String(pkg.service_fee_percent) : "");
+											setTaxInput(pkg.tax_percent ? String(pkg.tax_percent) : "");
+											setDiscountInput(pkg.discount_percent ? String(pkg.discount_percent) : "");
+											syncPromoIntervalFromMinutes(pkg.promo_interval_minutes);
+											setEditingPkg({
+												...pkg,
+												service_fee_percent: pkg.service_fee_percent ?? 0,
+												tax_percent: pkg.tax_percent ?? 0,
+												discount_percent: pkg.discount_percent ?? 0,
+												promo_active: Boolean(pkg.promo_active),
+												promo_poster_url: pkg.promo_poster_url || "",
+												promo_interval_minutes: pkg.promo_interval_minutes ?? 0,
+												qr_code_url: pkg.qr_code_url || ""
+											});
+										},
+										className: "min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50",
+										children: "Edit Paket, Tarif % & Poster"
+									})]
+								})]
+							}, pkg.id);
+						})
 					})
 				]
 			}),
@@ -9261,6 +9914,133 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 				})
 			}) })
 		]
+	});
+};
+// src/components/ClientPromoBanner.tsx
+var PROMO_LAST_SHOWN_PREFIX = "mahika_promo_last_shown_";
+var TIMED_PROMO_WINDOW_MS = 3e4;
+function readLastShownMs(pkgId) {
+	try {
+		return Number(localStorage.getItem(`${PROMO_LAST_SHOWN_PREFIX}${pkgId}`) || "0") || 0;
+	} catch {
+		return 0;
+	}
+}
+function writeLastShownMs(pkgId, ms) {
+	try {
+		localStorage.setItem(`${PROMO_LAST_SHOWN_PREFIX}${pkgId}`, String(ms));
+	} catch {}
+}
+var ClientPromoBanner = ({ onSelectPromoPackage }) => {
+	const [promoPackages, setPromoPackages] = (0, import_react.useState)(() => {
+		const snap = readClientCloudSnapshot();
+		return (Array.isArray(snap?.packages) ? snap.packages : []).filter((p) => p.is_active && Boolean(p.promo_active) && Boolean(p.promo_poster_url));
+	});
+	const visibleUntilRef = (0, import_react.useRef)({});
+	const [tick, setTick] = (0, import_react.useState)(0);
+	const evaluateSchedule = (0, import_react.useCallback)((packages) => {
+		const now = Date.now();
+		let changed = false;
+		for (const pkg of packages) {
+			const intervalMins = Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0);
+			if (intervalMins <= 0) continue;
+			const until = visibleUntilRef.current[pkg.id] || 0;
+			if (until > now) continue;
+			if (until > 0 && until <= now) {
+				visibleUntilRef.current[pkg.id] = 0;
+				changed = true;
+			}
+			const lastShown = readLastShownMs(pkg.id);
+			const intervalMs = intervalMins * 6e4;
+			if (!lastShown || now - lastShown >= intervalMs) {
+				visibleUntilRef.current[pkg.id] = now + TIMED_PROMO_WINDOW_MS;
+				writeLastShownMs(pkg.id, now);
+				changed = true;
+			}
+		}
+		if (changed) setTick((t) => t + 1);
+	}, []);
+	const loadPromoPackages = (0, import_react.useCallback)(async (forceRefresh = false) => {
+		try {
+			const pkgs = await fetchActivePackages(forceRefresh);
+			const list = (Array.isArray(pkgs) ? pkgs : []).filter((p) => p.is_active && Boolean(p.promo_active) && Boolean(p.promo_poster_url));
+			setPromoPackages(list);
+			evaluateSchedule(list);
+		} catch {
+			const snap = readClientCloudSnapshot();
+			if (snap && Array.isArray(snap.packages)) {
+				const list = snap.packages.filter((p) => p.is_active && Boolean(p.promo_active) && Boolean(p.promo_poster_url));
+				setPromoPackages(list);
+				evaluateSchedule(list);
+			}
+		}
+	}, [evaluateSchedule]);
+	(0, import_react.useEffect)(() => {
+		loadPromoPackages(false);
+		const unsub = subscribeClientCloudSync((payload) => {
+			if (payload.event === "CONFIG_UPDATED") visibleUntilRef.current = {};
+			loadPromoPackages(payload.event === "CONFIG_UPDATED");
+		});
+		return () => {
+			unsub();
+		};
+	}, [loadPromoPackages]);
+	(0, import_react.useEffect)(() => {
+		evaluateSchedule(promoPackages);
+		const timer = window.setInterval(() => {
+			evaluateSchedule(promoPackages);
+			setTick((t) => t + 1);
+		}, 5e3);
+		return () => window.clearInterval(timer);
+	}, [promoPackages, evaluateSchedule]);
+	const visiblePackages = (0, import_react.useMemo)(() => {
+		const now = Date.now();
+		return promoPackages.filter((pkg) => {
+			if (Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0) <= 0) return true;
+			return (visibleUntilRef.current[pkg.id] || 0) > now;
+		});
+	}, [promoPackages, tick]);
+	const hasOnlyTimedPromos = (0, import_react.useMemo)(() => visiblePackages.length > 0 && visiblePackages.every((p) => Math.max(Math.trunc(Number(p.promo_interval_minutes) || 0), 0) > 0), [visiblePackages]);
+	const handleDismissTimedPromos = () => {
+		const now = Date.now();
+		for (const pkg of visiblePackages) if (Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0) > 0) {
+			visibleUntilRef.current[pkg.id] = 0;
+			writeLastShownMs(pkg.id, now);
+		}
+		setTick((t) => t + 1);
+	};
+	if (visiblePackages.length === 0) return null;
+	const baseSequence = [];
+	const minItems = 6;
+	while (baseSequence.length < minItems) baseSequence.push(...visiblePackages);
+	const marqueeItems = [...baseSequence, ...baseSequence];
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		role: "region",
+		"aria-label": "Notifikasi Poster Promosi Paket",
+		className: "promo-marquee-container relative w-full overflow-hidden border-t border-slate-200 bg-slate-900 py-1.5",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "promo-marquee-track items-center gap-3 px-2",
+			children: marqueeItems.map((pkg, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				onClick: () => onSelectPromoPackage(pkg),
+				title: `Klik untuk beli ${pkg.name}`,
+				"aria-label": `Promosi ${pkg.name} - Klik untuk menuju pembelian paket`,
+				className: "group relative shrink-0 overflow-hidden rounded-lg ring-1 ring-white/20 transition-transform hover:scale-[1.03] focus:outline-none focus:ring-2 focus:ring-blue-400",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+					src: pkg.promo_poster_url,
+					alt: `Poster Promosi ${pkg.name}`,
+					referrerPolicy: "no-referrer",
+					className: "block h-11 w-auto max-w-[240px] object-cover sm:h-12 sm:max-w-[280px]"
+				})
+			}, `${pkg.id}-${idx}`))
+		}), hasOnlyTimedPromos && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			onClick: handleDismissTimedPromos,
+			"aria-label": "Tutup sementara banner promosi",
+			title: "Tutup sementara hingga jadwal berikutnya",
+			className: "absolute right-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/80 text-white/90 ring-1 ring-white/25 hover:bg-slate-800",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
+		})]
 	});
 };
 // src/components/ErrorBoundary.tsx
@@ -10275,9 +11055,9 @@ var SupabaseConnectView = ({ onContinueToLogin, disconnectNotice = null, continu
 	});
 };
 // src/App.tsx
-var ClientDashboardView = (0, import_react.lazy)(() => __vitePreload(() => import("./Z8Y6mche.js").then((m) => ({ default: m.ClientDashboardView })), __vite__mapDeps([0,1,2,3,4])));
-var PusatCoinView = (0, import_react.lazy)(() => __vitePreload(() => import("./74wXHm8v.js").then((m) => ({ default: m.PusatCoinView })), __vite__mapDeps([5,1,2,3,4])));
-var DocumentationView = (0, import_react.lazy)(() => __vitePreload(() => import("./Bcuv9sYy.js").then((m) => ({ default: m.DocumentationView })), __vite__mapDeps([6,1,2])));
+var ClientDashboardView = (0, import_react.lazy)(() => __vitePreload(() => import("./DCX3zZ8v.js").then((m) => ({ default: m.ClientDashboardView })), __vite__mapDeps([0,1,2,3,4])));
+var PusatCoinView = (0, import_react.lazy)(() => __vitePreload(() => import("./QOU9Wz8X.js").then((m) => ({ default: m.PusatCoinView })), __vite__mapDeps([5,1,2,3,4])));
+var DocumentationView = (0, import_react.lazy)(() => __vitePreload(() => import("./BzWnIOcj.js").then((m) => ({ default: m.DocumentationView })), __vite__mapDeps([6,1,2])));
 var ADMIN_SESSION_STORAGE_KEY = "cs_admin_session_v1";
 var ACTIVE_ROUTE_STORAGE_KEY = "cs_active_route_v1";
 var ACTIVE_ADMIN_TAB_STORAGE_KEY = "cs_active_admin_tab_v1";
@@ -10334,6 +11114,8 @@ function App() {
 	const [dbDisconnectNotice, setDbDisconnectNotice] = (0, import_react.useState)(null);
 	const [pendingOrderCount, setPendingOrderCount] = (0, import_react.useState)(0);
 	const [activeWa, setActiveWa] = (0, import_react.useState)("");
+	const [highlightedPkgId, setHighlightedPkgId] = (0, import_react.useState)(null);
+	const [promoClickSeq, setPromoClickSeq] = (0, import_react.useState)(0);
 	const [desktopSidebarOpen, setDesktopSidebarOpen] = (0, import_react.useState)(true);
 	const [mobileDrawerOpen, setMobileDrawerOpen] = (0, import_react.useState)(false);
 	const [isOnline, setIsOnline] = (0, import_react.useState)(typeof navigator !== "undefined" ? navigator.onLine : true);
@@ -10639,9 +11421,9 @@ function App() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorBoundary, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "min-h-screen bg-slate-50 text-slate-900 flex flex-col",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
 				className: "sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex h-14 items-center justify-between gap-4 px-4 sm:px-6",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center gap-3 min-w-0",
@@ -10725,7 +11507,11 @@ function App() {
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-4 w-4" })
 						})] })]
 					})]
-				})
+				}), adminSession && !forceSupabaseConnect && (route === "client" || route === "pusat-coin") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClientPromoBanner, { onSelectPromoPackage: (pkg) => {
+					setHighlightedPkgId(pkg.id);
+					setPromoClickSeq((n) => n + 1);
+					navigateTo("pusat-coin");
+				} })]
 			}),
 			!isOnline && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				role: "alert",
@@ -10857,7 +11643,9 @@ function App() {
 											route === "pusat-coin" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PusatCoinView, {
 												activeWa,
 												onChangeActiveWa: handleChangeActiveWa,
-												onBackToDashboard: () => navigateTo("client")
+												onBackToDashboard: () => navigateTo("client"),
+												highlightedPkgId,
+												promoClickSeq
 											}),
 											route === "docs" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DocumentationView, {})
 										]
@@ -10873,4 +11661,4 @@ function App() {
 }
 // src/main.tsx
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));
-export { ExternalLink as A, ShoppingBag as C, Lock as D, MessageCircle as E, CircleCheck as F, Check as I, BookOpen as L, Database as M, Copy as N, Layers as O, Coins as P, ArrowRight as R, Smartphone as S, QrCode as T, AnimatePresence as _, normalizeWhatsApp as a, TriangleAlert as b, createClientOrder as c, getClientStatus as d, readClientCloudSnapshot as f, schema_default as g, subscribeSupabaseConfigChange as h, formatWhatsAppDisplay as i, Download as j, Infinity$1 as k, fetchActivePackages as l, isSupabaseReady as m, formatIDR as n, openExternalWhatsApp as o, subscribeClientCloudSync as p, formatJakartaDateTime as r, consumeClientCoins as s, buildWhatsAppLink as t, getClientLogs as u, WebPlugin as v, RefreshCw as w, Sparkles as x, X as y, createLucideIcon as z };
+export { Infinity$1 as A, createLucideIcon as B, Smartphone as C, MessageCircle as D, QrCode as E, Coins as F, CircleCheck as I, Check as L, Download as M, Database as N, Lock as O, Copy as P, BookOpen as R, Sparkles as S, RefreshCw as T, schema_default as _, formatWhatsAppDisplay as a, X as b, consumeClientCoins as c, getClientLogs as d, getClientStatus as f, subscribeSupabaseConfigChange as g, isSupabaseReady as h, formatJakartaDateTime as i, ExternalLink as j, Layers as k, createClientOrder as l, subscribeClientCloudSync as m, buildWhatsAppLink as n, normalizeWhatsApp as o, readClientCloudSnapshot as p, formatIDR as r, openExternalWhatsApp as s, computePackagePricing as t, fetchActivePackages as u, AnimatePresence as v, ShoppingBag as w, TriangleAlert as x, WebPlugin as y, ArrowRight as z };

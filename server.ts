@@ -183,14 +183,57 @@ const serverSettings = {
   updated_at: new Date().toISOString(),
 };
 
-const coinPackages = [
+interface PackageRecord {
+  id: string;
+  name: string;
+  package_type: 'COIN' | 'UNLIMITED' | 'NEGO';
+  coin_amount: number;
+  duration_months: number;
+  price_idr: number;
+  service_fee_percent: number;
+  tax_percent: number;
+  discount_percent: number;
+  promo_active: boolean;
+  promo_poster_url: string;
+  promo_interval_minutes: number;
+  description: string;
+  qr_code_url: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+function computePackageFinalPrice(pkg: {
+  package_type: 'COIN' | 'UNLIMITED' | 'NEGO';
+  price_idr: number;
+  service_fee_percent?: number;
+  tax_percent?: number;
+  discount_percent?: number;
+}): number {
+  if (pkg.package_type === 'NEGO') return 0;
+  const base = Math.max(Number(pkg.price_idr) || 0, 0);
+  const discPct = Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 100);
+  const servPct = Math.min(Math.max(Number(pkg.service_fee_percent) || 0, 0), 100);
+  const taxPct = Math.min(Math.max(Number(pkg.tax_percent) || 0, 0), 100);
+  const discAmt = Math.round((base * discPct) / 100);
+  const servAmt = Math.round((base * servPct) / 100);
+  const taxAmt = Math.round((base * taxPct) / 100);
+  return Math.max(0, base - discAmt + servAmt + taxAmt);
+}
+
+const coinPackages: PackageRecord[] = [
   {
     id: 'pkg-300',
     name: 'Paket 300 Coin',
-    package_type: 'COIN' as const,
+    package_type: 'COIN',
     coin_amount: 300,
     duration_months: 0,
     price_idr: 30000,
+    service_fee_percent: 0,
+    tax_percent: 0,
+    discount_percent: 0,
+    promo_active: false,
+    promo_poster_url: '',
+    promo_interval_minutes: 0,
     description: '300 Coin Reguler aktif bulanan tanpa masa hangus',
     qr_code_url: '',
     is_active: true,
@@ -199,10 +242,16 @@ const coinPackages = [
   {
     id: 'pkg-600',
     name: 'Paket 600 Coin',
-    package_type: 'COIN' as const,
+    package_type: 'COIN',
     coin_amount: 600,
     duration_months: 0,
     price_idr: 50000,
+    service_fee_percent: 0,
+    tax_percent: 0,
+    discount_percent: 0,
+    promo_active: false,
+    promo_poster_url: '',
+    promo_interval_minutes: 0,
     description: '600 Coin Reguler hemat untuk operasional rutin',
     qr_code_url: '',
     is_active: true,
@@ -211,10 +260,16 @@ const coinPackages = [
   {
     id: 'pkg-1200',
     name: 'Paket 1.200 Coin',
-    package_type: 'COIN' as const,
+    package_type: 'COIN',
     coin_amount: 1200,
     duration_months: 0,
     price_idr: 100000,
+    service_fee_percent: 0,
+    tax_percent: 0,
+    discount_percent: 0,
+    promo_active: false,
+    promo_poster_url: '',
+    promo_interval_minutes: 0,
     description: '1.200 Coin Reguler kapasitas besar dan ekonomis',
     qr_code_url: '',
     is_active: true,
@@ -223,10 +278,16 @@ const coinPackages = [
   {
     id: 'pkg-unl-1m',
     name: 'Paket 1 Bulan Unlimited Coin',
-    package_type: 'UNLIMITED' as const,
+    package_type: 'UNLIMITED',
     coin_amount: 0,
     duration_months: 1,
     price_idr: 45000,
+    service_fee_percent: 0,
+    tax_percent: 0,
+    discount_percent: 0,
+    promo_active: false,
+    promo_poster_url: '',
+    promo_interval_minutes: 0,
     description: 'Transaksi & ekspor tanpa potong saldo selama 1 bulan',
     qr_code_url: '',
     is_active: true,
@@ -235,10 +296,16 @@ const coinPackages = [
   {
     id: 'pkg-unl-3m',
     name: 'Paket 3 Bulan Unlimited Coin',
-    package_type: 'UNLIMITED' as const,
+    package_type: 'UNLIMITED',
     coin_amount: 0,
     duration_months: 3,
     price_idr: 149000,
+    service_fee_percent: 0,
+    tax_percent: 0,
+    discount_percent: 0,
+    promo_active: false,
+    promo_poster_url: '',
+    promo_interval_minutes: 0,
     description: 'Transaksi & ekspor tanpa batas selama 3 bulan penuh',
     qr_code_url: '',
     is_active: true,
@@ -247,10 +314,16 @@ const coinPackages = [
   {
     id: 'pkg-unl-1y',
     name: 'Paket 1 Tahun Unlimited Coin',
-    package_type: 'NEGO' as const,
+    package_type: 'NEGO',
     coin_amount: 0,
     duration_months: 12,
     price_idr: 0,
+    service_fee_percent: 0,
+    tax_percent: 0,
+    discount_percent: 0,
+    promo_active: false,
+    promo_poster_url: '',
+    promo_interval_minutes: 0,
     description:
       'Nego langsung via WhatsApp Admin Server. Harga pasti lebih terjangkau dibanding langganan jangka pendek berulang.',
     qr_code_url: '',
@@ -931,6 +1004,7 @@ const ALLOWED_RPC_NAMES = new Set([
   'rpc_admin_get_customers',
   'rpc_admin_upsert_customer',
   'rpc_admin_delete_customer',
+  'rpc_admin_prune_inactive_customers',
   'rpc_admin_adjust_customer_coins',
   'rpc_admin_set_customer_unlimited',
   'rpc_admin_get_customer_detail',
@@ -1430,7 +1504,7 @@ async function startServer() {
       try {
         if (fnName === 'rpc_public_get_packages') {
           const pkgRes = await fetch(
-            `${activeSupabase.url}/rest/v1/coin_packages?select=id,name,package_type,coin_amount,duration_months,price_idr,description,qr_code_url,is_active,sort_order&is_active=eq.true&order=sort_order.asc`,
+            `${activeSupabase.url}/rest/v1/coin_packages?select=id,name,package_type,coin_amount,duration_months,price_idr,service_fee_percent,tax_percent,discount_percent,promo_active,promo_poster_url,promo_interval_minutes,description,qr_code_url,is_active,sort_order&is_active=eq.true&order=sort_order.asc`,
             {
               method: 'GET',
               headers: {
@@ -1733,6 +1807,7 @@ async function startServer() {
           const pkg = coinPackages.find((p) => p.id === body.p_package_id && p.is_active);
           if (!pkg) throw new Error('PACKAGE_NOT_FOUND: Paket tidak ditemukan atau nonaktif.');
 
+          const finalAmountIdr = computePackageFinalPrice(pkg);
           const effectiveQr = pkg.qr_code_url || serverSettings.qr_code_url;
           const { ymdCompact } = getJakartaParts();
           const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
@@ -1746,7 +1821,7 @@ async function startServer() {
             package_type: pkg.package_type,
             coin_amount: pkg.coin_amount,
             duration_months: pkg.duration_months,
-            amount_idr: pkg.price_idr,
+            amount_idr: finalAmountIdr,
             qr_code_url: effectiveQr,
             status: 'PENDING',
             expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
@@ -2114,17 +2189,27 @@ async function startServer() {
           verifyAdminBearer(req.headers.authorization);
           const id = String(body.p_id || '').trim() || `pkg-${Date.now()}`;
           const qrPkg = String(body.p_qr_code_url || '');
+          const posterPkg = String(body.p_promo_poster_url || '');
           if (qrPkg.length > 450000) {
             throw new Error('QR_IMAGE_TOO_LARGE: Maksimal ukuran QR Code paket 300 KB.');
           }
+          if (posterPkg.length > 600000) {
+            throw new Error('POSTER_IMAGE_TOO_LARGE: Maksimal ukuran Poster Promosi 400 KB.');
+          }
           const existing = coinPackages.find((p) => p.id === id);
-          const nextPkg = {
+          const nextPkg: PackageRecord = {
             id,
             name: String(body.p_name || '').trim(),
             package_type: body.p_package_type as 'COIN' | 'UNLIMITED' | 'NEGO',
             coin_amount: Math.max(Number(body.p_coin_amount) || 0, 0),
             duration_months: Math.max(Number(body.p_duration_months) || 0, 0),
             price_idr: Math.max(Number(body.p_price_idr) || 0, 0),
+            service_fee_percent: Math.min(Math.max(Number(body.p_service_fee_percent) || 0, 0), 100),
+            tax_percent: Math.min(Math.max(Number(body.p_tax_percent) || 0, 0), 100),
+            discount_percent: Math.min(Math.max(Number(body.p_discount_percent) || 0, 0), 100),
+            promo_active: Boolean(body.p_promo_active),
+            promo_poster_url: posterPkg,
+            promo_interval_minutes: Math.max(Math.trunc(Number(body.p_promo_interval_minutes) || 0), 0),
             description: String(body.p_description || ''),
             qr_code_url: qrPkg,
             is_active: Boolean(body.p_is_active),
@@ -2244,6 +2329,72 @@ async function startServer() {
             synced_at: new Date().toISOString(),
           });
           return res.json({ success: true, no_wa: wa });
+        }
+
+        case 'rpc_admin_prune_inactive_customers': {
+          verifyAdminBearer(req.headers.authorization);
+          const days = Math.max(Math.trunc(Number(body.p_inactive_days) || 30), 1);
+          const cutoffMs = Date.now() - days * 86400000;
+          const deletedWas: string[] = [];
+
+          for (const [wa, c] of clientsMap.entries()) {
+            const registeredAtMs = new Date(c.created_at || c.updated_at).getTime();
+            if (Number.isFinite(registeredAtMs) && registeredAtMs >= cutoffMs) continue;
+
+            if (c.unlimited_until) {
+              const unlimitedMs = new Date(c.unlimited_until).getTime();
+              if (Number.isFinite(unlimitedMs) && unlimitedMs >= cutoffMs) continue;
+            }
+
+            const hasRecentOrder = ordersList.some(
+              (o) => o.no_wa === wa && new Date(o.created_at).getTime() >= cutoffMs
+            );
+            if (hasRecentOrder) continue;
+
+            const hasRecentTxLog = logsList.some((l) => {
+              if (l.no_wa !== wa) return false;
+              const logMs = new Date(l.waktu).getTime();
+              if (!Number.isFinite(logMs) || logMs < cutoffMs) return false;
+              return (
+                l.tipe_mutasi === 'TRANSAKSI' ||
+                l.tipe_mutasi === 'EKSPOR' ||
+                l.tipe_mutasi === 'TOPUP_REGULER' ||
+                l.tipe_mutasi === 'AKTIVASI_UNLIMITED' ||
+                l.tipe_mutasi === 'ADMIN_AKTIF_UNLIMITED' ||
+                l.tipe_mutasi === 'PELUNASAN_CADANGAN' ||
+                l.tipe_mutasi.startsWith('UNLIMITED_') ||
+                l.tipe_mutasi.startsWith('MAINTENANCE_FREE_')
+              );
+            });
+            if (hasRecentTxLog) continue;
+
+            deletedWas.push(wa);
+          }
+
+          if (deletedWas.length > 0) {
+            const deletedSet = new Set(deletedWas);
+            for (const wa of deletedWas) {
+              clientsMap.delete(wa);
+            }
+            for (let i = ordersList.length - 1; i >= 0; i--) {
+              if (deletedSet.has(ordersList[i].no_wa)) ordersList.splice(i, 1);
+            }
+            for (let i = logsList.length - 1; i >= 0; i--) {
+              if (deletedSet.has(logsList[i].no_wa)) logsList.splice(i, 1);
+            }
+            emitClientSyncEvent({
+              reason: 'customers-pruned',
+              event: 'BALANCE_UPDATED',
+              synced_at: new Date().toISOString(),
+            });
+          }
+
+          return res.json({
+            success: true,
+            deleted_count: deletedWas.length,
+            deleted_was: deletedWas,
+            inactive_days: days,
+          });
         }
 
         case 'rpc_admin_adjust_customer_coins': {
