@@ -90,7 +90,8 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
         const msg = err instanceof Error ? err.message : 'Gagal memuat status client.';
         if (
           msg.includes('UNAUTHORIZED_CLIENT_BUILD') ||
-          msg.includes('CLIENT_BLOCKED')
+          msg.includes('CLIENT_BLOCKED') ||
+          msg.includes('DEVICE_LOCKED')
         ) {
           setSecurityError(msg);
           setStatusData(null);
@@ -206,7 +207,8 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
       const msg = err instanceof Error ? err.message : 'Aksi gagal diproses.';
       if (
         msg.includes('UNAUTHORIZED_CLIENT_BUILD') ||
-        msg.includes('CLIENT_BLOCKED')
+        msg.includes('CLIENT_BLOCKED') ||
+        msg.includes('DEVICE_LOCKED')
       ) {
         setSecurityError(msg);
       } else {

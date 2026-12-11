@@ -99,6 +99,7 @@ export function isDatabaseConnectionError(rawMessage: string): boolean {
     upper.includes('INSUFFICIENT_COINS') ||
     upper.includes('NEXT_DAY_STOPPED') ||
     upper.includes('CLIENT_BLOCKED') ||
+    upper.includes('DEVICE_LOCKED') ||
     upper.includes('INVALID_WA_NUMBER') ||
     upper.includes('INVALID_ADMIN_WA') ||
     upper.includes('INVALID_DELTA') ||

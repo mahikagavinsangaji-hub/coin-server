@@ -135,6 +135,8 @@ interface ClientRecord {
   server_purchase_units: number;
   is_blocked: boolean;
   block_reason: string;
+  active_device_id: string;
+  device_bound_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -359,6 +361,8 @@ let logSeq = 1;
     server_purchase_units: 96,
     is_blocked: false,
     block_reason: '',
+    active_device_id: '',
+    device_bound_at: null,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   });
@@ -383,6 +387,8 @@ let logSeq = 1;
     server_purchase_units: 42,
     is_blocked: false,
     block_reason: '',
+    active_device_id: '',
+    device_bound_at: null,
     created_at: new Date(Date.now() - 86400000).toISOString(),
     updated_at: new Date(Date.now() - 3600000).toISOString(),
   });
@@ -407,6 +413,8 @@ let logSeq = 1;
     server_purchase_units: 75,
     is_blocked: false,
     block_reason: '',
+    active_device_id: '',
+    device_bound_at: null,
     created_at: new Date(Date.now() - 45 * 86400000).toISOString(),
     updated_at: new Date(Date.now() - 2 * 3600000).toISOString(),
   });
@@ -431,6 +439,8 @@ let logSeq = 1;
     server_purchase_units: 31,
     is_blocked: false,
     block_reason: '',
+    active_device_id: '',
+    device_bound_at: null,
     created_at: new Date(Date.now() - 90 * 86400000).toISOString(),
     updated_at: new Date(Date.now() - 5 * 3600000).toISOString(),
   });
@@ -455,6 +465,8 @@ let logSeq = 1;
     server_purchase_units: 18,
     is_blocked: true,
     block_reason: 'Verifikasi ulang mutasi transfer',
+    active_device_id: '',
+    device_bound_at: null,
     created_at: new Date(Date.now() - 120 * 86400000).toISOString(),
     updated_at: new Date(Date.now() - 12 * 3600000).toISOString(),
   });
@@ -551,6 +563,10 @@ function expireStaleOrders(filterWa?: string) {
   }
 }
 
+function normalizeDeviceId(raw: unknown): string {
+  return String(raw || '').trim().slice(0, 120);
+}
+
 function checkClientIntegrity(noWa: string | null, appSig: string | undefined) {
   // Catatan: Ketika maintenance_mode aktif, transaksi client TIDAK diblokir melainkan dibebaskan (0 coin)
   if (serverSettings.block_unauthorized_client && (appSig || '') !== serverSettings.client_app_signature) {
@@ -566,6 +582,35 @@ function checkClientIntegrity(noWa: string | null, appSig: string | undefined) {
       );
     }
   }
+}
+
+function verifyClientDevice(noWa: string | null, rawDeviceId: unknown) {
+  if (!noWa) return;
+  const dev = normalizeDeviceId(rawDeviceId);
+  const c = clientsMap.get(noWa);
+  if (c && c.active_device_id && dev !== c.active_device_id) {
+    throw new Error(
+      'DEVICE_LOCKED: Nomor HP/WA ini sudah terdaftar dan terkunci pada perangkat lain. Hubungi Admin Server untuk reset perangkat.'
+    );
+  }
+}
+
+function bindClientDeviceIfEmpty(noWa: string | null, rawDeviceId: unknown): string {
+  if (!noWa) return '';
+  const dev = normalizeDeviceId(rawDeviceId);
+  const c = clientsMap.get(noWa);
+  if (!c) return '';
+  if (c.active_device_id && dev !== c.active_device_id) {
+    throw new Error(
+      'DEVICE_LOCKED: Nomor HP/WA ini sudah terdaftar dan terkunci pada perangkat lain. Hubungi Admin Server untuk reset perangkat.'
+    );
+  }
+  if (!c.active_device_id && dev) {
+    c.active_device_id = dev;
+    c.device_bound_at = new Date().toISOString();
+    c.updated_at = c.device_bound_at;
+  }
+  return c.active_device_id || '';
 }
 
 function refreshClientCycles(noWa: string): ClientRecord {
@@ -591,6 +636,8 @@ function refreshClientCycles(noWa: string): ClientRecord {
       server_purchase_units: 0,
       is_blocked: false,
       block_reason: '',
+      active_device_id: '',
+      device_bound_at: null,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -1647,8 +1694,10 @@ async function startServer() {
           const wa = normalizeWa(body.p_no_wa);
           if (!wa) throw new Error('INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08 (10-14 digit).');
           checkClientIntegrity(wa, body.p_app_signature);
+          verifyClientDevice(wa, body.p_device_id);
           expireStaleOrders(wa);
           const c = refreshClientCycles(wa);
+          const boundDeviceId = bindClientDeviceIfEmpty(wa, body.p_device_id);
           const { ymd, full } = getJakartaParts();
           const total = c.coin_free + c.coin_reguler + c.coin_cadangan;
           const isUnl = Boolean(c.unlimited_until && new Date(c.unlimited_until).getTime() > Date.now());
@@ -1677,6 +1726,8 @@ async function startServer() {
               server_purchase_units: c.server_purchase_units,
               free_reset_month: c.free_reset_month,
               cadangan_reset_at: c.cadangan_reset_at,
+              active_device_id: boundDeviceId,
+              device_locked: Boolean(boundDeviceId),
               maintenance_mode: serverSettings.maintenance_mode,
             },
             maintenance_mode: serverSettings.maintenance_mode,
@@ -1703,7 +1754,9 @@ async function startServer() {
           if (!cost) throw new Error('INVALID_ACTION_TYPE: Gunakan TRANSAKSI atau EKSPOR.');
 
           checkClientIntegrity(wa, body.p_app_signature);
+          verifyClientDevice(wa, body.p_device_id);
           const c = refreshClientCycles(wa);
+          bindClientDeviceIfEmpty(wa, body.p_device_id);
           const { ymd } = getJakartaParts();
           const isUnl = Boolean(c.unlimited_until && new Date(c.unlimited_until).getTime() > Date.now());
           const totalBefore = c.coin_free + c.coin_reguler + c.coin_cadangan;
@@ -1809,7 +1862,9 @@ async function startServer() {
           const wa = normalizeWa(body.p_no_wa);
           if (!wa) throw new Error('INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.');
           checkClientIntegrity(wa, body.p_app_signature);
+          verifyClientDevice(wa, body.p_device_id);
           refreshClientCycles(wa);
+          bindClientDeviceIfEmpty(wa, body.p_device_id);
 
           const pkg = coinPackages.find((p) => p.id === body.p_package_id && p.is_active);
           if (!pkg) throw new Error('PACKAGE_NOT_FOUND: Paket tidak ditemukan atau nonaktif.');
@@ -1862,6 +1917,8 @@ async function startServer() {
           const wa = normalizeWa(body.p_no_wa);
           if (!wa) throw new Error('INVALID_WA_NUMBER');
           checkClientIntegrity(wa, body.p_app_signature);
+          verifyClientDevice(wa, body.p_device_id);
+          bindClientDeviceIfEmpty(wa, body.p_device_id);
           const limit = Math.min(Math.max(Number(body.p_limit) || 20, 1), 50);
           const offset = Math.max(Number(body.p_offset) || 0, 0);
           const filtered = logsList.filter((l) => l.no_wa === wa).slice(offset, offset + limit);
@@ -2252,6 +2309,26 @@ async function startServer() {
             synced_at: c.updated_at,
           });
           return res.json({ success: true, no_wa: wa, is_blocked: c.is_blocked });
+        }
+
+        case 'rpc_admin_reset_client_device': {
+          const adminUser = verifyAdminBearer(req.headers.authorization);
+          const wa = normalizeWa(body.p_no_wa);
+          if (!wa) throw new Error('INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.');
+          const c = clientsMap.get(wa);
+          if (!c) throw new Error('CUSTOMER_NOT_FOUND: Data pelanggan tidak ditemukan.');
+          c.active_device_id = '';
+          c.device_bound_at = null;
+          c.updated_at = new Date().toISOString();
+          const total = c.coin_free + c.coin_reguler + c.coin_cadangan;
+          insertLog(wa, 'ADMIN_RESET_DEVICE', 0, total, `BY-${adminUser}`);
+          emitClientSyncEvent({
+            reason: 'client-device-reset',
+            event: 'BALANCE_UPDATED',
+            no_wa: wa,
+            synced_at: c.updated_at,
+          });
+          return res.json({ success: true, no_wa: wa });
         }
 
         case 'rpc_admin_get_customers': {

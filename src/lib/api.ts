@@ -1663,14 +1663,76 @@ export async function fetchActivePackages(forceRefresh = false): Promise<CoinPac
   return list;
 }
 
+const CLIENT_DEVICE_ID_STORAGE_KEY = 'cs_client_device_id_v1';
+
+export function getOrCreateClientDeviceId(): string {
+  if (typeof window === 'undefined') return 'DEV-SERVER-SSR';
+  const candidates: Array<string | null> = [];
+  try {
+    candidates.push(localStorage.getItem(CLIENT_DEVICE_ID_STORAGE_KEY));
+  } catch {
+    // Abaikan
+  }
+  try {
+    if (typeof document !== 'undefined') {
+      const m = document.cookie
+        .split('; ')
+        .find((r) => r.startsWith(`${CLIENT_DEVICE_ID_STORAGE_KEY}=`));
+      if (m) candidates.push(decodeURIComponent(m.split('=').slice(1).join('=')));
+    }
+  } catch {
+    // Abaikan
+  }
+  for (const c of candidates) {
+    const clean = (c || '').trim().slice(0, 120);
+    if (clean) {
+      try {
+        localStorage.setItem(CLIENT_DEVICE_ID_STORAGE_KEY, clean);
+      } catch {
+        // Abaikan
+      }
+      return clean;
+    }
+  }
+
+  const generated =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? `DEV-${crypto.randomUUID()}`
+      : `DEV-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}${Math.random().toString(36).slice(2, 8)}`;
+
+  try {
+    localStorage.setItem(CLIENT_DEVICE_ID_STORAGE_KEY, generated);
+  } catch {
+    // Abaikan
+  }
+  try {
+    if (typeof document !== 'undefined') {
+      document.cookie = `${CLIENT_DEVICE_ID_STORAGE_KEY}=${encodeURIComponent(generated)}; path=/; max-age=315360000; SameSite=Lax`;
+    }
+  } catch {
+    // Abaikan
+  }
+  return generated;
+}
+
 export async function getClientStatus(
   noWa: string,
   overrideSignature?: string
 ): Promise<ClientStatusResponse> {
-  const raw = await callRpc<Partial<ClientStatusResponse> | null>('rpc_client_get_status', {
+  const baseParams = {
     p_no_wa: noWa,
     p_app_signature: overrideSignature ?? APP_SIGNATURE,
-  });
+  };
+  let raw: Partial<ClientStatusResponse> | null;
+  try {
+    raw = await callRpc<Partial<ClientStatusResponse> | null>('rpc_client_get_status', {
+      ...baseParams,
+      p_device_id: getOrCreateClientDeviceId(),
+    });
+  } catch (err) {
+    if (!isMissingRpcError(err)) throw err;
+    raw = await callRpc<Partial<ClientStatusResponse> | null>('rpc_client_get_status', baseParams);
+  }
 
   if (!raw || !raw.client) {
     throw new Error('Respons status akun dari server tidak lengkap. Coba muat ulang.');
@@ -1714,12 +1776,21 @@ export async function consumeClientCoins(
   refCode = '',
   overrideSignature?: string
 ): Promise<Record<string, unknown>> {
-  return callRpc('rpc_client_consume_coins', {
+  const baseParams = {
     p_no_wa: noWa,
     p_action_type: actionType,
     p_ref_code: refCode,
     p_app_signature: overrideSignature ?? APP_SIGNATURE,
-  });
+  };
+  try {
+    return await callRpc('rpc_client_consume_coins', {
+      ...baseParams,
+      p_device_id: getOrCreateClientDeviceId(),
+    });
+  } catch (err) {
+    if (!isMissingRpcError(err)) throw err;
+    return callRpc('rpc_client_consume_coins', baseParams);
+  }
 }
 
 export async function createClientOrder(
@@ -1727,14 +1798,27 @@ export async function createClientOrder(
   packageId: string,
   overrideSignature?: string
 ): Promise<{ order: CoinOrder; payment_info: ClientStatusResponse['payment_info'] }> {
-  const res = await callRpc<{ order: CoinOrder; payment_info: ClientStatusResponse['payment_info'] }>(
-    'rpc_client_create_order',
-    {
-      p_no_wa: noWa,
-      p_package_id: packageId,
-      p_app_signature: overrideSignature ?? APP_SIGNATURE,
-    }
-  );
+  const baseParams = {
+    p_no_wa: noWa,
+    p_package_id: packageId,
+    p_app_signature: overrideSignature ?? APP_SIGNATURE,
+  };
+  let res: { order: CoinOrder; payment_info: ClientStatusResponse['payment_info'] };
+  try {
+    res = await callRpc<{ order: CoinOrder; payment_info: ClientStatusResponse['payment_info'] }>(
+      'rpc_client_create_order',
+      {
+        ...baseParams,
+        p_device_id: getOrCreateClientDeviceId(),
+      }
+    );
+  } catch (err) {
+    if (!isMissingRpcError(err)) throw err;
+    res = await callRpc<{ order: CoinOrder; payment_info: ClientStatusResponse['payment_info'] }>(
+      'rpc_client_create_order',
+      baseParams
+    );
+  }
   if (res?.order) {
     broadcastAdminNewOrder({
       order_id: res.order.id,
@@ -1753,12 +1837,22 @@ export async function getClientLogs(
   offset = 0,
   overrideSignature?: string
 ): Promise<CoinLog[]> {
-  const rows = await callRpc<CoinLog[] | null>('rpc_client_get_logs', {
+  const baseParams = {
     p_no_wa: noWa,
     p_limit: limit,
     p_offset: offset,
     p_app_signature: overrideSignature ?? APP_SIGNATURE,
-  });
+  };
+  let rows: CoinLog[] | null;
+  try {
+    rows = await callRpc<CoinLog[] | null>('rpc_client_get_logs', {
+      ...baseParams,
+      p_device_id: getOrCreateClientDeviceId(),
+    });
+  } catch (err) {
+    if (!isMissingRpcError(err)) throw err;
+    rows = await callRpc<CoinLog[] | null>('rpc_client_get_logs', baseParams);
+  }
   return Array.isArray(rows) ? rows : [];
 }
 
@@ -2375,6 +2469,32 @@ export async function adminToggleClientBlock(
     no_wa: res.no_wa || noWa,
   });
   return res;
+}
+
+export async function adminResetClientDevice(
+  token: string,
+  noWa: string
+): Promise<{ success: boolean; no_wa: string }> {
+  invalidateDashboardCache();
+  try {
+    const res = await callRpc<{ success: boolean; no_wa: string }>(
+      'rpc_admin_reset_client_device',
+      { p_no_wa: noWa },
+      token
+    );
+    broadcastClientCloudSync('client-device-reset', {
+      event: 'BALANCE_UPDATED',
+      no_wa: res.no_wa || noWa,
+    });
+    return res;
+  } catch (err) {
+    if (isMissingRpcError(err)) {
+      throw new Error(
+        'SCHEMA_NOT_READY: Fungsi Reset Perangkat belum terpasang di Supabase. Jalankan ulang supabase/schema.sql di SQL Editor Supabase.'
+      );
+    }
+    throw err;
+  }
 }
 
 export async function adminGetCustomers(

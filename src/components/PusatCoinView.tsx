@@ -111,13 +111,21 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
         const snap = readClientCloudSnapshot();
         if (snap?.synced_at) setSyncedAt(snap.synced_at);
       } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Gagal memuat daftar paket coin.';
+        if (
+          msg.includes('DEVICE_LOCKED') ||
+          msg.includes('CLIENT_BLOCKED') ||
+          msg.includes('UNAUTHORIZED_CLIENT_BUILD')
+        ) {
+          setStatusData(null);
+        }
         const snap = readClientCloudSnapshot();
         if (snap && Array.isArray(snap.packages) && snap.packages.length > 0) {
           setPackages(snap.packages);
           setSyncedAt(snap.synced_at);
         }
         if (!silent) {
-          setErrorMsg(err instanceof Error ? err.message : 'Gagal memuat daftar paket coin.');
+          setErrorMsg(msg);
         }
       } finally {
         if (!silent) setLoading(false);

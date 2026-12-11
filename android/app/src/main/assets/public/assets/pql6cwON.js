@@ -1,8 +1,8 @@
 import { a as __toESM } from "./IU03mCrw.js";
-import { D as MessageCircle, E as QrCode, I as CircleCheck, L as Check, M as Download, P as Copy, S as Sparkles, T as RefreshCw, a as formatWhatsAppDisplay, b as X, f as getClientStatus, i as formatJakartaDateTime, j as ExternalLink, l as createClientOrder, m as subscribeClientCloudSync, n as buildWhatsAppLink, o as normalizeWhatsApp, p as readClientCloudSnapshot, r as formatIDR, s as openExternalWhatsApp, t as computePackagePricing, u as fetchActivePackages, v as AnimatePresence, w as ShoppingBag } from "./Cl53WV68.js";
+import { D as MessageCircle, E as QrCode, I as CircleCheck, L as Check, M as Download, P as Copy, S as Sparkles, T as RefreshCw, a as formatWhatsAppDisplay, b as X, f as getClientStatus, i as formatJakartaDateTime, j as ExternalLink, l as createClientOrder, m as subscribeClientCloudSync, n as buildWhatsAppLink, o as normalizeWhatsApp, p as readClientCloudSnapshot, r as formatIDR, s as openExternalWhatsApp, t as computePackagePricing, u as fetchActivePackages, v as AnimatePresence, w as ShoppingBag } from "./CQPlF_Mr.js";
 import { t as motion } from "./HzhJjcRS.js";
 import { r as require_react, t as require_jsx_runtime } from "./C-nO3EKH.js";
-import { i as recordTrackedPendingOrder, n as buildNoticeFromSyncPayload, r as detectNewlyApprovedOrder, t as PurchaseApprovedToast } from "./DefP3c5t.js";
+import { i as recordTrackedPendingOrder, n as buildNoticeFromSyncPayload, r as detectNewlyApprovedOrder, t as PurchaseApprovedToast } from "./B_90CjRn.js";
 // src/components/PusatCoinView.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
@@ -47,12 +47,14 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlighte
 			const snap = readClientCloudSnapshot();
 			if (snap?.synced_at) setSyncedAt(snap.synced_at);
 		} catch (err) {
+			const msg = err instanceof Error ? err.message : "Gagal memuat daftar paket coin.";
+			if (msg.includes("DEVICE_LOCKED") || msg.includes("CLIENT_BLOCKED") || msg.includes("UNAUTHORIZED_CLIENT_BUILD")) setStatusData(null);
 			const snap = readClientCloudSnapshot();
 			if (snap && Array.isArray(snap.packages) && snap.packages.length > 0) {
 				setPackages(snap.packages);
 				setSyncedAt(snap.synced_at);
 			}
-			if (!silent) setErrorMsg(err instanceof Error ? err.message : "Gagal memuat daftar paket coin.");
+			if (!silent) setErrorMsg(msg);
 		} finally {
 			if (!silent) setLoading(false);
 		}

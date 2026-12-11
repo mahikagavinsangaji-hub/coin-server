@@ -11,9 +11,11 @@ import {
   MessageCircle,
   Plus,
   RefreshCw,
+  RotateCcw,
   Search,
   Send,
   SlidersHorizontal,
+  Smartphone,
   Trash2,
   UserPlus,
   X,
@@ -26,6 +28,7 @@ import {
   adminGetCustomerDetail,
   adminGetCustomers,
   adminPruneInactiveCustomers,
+  adminResetClientDevice,
   adminSetCustomerUnlimited,
   adminToggleClientBlock,
   adminUpsertCustomer,
@@ -214,6 +217,32 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
       await loadCustomers(true);
     } catch (err) {
       onAuthError(err);
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleResetDevice = async (noWa: string) => {
+    if (busyAction) return;
+    setBusyAction(true);
+    setFeedback(null);
+    try {
+      await adminResetClientDevice(token, noWa);
+      setFeedback({
+        type: 'success',
+        text: `Kunci perangkat untuk ${formatWhatsAppDisplay(noWa)} berhasil direset. Pelanggan dapat masuk dari perangkat baru.`,
+      });
+      if (selectedWa === noWa) {
+        await openCustomerDetail(noWa);
+      }
+      await loadCustomers(true);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal mereset perangkat pelanggan.';
+      if (msg.includes('UNAUTHORIZED_ADMIN_SESSION')) {
+        onAuthError(err);
+      } else {
+        setFeedback({ type: 'error', text: msg });
+      }
     } finally {
       setBusyAction(false);
     }
@@ -447,6 +476,7 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
       'Unlimited_Until',
       'Stop_Next_Day',
       'Diblokir',
+      'Perangkat_Terkunci',
       'Catatan',
     ];
     const rows = customers.map((c) => [
@@ -460,6 +490,7 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
       c.unlimited_until || '-',
       c.stop_next_day ? 'YA' : 'TIDAK',
       c.is_blocked ? 'YA' : 'TIDAK',
+      `"${(c.active_device_id || '-').replace(/"/g, '""')}"`,
       `"${(c.customer_notes || '').replace(/"/g, '""')}"`,
     ]);
     const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
@@ -748,6 +779,30 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
                       <p className="line-clamp-1 text-[11px] text-slate-500">{c.customer_notes}</p>
                     )}
 
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                      <span className="inline-flex items-center gap-1">
+                        <Smartphone className="h-3 w-3 text-slate-400" />
+                        {c.active_device_id ? (
+                          <span className="font-mono font-semibold text-slate-700">
+                            Perangkat terkunci ({c.active_device_id.slice(-6)})
+                          </span>
+                        ) : (
+                          <span>Belum terikat perangkat</span>
+                        )}
+                      </span>
+                      {c.active_device_id && (
+                        <button
+                          type="button"
+                          disabled={busyAction}
+                          onClick={() => handleResetDevice(c.no_wa)}
+                          className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline disabled:opacity-50"
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                          Reset
+                        </button>
+                      )}
+                    </div>
+
                     <div className="flex items-center gap-1.5 pt-0.5">
                       <button
                         type="button"
@@ -825,6 +880,16 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
                             {c.customer_notes}
                           </p>
                         )}
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500">
+                          <Smartphone className="h-3 w-3 text-slate-400" />
+                          {c.active_device_id ? (
+                            <span className="font-mono text-slate-600">
+                              ID: ...{c.active_device_id.slice(-8)}
+                            </span>
+                          ) : (
+                            <span>Belum terikat</span>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3 px-3 text-right font-mono tabular-nums">{c.coin_free}</td>
                       <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold text-blue-700">
@@ -1110,6 +1175,42 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({ token, o
                           Simpan Profil Pelanggan
                         </button>
                       </form>
+
+                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex items-start gap-2.5 min-w-0">
+                            <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-slate-900">
+                                Kunci Perangkat (1 Nomor = 1 Perangkat)
+                              </p>
+                              {detail.customer.active_device_id ? (
+                                <p className="mt-0.5 break-all font-mono text-[11px] text-slate-700">
+                                  Terkunci ke: <strong>{detail.customer.active_device_id}</strong>
+                                  {detail.customer.device_bound_at
+                                    ? ` · sejak ${formatJakartaDateTime(detail.customer.device_bound_at)}`
+                                    : ''}
+                                </p>
+                              ) : (
+                                <p className="mt-0.5 text-[11px] text-slate-500">
+                                  Belum terikat. Otomatis mengunci perangkat pertama saat pelanggan masuk.
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          {detail.customer.active_device_id && (
+                            <button
+                              type="button"
+                              disabled={busyAction}
+                              onClick={() => handleResetDevice(detail.customer.no_wa)}
+                              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
+                            >
+                              <RotateCcw className="h-3.5 w-3.5" />
+                              Reset Perangkat
+                            </button>
+                          )}
+                        </div>
+                      </div>
 
                       <div className="rounded-xl border border-red-200 bg-red-50/50 p-4 space-y-3">
                         <p className="text-xs font-bold text-red-950">Kontrol Akses & Blokir Pelanggan</p>

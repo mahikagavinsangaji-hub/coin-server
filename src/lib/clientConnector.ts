@@ -10,6 +10,7 @@ export interface CoinConnectorConfig {
   clientAccessKey: string;
   supabaseUrl: string;
   supabaseAnonKey: string;
+  deviceId?: string;
 }
 
 export interface ApprovedOrderNotification {
@@ -143,6 +144,8 @@ export function filterDuePromoPackages(
   });
 }
 
+const CLIENT_DEVICE_ID_KEY = 'mahika_client_device_id_v1';
+
 export class CoinServerConnector {
   private readonly client: SupabaseClient;
   private readonly config: CoinConnectorConfig;
@@ -152,6 +155,86 @@ export class CoinServerConnector {
     this.client = createClient(config.supabaseUrl, config.supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+  }
+
+  /**
+   * Ambil atau buat Device ID unik yang tersimpan permanen di perangkat client.
+   * Dipakai server untuk mengunci 1 nomor HP/WA hanya pada 1 perangkat aktif.
+   */
+  static getOrCreateDeviceId(customDeviceId?: string): string {
+    const cleanCustom = (customDeviceId || '').trim().slice(0, 120);
+    if (cleanCustom) {
+      CoinServerConnector.persistDeviceId(cleanCustom);
+      return cleanCustom;
+    }
+
+    const candidates: Array<string | null> = [];
+    try {
+      candidates.push(localStorage.getItem(CLIENT_DEVICE_ID_KEY));
+    } catch {
+      // Abaikan
+    }
+    try {
+      candidates.push(sessionStorage.getItem(CLIENT_DEVICE_ID_KEY));
+    } catch {
+      // Abaikan
+    }
+    try {
+      if (typeof document !== 'undefined') {
+        const m = document.cookie.split('; ').find((r) => r.startsWith(`${CLIENT_DEVICE_ID_KEY}=`));
+        if (m) candidates.push(decodeURIComponent(m.split('=').slice(1).join('=')));
+      }
+    } catch {
+      // Abaikan
+    }
+
+    for (const c of candidates) {
+      const cleaned = (c || '').trim().slice(0, 120);
+      if (cleaned) {
+        CoinServerConnector.persistDeviceId(cleaned);
+        return cleaned;
+      }
+    }
+
+    const generated =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? `DEV-${crypto.randomUUID()}`
+        : `DEV-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}${Math.random().toString(36).slice(2, 8)}`;
+
+    CoinServerConnector.persistDeviceId(generated);
+    return generated;
+  }
+
+  private static persistDeviceId(deviceId: string): void {
+    try {
+      localStorage.setItem(CLIENT_DEVICE_ID_KEY, deviceId);
+    } catch {
+      // Abaikan
+    }
+    try {
+      sessionStorage.setItem(CLIENT_DEVICE_ID_KEY, deviceId);
+    } catch {
+      // Abaikan
+    }
+    try {
+      if (typeof document !== 'undefined') {
+        document.cookie = `${CLIENT_DEVICE_ID_KEY}=${encodeURIComponent(deviceId)}; path=/; max-age=315360000; SameSite=Lax`;
+      }
+    } catch {
+      // Abaikan
+    }
+  }
+
+  /**
+   * Deteksi apakah error berasal dari penguncian perangkat (nomor sudah dipakai perangkat lain).
+   */
+  static isDeviceLockedError(err: unknown): boolean {
+    const msg = err instanceof Error ? err.message : String(err || '');
+    return msg.toUpperCase().includes('DEVICE_LOCKED');
+  }
+
+  getDeviceId(): string {
+    return CoinServerConnector.getOrCreateDeviceId(this.config.deviceId);
   }
 
   /**
@@ -258,6 +341,7 @@ export class CoinServerConnector {
     const { data, error } = await this.client.rpc('rpc_client_get_status', {
       p_no_wa: phone,
       p_app_signature: this.config.clientAccessKey,
+      p_device_id: this.getDeviceId(),
     });
     if (error) throw new Error(error.message);
     return data;
@@ -275,6 +359,7 @@ export class CoinServerConnector {
       p_action_type: 'TRANSAKSI',
       p_ref_code: refCode,
       p_app_signature: this.config.clientAccessKey,
+      p_device_id: this.getDeviceId(),
     });
     if (error) throw new Error(error.message);
     return data;
@@ -292,6 +377,7 @@ export class CoinServerConnector {
       p_action_type: 'EKSPOR',
       p_ref_code: refCode,
       p_app_signature: this.config.clientAccessKey,
+      p_device_id: this.getDeviceId(),
     });
     if (error) throw new Error(error.message);
     return data;
@@ -308,6 +394,7 @@ export class CoinServerConnector {
       p_no_wa: phone,
       p_package_id: packageId,
       p_app_signature: this.config.clientAccessKey,
+      p_device_id: this.getDeviceId(),
     });
     if (error) throw new Error(error.message);
 

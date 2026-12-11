@@ -1,5 +1,5 @@
 import { a as __toESM } from "./IU03mCrw.js";
-import { B as createLucideIcon, C as Smartphone, L as Check, M as Download, N as Database, O as Lock, P as Copy, R as BookOpen, _ as schema_default, g as subscribeSupabaseConfigChange, h as isSupabaseReady } from "./Cl53WV68.js";
+import { B as createLucideIcon, C as Smartphone, L as Check, M as Download, N as Database, O as Lock, P as Copy, R as BookOpen, _ as schema_default, g as subscribeSupabaseConfigChange, h as isSupabaseReady } from "./CQPlF_Mr.js";
 import { r as require_react, t as require_jsx_runtime } from "./C-nO3EKH.js";
 /**
 * @license lucide-react v0.546.0 - ISC

@@ -178,12 +178,16 @@ CREATE TABLE IF NOT EXISTS public.clients (
   server_purchase_units INT NOT NULL DEFAULT 0 CHECK (server_purchase_units >= 0),
   is_blocked BOOLEAN NOT NULL DEFAULT FALSE,
   block_reason TEXT NOT NULL DEFAULT '',
+  active_device_id TEXT NOT NULL DEFAULT '',
+  device_bound_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 ALTER TABLE public.clients ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';
 ALTER TABLE public.clients ADD COLUMN IF NOT EXISTS customer_notes TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.clients ADD COLUMN IF NOT EXISTS active_device_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.clients ADD COLUMN IF NOT EXISTS device_bound_at TIMESTAMPTZ;
 
 CREATE INDEX IF NOT EXISTS idx_clients_blocked ON public.clients (is_blocked);
 CREATE INDEX IF NOT EXISTS idx_clients_updated ON public.clients (updated_at DESC);
@@ -301,6 +305,8 @@ BEGIN
       AND p.proname = ANY (ARRAY[
         'fn_verify_admin_token',
         'fn_check_client_integrity',
+        'fn_verify_client_device',
+        'fn_bind_client_device_if_empty',
         'fn_refresh_client_cycles',
         'fn_compute_package_final_price',
         'rpc_client_get_status',
@@ -319,6 +325,7 @@ BEGIN
         'rpc_admin_manage_package',
         'rpc_admin_toggle_client_block',
         'rpc_admin_set_client_access',
+        'rpc_admin_reset_client_device',
         'rpc_admin_get_customers',
         'rpc_admin_upsert_customer',
         'rpc_admin_delete_customer',
@@ -394,6 +401,69 @@ BEGIN
       RAISE EXCEPTION 'CLIENT_BLOCKED: Akun client diblokir (%).', coalesce(nullif(v_reason, ''), 'Hubungi Admin Server');
     END IF;
   END IF;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.fn_verify_client_device(p_no_wa TEXT, p_device_id TEXT DEFAULT '')
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_dev TEXT := left(trim(coalesce(p_device_id, '')), 120);
+  v_bound_dev TEXT;
+BEGIN
+  IF p_no_wa IS NULL THEN
+    RETURN;
+  END IF;
+  SELECT active_device_id INTO v_bound_dev
+  FROM public.clients
+  WHERE no_wa = p_no_wa
+  FOR UPDATE;
+
+  IF FOUND AND coalesce(v_bound_dev, '') <> '' AND v_dev <> v_bound_dev THEN
+    RAISE EXCEPTION 'DEVICE_LOCKED: Nomor HP/WA ini sudah terdaftar dan terkunci pada perangkat lain. Hubungi Admin Server untuk reset perangkat.';
+  END IF;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.fn_bind_client_device_if_empty(p_no_wa TEXT, p_device_id TEXT DEFAULT '')
+RETURNS TEXT
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_dev TEXT := left(trim(coalesce(p_device_id, '')), 120);
+  v_bound_dev TEXT;
+BEGIN
+  IF p_no_wa IS NULL THEN
+    RETURN '';
+  END IF;
+  SELECT active_device_id INTO v_bound_dev
+  FROM public.clients
+  WHERE no_wa = p_no_wa
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RETURN '';
+  END IF;
+
+  IF coalesce(v_bound_dev, '') <> '' AND v_dev <> v_bound_dev THEN
+    RAISE EXCEPTION 'DEVICE_LOCKED: Nomor HP/WA ini sudah terdaftar dan terkunci pada perangkat lain. Hubungi Admin Server untuk reset perangkat.';
+  END IF;
+
+  IF coalesce(v_bound_dev, '') = '' AND v_dev <> '' THEN
+    UPDATE public.clients
+    SET active_device_id = v_dev,
+        device_bound_at = now(),
+        updated_at = now()
+    WHERE no_wa = p_no_wa;
+    RETURN v_dev;
+  END IF;
+
+  RETURN coalesce(v_bound_dev, '');
 END;
 $$;
 
@@ -489,7 +559,8 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.rpc_client_get_status(
   p_no_wa TEXT,
-  p_app_signature TEXT DEFAULT ''
+  p_app_signature TEXT DEFAULT '',
+  p_device_id TEXT DEFAULT ''
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -505,18 +576,21 @@ DECLARE
   v_is_unlimited BOOLEAN;
   v_blocked_next_day BOOLEAN;
   v_orders JSONB;
+  v_bound_dev TEXT;
 BEGIN
   IF v_wa IS NULL THEN
     RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08 (10-14 digit).';
   END IF;
 
   PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);
+  PERFORM public.fn_verify_client_device(v_wa, p_device_id);
 
   UPDATE public.coin_orders
   SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'
   WHERE no_wa = v_wa AND status = 'PENDING' AND expires_at <= now();
 
   v_client := public.fn_refresh_client_cycles(v_wa);
+  v_bound_dev := public.fn_bind_client_device_if_empty(v_wa, p_device_id);
   SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;
 
   v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;
@@ -551,6 +625,8 @@ BEGIN
       'server_purchase_units', v_client.server_purchase_units,
       'free_reset_month', v_client.free_reset_month,
       'cadangan_reset_at', v_client.cadangan_reset_at,
+      'active_device_id', v_bound_dev,
+      'device_locked', (coalesce(v_bound_dev, '') <> ''),
       'maintenance_mode', v_settings.maintenance_mode
     ),
     'maintenance_mode', v_settings.maintenance_mode,
@@ -574,7 +650,8 @@ CREATE OR REPLACE FUNCTION public.rpc_client_consume_coins(
   p_no_wa TEXT,
   p_action_type TEXT,
   p_ref_code TEXT DEFAULT '',
-  p_app_signature TEXT DEFAULT ''
+  p_app_signature TEXT DEFAULT '',
+  p_device_id TEXT DEFAULT ''
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -609,8 +686,10 @@ BEGIN
   END IF;
 
   PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);
+  PERFORM public.fn_verify_client_device(v_wa, p_device_id);
   SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;
   v_client := public.fn_refresh_client_cycles(v_wa);
+  PERFORM public.fn_bind_client_device_if_empty(v_wa, p_device_id);
 
   v_is_unlimited := (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now());
   v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;
@@ -756,7 +835,8 @@ $$;
 CREATE OR REPLACE FUNCTION public.rpc_client_create_order(
   p_no_wa TEXT,
   p_package_id TEXT,
-  p_app_signature TEXT DEFAULT ''
+  p_app_signature TEXT DEFAULT '',
+  p_device_id TEXT DEFAULT ''
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -779,7 +859,9 @@ BEGIN
   END IF;
 
   PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);
+  PERFORM public.fn_verify_client_device(v_wa, p_device_id);
   PERFORM public.fn_refresh_client_cycles(v_wa);
+  PERFORM public.fn_bind_client_device_if_empty(v_wa, p_device_id);
 
   SELECT * INTO v_pkg FROM public.coin_packages WHERE id = p_package_id AND is_active = TRUE;
   IF v_pkg.id IS NULL THEN
@@ -843,7 +925,8 @@ CREATE OR REPLACE FUNCTION public.rpc_client_get_logs(
   p_no_wa TEXT,
   p_limit INT DEFAULT 20,
   p_offset INT DEFAULT 0,
-  p_app_signature TEXT DEFAULT ''
+  p_app_signature TEXT DEFAULT '',
+  p_device_id TEXT DEFAULT ''
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -858,6 +941,8 @@ BEGIN
     RAISE EXCEPTION 'INVALID_WA_NUMBER';
   END IF;
   PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);
+  PERFORM public.fn_verify_client_device(v_wa, p_device_id);
+  PERFORM public.fn_bind_client_device_if_empty(v_wa, p_device_id);
 
   SELECT coalesce(jsonb_agg(row_to_json(l)), '[]'::jsonb) INTO v_rows
   FROM (
@@ -979,7 +1064,7 @@ BEGIN
   FROM (
     SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan, cadangan_terpakai,
            unlimited_until, stop_next_day, stop_triggered_date, server_purchase_units, used_coin_accumulator,
-           is_blocked, block_reason, updated_at
+           is_blocked, block_reason, active_device_id, device_bound_at, updated_at
     FROM public.clients
     ORDER BY updated_at DESC
     LIMIT 20
@@ -1376,6 +1461,44 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.rpc_admin_reset_client_device(
+  p_admin_token TEXT,
+  p_no_wa TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_admin TEXT := public.fn_verify_admin_token(p_admin_token);
+  v_wa TEXT := public.fn_normalize_wa(p_no_wa);
+  v_client public.clients%ROWTYPE;
+  v_total INT;
+BEGIN
+  IF v_wa IS NULL THEN
+    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';
+  END IF;
+
+  SELECT * INTO v_client FROM public.clients WHERE no_wa = v_wa FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'CUSTOMER_NOT_FOUND: Data pelanggan tidak ditemukan.';
+  END IF;
+
+  UPDATE public.clients
+  SET active_device_id = '',
+      device_bound_at = NULL,
+      updated_at = now()
+  WHERE no_wa = v_wa;
+
+  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;
+  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)
+  VALUES (v_wa, 'ADMIN_RESET_DEVICE', 0, v_total, 'BY-' || v_admin);
+
+  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public.rpc_admin_get_customers(
   p_admin_token TEXT,
   p_search TEXT DEFAULT '',
@@ -1409,7 +1532,7 @@ BEGIN
     SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan,
            cadangan_terpakai, unlimited_until, stop_next_day, stop_triggered_date,
            server_purchase_units, used_coin_accumulator, is_blocked, block_reason,
-           created_at, updated_at
+           active_device_id, device_bound_at, created_at, updated_at
     FROM public.clients
     WHERE (
       v_q = '' OR no_wa ILIKE '%' || v_q || '%' OR lower(customer_name) ILIKE '%' || v_q || '%' OR lower(customer_notes) ILIKE '%' || v_q || '%'
@@ -1799,7 +1922,7 @@ BEGIN
     FROM (
       SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan, cadangan_terpakai,
              unlimited_until, stop_next_day, stop_triggered_date, server_purchase_units, used_coin_accumulator,
-             is_blocked, block_reason, updated_at
+             is_blocked, block_reason, active_device_id, device_bound_at, updated_at
       FROM public.clients
       ORDER BY updated_at DESC
       LIMIT 50
@@ -1853,10 +1976,10 @@ GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT ON public.coin_packages TO anon, authenticated;
 GRANT SELECT ON public.order_push_signals TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_keepalive_ping() TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rpc_client_get_status(TEXT, TEXT) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rpc_client_consume_coins(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rpc_client_create_order(TEXT, TEXT, TEXT) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rpc_client_get_logs(TEXT, INT, INT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_client_get_status(TEXT, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_client_consume_coins(TEXT, TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_client_create_order(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_client_get_logs(TEXT, INT, INT, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_login(TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_change_credentials(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_get_overview(TEXT) TO anon, authenticated;
@@ -1870,6 +1993,7 @@ GRANT EXECUTE ON FUNCTION public.fn_compute_package_final_price(BIGINT, NUMERIC,
 GRANT EXECUTE ON FUNCTION public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT, NUMERIC, NUMERIC, NUMERIC, BOOLEAN, TEXT, INT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_client_block(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_set_client_access(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rpc_admin_reset_client_device(TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_get_customers(TEXT, TEXT, TEXT, INT, INT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_upsert_customer(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rpc_admin_delete_customer(TEXT, TEXT) TO anon, authenticated;
