@@ -2,177 +2,211 @@ name: Build Android APK & AAB
 
 on:
   push:
-    branches: [ main ]
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
   workflow_dispatch:
 
 jobs:
-  build:
+  build-android:
+    name: Build Debug APK, Release APK, & Release AAB
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout kode
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup JDK 21
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: TypeScript typecheck
+        run: npm run lint
+
+      - name: Build production web bundle
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_APP_SIGNATURE: ${{ vars.VITE_APP_SIGNATURE || secrets.VITE_APP_SIGNATURE }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || secrets.VITE_API_BASE_URL }}
+        run: npm run build
+
+      - name: Sync Capacitor Android assets
+        run: npx cap sync android
+
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
           distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
 
-      - name: Accept Android SDK Licenses
+      - name: Setup Android SDK & accept licenses
+        shell: bash
         run: |
-          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_ROOT" ]; then
+            SDK_ROOT="$HOME/android-sdk"
+            mkdir -p "$SDK_ROOT"
           fi
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic
+          SDKMANAGER_BIN=""
+          if [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER_BIN="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          else
+            FOUND_SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager 2>/dev/null | head -n 1 || true)
+            if [ -n "$FOUND_SDKMANAGER" ] && [ -x "$FOUND_SDKMANAGER" ]; then
+              SDKMANAGER_BIN="$FOUND_SDKMANAGER"
+            elif command -v sdkmanager >/dev/null 2>&1; then
+              SDKMANAGER_BIN="$(command -v sdkmanager)"
+            fi
+          fi
 
-      - name: Siapkan .env BuildConfig (Opsional dari GitHub Secrets)
-        env:
-          SECRET_API_BASE_URL: ${{ secrets.API_BASE_URL }}
-          SECRET_API_CLIENT_KEY: ${{ secrets.API_CLIENT_KEY }}
-          SECRET_VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
-          SECRET_VITE_SERVER_CODE: ${{ secrets.VITE_SERVER_CODE }}
-          SECRET_VITE_APP_SIGNATURE: ${{ secrets.VITE_APP_SIGNATURE }}
-        run: |
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
+          if [ -z "$SDKMANAGER_BIN" ]; then
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            TMP_ZIP="/tmp/android-cmdline-tools.zip"
+            TMP_EXTRACT="/tmp/android-cmdline-extract"
+            rm -rf "$TMP_ZIP" "$TMP_EXTRACT"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "$TMP_ZIP"
+            unzip -q "$TMP_ZIP" -d "$TMP_EXTRACT"
+            rm -rf "$SDK_ROOT/cmdline-tools/latest"
+            mv "$TMP_EXTRACT/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            rm -rf "$TMP_ZIP" "$TMP_EXTRACT"
+            SDKMANAGER_BIN="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+            chmod +x "$SDKMANAGER_BIN"
+          fi
 
-          lines = Path('.env.example').read_text(encoding='utf-8').splitlines()
-          updates = {}
-          api_base = os.environ.get('SECRET_API_BASE_URL', '').strip()
-          vite_base = os.environ.get('SECRET_VITE_API_BASE_URL', '').strip()
-          client_key = os.environ.get('SECRET_API_CLIENT_KEY', '').strip()
-          server_code = os.environ.get('SECRET_VITE_SERVER_CODE', '').strip()
-          app_sig = os.environ.get('SECRET_VITE_APP_SIGNATURE', '').strip()
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER_BIN")" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/build-tools/35.0.0" >> "$GITHUB_PATH"
+          printf "sdk.dir=%s\n" "$SDK_ROOT" > android/local.properties
 
-          if api_base:
-              updates['API_BASE_URL'] = api_base.rstrip('/')
-              updates['VITE_API_BASE_URL'] = api_base.rstrip('/')
-          if vite_base:
-              updates['VITE_API_BASE_URL'] = vite_base.rstrip('/')
-          if client_key:
-              updates['API_CLIENT_KEY'] = client_key
-          if server_code:
-              updates['VITE_SERVER_CODE'] = server_code
-          if app_sig:
-              updates['VITE_APP_SIGNATURE'] = app_sig
+          set +o pipefail
+          yes | "$SDKMANAGER_BIN" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+          set -o pipefail
 
-          out = []
-          seen = set()
-          for line in lines:
-              stripped = line.strip()
-              if stripped and not stripped.startswith('#') and '=' in line:
-                  k = line.split('=', 1)[0].strip()
-                  if k in updates:
-                      out.append(f"{k}={updates[k]}")
-                      seen.add(k)
-                      continue
-              out.append(line)
-          for k, v in updates.items():
-              if k not in seen:
-                  out.append(f"{k}={v}")
-
-          Path('.env').write_text('\n'.join(out) + '\n', encoding='utf-8')
-          PY
+          "$SDKMANAGER_BIN" --sdk_root="$SDK_ROOT" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Siapkan Debug Keystore
+        shell: bash
         run: |
-          if [ -f debug.keystore.base64 ]; then
-            tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore || true
-          fi
-          if [ ! -s debug.keystore ]; then
-            keytool -genkeypair -v -keystore debug.keystore \
-              -storepass android -alias androiddebugkey -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
       - name: Siapkan Release Upload Keystore (Signing)
+        shell: bash
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          SECRET_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 || secrets.KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || secrets.KEYSTORE_PASSWORD || 'MahikaServer2026!' }}
+          KEY_ALIAS_ENV: ${{ secrets.ANDROID_KEY_ALIAS || secrets.KEY_ALIAS || 'mahika-upload' }}
+          KEY_PASS_ENV: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.KEY_PASSWORD || 'MahikaServer2026!' }}
         run: |
-          KEYSTORE_FILE="${{ github.workspace }}/my-upload-key.jks"
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$SECRET_STORE_PASSWORD" ] && [ -n "$SECRET_KEY_PASSWORD" ]; then
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$KEYSTORE_FILE"
-            echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
-            echo "STORE_PASSWORD=$SECRET_STORE_PASSWORD" >> "$GITHUB_ENV"
-            echo "KEY_PASSWORD=$SECRET_KEY_PASSWORD" >> "$GITHUB_ENV"
-            echo "SIGNING_MODE=PRODUCTION_SECRET" >> "$GITHUB_ENV"
-            echo "Menggunakan Upload Keystore resmi dari GitHub Secrets (alias: upload)."
+          set -euo pipefail
+          KEYSTORE_PATH="/tmp/release-upload.keystore"
+          if [ -n "${KEYSTORE_B64:-}" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_PATH"
           else
-            TEMP_PASS="kasirku-ci-temp-2026"
-            rm -f "$KEYSTORE_FILE"
-            keytool -genkeypair -v -keystore "$KEYSTORE_FILE" \
-              -storepass "$TEMP_PASS" -alias upload -keypass "$TEMP_PASS" \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Kasir KU CI,OU=Mobile,O=Mahika Tech,C=ID"
-            echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
-            echo "STORE_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
-            echo "KEY_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
-            echo "SIGNING_MODE=TEMPORARY_CI" >> "$GITHUB_ENV"
-            echo "PERINGATAN: GitHub Secrets (ANDROID_KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD) belum diisi. Menggunakan keystore sementara untuk verifikasi build."
+            rm -f "$KEYSTORE_PATH"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storepass "$STORE_PASS" \
+              -alias "$KEY_ALIAS_ENV" \
+              -keypass "$KEY_PASS_ENV" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Mahika Tech,O=Mahika Tech,C=ID"
           fi
+          echo "RELEASE_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "RELEASE_STORE_PASS=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "RELEASE_KEY_ALIAS=$KEY_ALIAS_ENV" >> "$GITHUB_ENV"
+          echo "RELEASE_KEY_PASS=$KEY_PASS_ENV" >> "$GITHUB_ENV"
 
       - name: Build Debug APK, Release APK, & Release AAB
+        working-directory: android
         run: |
+          if [ ! -f gradlew ]; then
+            echo "ERROR: File android/gradlew tidak ditemukan di repositori."
+            exit 1
+          fi
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon --no-configuration-cache --no-problems-report --stacktrace
+          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon --stacktrace
 
-      - name: Verifikasi Tanda Tangan Release APK & AAB
+      - name: Sign & Verifikasi Tanda Tangan Release APK & AAB
+        shell: bash
         run: |
-          echo "=== Verifikasi Tanda Tangan AAB ==="
-          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | head -n 15
+          set -euo pipefail
+          mkdir -p android-outputs
 
-          echo "=== Verifikasi Tanda Tangan Release APK ==="
-          APKSIGNER_BIN="$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1)"
-          if [ -n "$APKSIGNER_BIN" ]; then
-            "$APKSIGNER_BIN" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          DEBUG_APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$DEBUG_APK" ]; then
+            echo "Debug APK tidak ditemukan!"
+            exit 1
+          fi
+          cp "$DEBUG_APK" android-outputs/Mahika-Tech-Server-Koin-debug.apk
+
+          RAW_RELEASE_APK=""
+          if [ -f "android/app/build/outputs/apk/release/app-release-unsigned.apk" ]; then
+            RAW_RELEASE_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          elif [ -f "android/app/build/outputs/apk/release/app-release.apk" ]; then
+            RAW_RELEASE_APK="android/app/build/outputs/apk/release/app-release.apk"
           else
-            jarsigner -verify app/build/outputs/apk/release/app-release.apk | head -n 15
+            echo "Release APK tidak ditemukan!"
+            exit 1
           fi
 
-          {
-            echo "## Hasil Build Kasir KU"
-            echo "- **Mode Tanda Tangan Release:** \`${SIGNING_MODE}\`"
-            if [ "${SIGNING_MODE}" != "PRODUCTION_SECRET" ]; then
-              echo "- **Catatan Play Store:** Tambahkan GitHub Secrets \`ANDROID_KEYSTORE_BASE64\`, \`STORE_PASSWORD\`, dan \`KEY_PASSWORD\` (dengan \`alias = upload\`) agar AAB/APK ditandatangani keystore produksi tetap."
-            fi
-            echo "- **Debug APK:** \`app/build/outputs/apk/debug/app-debug.apk\`"
-            echo "- **Release APK (Signed):** \`app/build/outputs/apk/release/app-release.apk\`"
-            echo "- **Release AAB (Signed):** \`app/build/outputs/bundle/release/app-release.aab\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+          ZIPALIGN="$ANDROID_HOME/build-tools/35.0.0/zipalign"
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
 
-      - name: Upload Debug APK ke Artifacts
+          "$ZIPALIGN" -f -p 4 "$RAW_RELEASE_APK" /tmp/app-release-aligned.apk
+          "$APKSIGNER" sign \
+            --ks "$RELEASE_KEYSTORE_PATH" \
+            --ks-pass "pass:$RELEASE_STORE_PASS" \
+            --ks-key-alias "$RELEASE_KEY_ALIAS" \
+            --key-pass "pass:$RELEASE_KEY_PASS" \
+            --out android-outputs/Mahika-Tech-Server-Koin-release.apk \
+            /tmp/app-release-aligned.apk
+
+          "$APKSIGNER" verify --verbose android-outputs/Mahika-Tech-Server-Koin-release.apk
+
+          RAW_AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          if [ ! -f "$RAW_AAB" ]; then
+            echo "Release AAB tidak ditemukan!"
+            exit 1
+          fi
+          cp "$RAW_AAB" android-outputs/Mahika-Tech-Server-Koin-release.aab
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+            -keystore "$RELEASE_KEYSTORE_PATH" \
+            -storepass "$RELEASE_STORE_PASS" \
+            -keypass "$RELEASE_KEY_PASS" \
+            android-outputs/Mahika-Tech-Server-Koin-release.aab \
+            "$RELEASE_KEY_ALIAS"
+          jarsigner -verify -verbose -certs android-outputs/Mahika-Tech-Server-Koin-release.aab
+
+          ls -lh android-outputs/
+
+      - name: Upload Debug APK, Release APK, & Release AAB
         uses: actions/upload-artifact@v4
         with:
-          name: KasirKU-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Mahika-Tech-Server-Koin-Android-Builds
+          path: android-outputs/
           if-no-files-found: error
-
-      - name: Upload Signed Release APK ke Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: KasirKU-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
-
-      - name: Upload Signed Release AAB ke Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: KasirKU-release-aab
-          path: app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
-
-      - name: Upload ProGuard Mapping ke Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: KasirKU-release-mapping
-          path: app/build/outputs/mapping/release/mapping.txt
-          if-no-files-found: ignore
+          retention-days: 30
