@@ -17,6 +17,7 @@ import {
   createClientOrder,
   fetchActivePackages,
   getClientStatus,
+  normalizeClientEmail,
   readClientCloudSnapshot,
   subscribeClientCloudSync,
 } from '../lib/api';
@@ -44,7 +45,9 @@ import { PurchaseApprovedToast } from './PurchaseApprovedToast';
 
 interface PusatCoinViewProps {
   activeWa: string;
+  activeEmail?: string;
   onChangeActiveWa: (normalizedWa: string) => void;
+  onChangeActiveEmail?: (normalizedEmail: string) => void;
   onBackToDashboard: () => void;
   highlightedPkgId?: string | null;
   promoClickSeq?: number;
@@ -52,12 +55,15 @@ interface PusatCoinViewProps {
 
 export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
   activeWa,
+  activeEmail = '',
   onChangeActiveWa,
+  onChangeActiveEmail,
   onBackToDashboard,
   highlightedPkgId = null,
   promoClickSeq = 0,
 }) => {
   const [waInput, setWaInput] = useState(activeWa);
+  const [emailInput, setEmailInput] = useState(activeEmail);
   const [packages, setPackages] = useState<CoinPackage[]>([]);
   const [statusData, setStatusData] = useState<ClientStatusResponse | null>(null);
   const [createdOrder, setCreatedOrder] = useState<CoinOrder | null>(null);
@@ -72,7 +78,7 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
   const normalizedWa = normalizeWhatsApp(waInput);
 
   const loadPusatData = useCallback(
-    async (forceRefresh = false, silent = false, targetWa = activeWa) => {
+    async (forceRefresh = false, silent = false, targetWa = activeWa, targetEmail = activeEmail) => {
       if (!silent) setLoading(true);
       setErrorMsg(null);
       try {
@@ -87,7 +93,7 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
 
         const [pkgs, st] = await Promise.all([
           fetchActivePackages(forceRefresh),
-          getClientStatus(targetWa),
+          getClientStatus(targetWa, targetEmail),
         ]);
         const safePkgs = Array.isArray(pkgs) ? pkgs : [];
         const safeOrders = Array.isArray(st?.recent_orders) ? st.recent_orders : [];
@@ -113,9 +119,11 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Gagal memuat daftar paket coin.';
         if (
-          msg.includes('DEVICE_LOCKED') ||
           msg.includes('CLIENT_BLOCKED') ||
-          msg.includes('UNAUTHORIZED_CLIENT_BUILD')
+          msg.includes('UNAUTHORIZED_CLIENT_BUILD') ||
+          msg.includes('EMAIL_ALREADY_BOUND') ||
+          msg.includes('WA_BOUND_TO_OTHER_EMAIL') ||
+          msg.includes('INVALID_CLIENT_EMAIL')
         ) {
           setStatusData(null);
         }
@@ -131,13 +139,14 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
         if (!silent) setLoading(false);
       }
     },
-    [activeWa]
+    [activeWa, activeEmail]
   );
 
   useEffect(() => {
     setWaInput(activeWa);
-    loadPusatData(false);
-  }, [activeWa, loadPusatData]);
+    setEmailInput(activeEmail);
+    loadPusatData(false, false, activeWa, activeEmail);
+  }, [activeWa, activeEmail, loadPusatData]);
 
   useEffect(() => {
     const unsub = subscribeClientCloudSync((payload) => {
@@ -151,17 +160,17 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
             : prev
         );
       }
-      loadPusatData(payload.event === 'CONFIG_UPDATED', true);
+      loadPusatData(payload.event === 'CONFIG_UPDATED', true, activeWa, activeEmail);
     });
     const onFocus = () => {
-      loadPusatData(true, true);
+      loadPusatData(true, true, activeWa, activeEmail);
     };
     window.addEventListener('focus', onFocus);
     return () => {
       unsub();
       window.removeEventListener('focus', onFocus);
     };
-  }, [activeWa, loadPusatData]);
+  }, [activeWa, activeEmail, loadPusatData]);
 
   const hasPendingOrder = Boolean(
     createdOrder?.status === 'PENDING' ||
@@ -172,11 +181,11 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
     if (!hasPendingOrder || !activeWa) return;
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
-        void loadPusatData(false, true);
+        void loadPusatData(false, true, activeWa, activeEmail);
       }
     }, 8000);
     return () => window.clearInterval(intervalId);
-  }, [hasPendingOrder, activeWa, loadPusatData]);
+  }, [hasPendingOrder, activeWa, activeEmail, loadPusatData]);
 
   useEffect(() => {
     if (!highlightedPkgId) return;
@@ -196,22 +205,32 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
       setErrorMsg('Nomor HP/WA tidak valid. Wajib diawali 08 (contoh: 081234567890).');
       return;
     }
+    const normEmail = normalizeClientEmail(emailInput);
+    if (normEmail === null) {
+      setErrorMsg('Format Email client tidak valid.');
+      return;
+    }
     setErrorMsg(null);
+    if (normEmail !== activeEmail) {
+      onChangeActiveEmail?.(normEmail);
+    }
     if (normalizedWa !== activeWa) {
       onChangeActiveWa(normalizedWa);
-    } else {
-      void loadPusatData(true);
+    } else if (normEmail === activeEmail) {
+      void loadPusatData(true, false, activeWa, normEmail);
     }
   };
 
   const handleRefreshPackages = () => {
     setErrorMsg(null);
     setWaInput('');
+    setEmailInput('');
     setCreatedOrder(null);
     setStatusData(null);
     setApprovedNotice(null);
+    onChangeActiveEmail?.('');
     onChangeActiveWa('');
-    void loadPusatData(true, false, '');
+    void loadPusatData(true, false, '', '');
   };
 
   const handleOrderPackage = async (pkg: CoinPackage) => {
@@ -220,13 +239,21 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
       setErrorMsg('Masukkan Nomor HP/WA aktif terlebih dahulu (format 08...) sebelum memilih paket.');
       return;
     }
+    const targetEmail = normalizeClientEmail(emailInput || activeEmail);
+    if (targetEmail === null) {
+      setErrorMsg('Format Email client tidak valid.');
+      return;
+    }
+    if (targetEmail !== activeEmail) {
+      onChangeActiveEmail?.(targetEmail);
+    }
     if (targetWa !== activeWa) {
       onChangeActiveWa(targetWa);
     }
 
     if (pkg.package_type === 'NEGO') {
       const adminWa = statusData?.payment_info.admin_wa || '081234567890';
-      const msg = `Halo Admin Server, saya ingin nego Paket 1 Tahun Unlimited Coin.\nNomor HP/WA Akun: ${targetWa}\nMohon informasi harga terbaiknya. Terima kasih.`;
+      const msg = `Halo Admin Server, saya ingin nego Paket 1 Tahun Unlimited Coin.\nNomor HP/WA Akun: ${targetWa}${targetEmail ? `\nEmail Akun: ${targetEmail}` : ''}\nMohon informasi harga terbaiknya. Terima kasih.`;
       openExternalWhatsApp(buildWhatsAppLink(adminWa, msg));
       return;
     }
@@ -245,13 +272,13 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
     setSubmittingPkgId(pkg.id);
     setErrorMsg(null);
     try {
-      const res = await createClientOrder(targetWa, pkg.id);
+      const res = await createClientOrder(targetWa, pkg.id, targetEmail);
       recordTrackedPendingOrder(targetWa, res.order.order_code);
       setCreatedOrder({
         ...res.order,
         qr_code_url: res.order.qr_code_url || res.payment_info.qr_code_url,
       });
-      await loadPusatData(false, true, targetWa);
+      await loadPusatData(false, true, targetWa, targetEmail);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Gagal membuat order pembelian coin.');
     } finally {
@@ -309,13 +336,18 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
         >
           <div className="flex-1">
             <label htmlFor="pusat-wa" className="block text-xs font-bold text-slate-800">
-              1. Konfirmasi Nomor HP / WA Tujuan Aktivasi
+              1. Konfirmasi Nomor HP / WA & Email Tujuan Aktivasi (1 Email = 1 No HP · Bebas Device)
             </label>
             <p className="text-xs text-slate-500">
               Otomatis dinormalisasi ke format{' '}
               <span className="font-mono font-semibold text-blue-700">
                 {normalizedWa || 'Format harus 08...'}
               </span>
+              {(statusData?.client?.client_email || emailInput.trim()) && (
+                <span className="ml-2 font-mono text-slate-700">
+                  · {statusData?.client?.client_email || emailInput.trim().toLowerCase()}
+                </span>
+              )}
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -325,13 +357,21 @@ export const PusatCoinView: React.FC<PusatCoinViewProps> = ({
               value={waInput}
               onChange={(e) => setWaInput(e.target.value)}
               placeholder="081234567890"
-              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none sm:w-52"
+              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none sm:w-44"
+            />
+            <input
+              id="pusat-email"
+              type="email"
+              value={emailInput}
+              onChange={(e) => setEmailInput(e.target.value)}
+              placeholder="Email (opsional)"
+              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none sm:w-48"
             />
             <button
               type="submit"
               className="min-h-[44px] rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap"
             >
-              Konfirmasi Nomor
+              Konfirmasi Akun
             </button>
           </div>
         </form>

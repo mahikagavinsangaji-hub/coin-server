@@ -15,6 +15,7 @@ import {
   consumeClientCoins,
   getClientLogs,
   getClientStatus,
+  normalizeClientEmail,
   subscribeClientCloudSync,
 } from '../lib/api';
 import {
@@ -28,16 +29,21 @@ import { PurchaseApprovedToast } from './PurchaseApprovedToast';
 
 interface ClientDashboardViewProps {
   activeWa: string;
+  activeEmail?: string;
   onChangeActiveWa: (normalizedWa: string) => void;
+  onChangeActiveEmail?: (normalizedEmail: string) => void;
   onGoToPusatCoin: () => void;
 }
 
 export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
   activeWa,
+  activeEmail = '',
   onChangeActiveWa,
+  onChangeActiveEmail,
   onGoToPusatCoin,
 }) => {
   const [waInput, setWaInput] = useState(activeWa);
+  const [emailInput, setEmailInput] = useState(activeEmail);
   const [statusData, setStatusData] = useState<ClientStatusResponse | null>(null);
   const [logs, setLogs] = useState<CoinLog[]>([]);
   const [logsOffset, setLogsOffset] = useState(0);
@@ -52,7 +58,7 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
   const normalizedPreview = normalizeWhatsApp(waInput);
 
   const loadClientData = useCallback(
-    async (targetWa = activeWa, silent = false) => {
+    async (targetWa = activeWa, silent = false, targetEmail = activeEmail) => {
       if (!targetWa) {
         setStatusData(null);
         setLogs([]);
@@ -66,8 +72,8 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
       setSecurityError(null);
       try {
         const [statusRes, logRows] = await Promise.all([
-          getClientStatus(targetWa),
-          getClientLogs(targetWa, 20, 0),
+          getClientStatus(targetWa, targetEmail),
+          getClientLogs(targetWa, 20, 0, targetEmail),
         ]);
         const safeLogs = Array.isArray(logRows) ? logRows : [];
         const safeRecentOrders = Array.isArray(statusRes?.recent_orders)
@@ -91,7 +97,9 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
         if (
           msg.includes('UNAUTHORIZED_CLIENT_BUILD') ||
           msg.includes('CLIENT_BLOCKED') ||
-          msg.includes('DEVICE_LOCKED')
+          msg.includes('EMAIL_ALREADY_BOUND') ||
+          msg.includes('WA_BOUND_TO_OTHER_EMAIL') ||
+          msg.includes('INVALID_CLIENT_EMAIL')
         ) {
           setSecurityError(msg);
           setStatusData(null);
@@ -102,14 +110,15 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
         if (!silent) setLoading(false);
       }
     },
-    [activeWa]
+    [activeWa, activeEmail]
   );
 
-  // Fetch saat halaman dibuka, activeWa berubah, tab fokus kembali, atau saat Admin menyetujui order / ubah paket
+  // Fetch saat halaman dibuka, activeWa/activeEmail berubah, tab fokus kembali, atau saat Admin menyetujui order / ubah paket
   useEffect(() => {
     setWaInput(activeWa);
-    loadClientData(activeWa);
-  }, [activeWa, loadClientData]);
+    setEmailInput(activeEmail);
+    loadClientData(activeWa, false, activeEmail);
+  }, [activeWa, activeEmail, loadClientData]);
 
   useEffect(() => {
     const unsubSync = subscribeClientCloudSync((payload) => {
@@ -118,17 +127,17 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
       if (notice) {
         setApprovedNotice(notice);
       }
-      loadClientData(activeWa, true);
+      loadClientData(activeWa, true, activeEmail);
     });
     const onFocus = () => {
-      loadClientData(activeWa, true);
+      loadClientData(activeWa, true, activeEmail);
     };
     window.addEventListener('focus', onFocus);
     return () => {
       unsubSync();
       window.removeEventListener('focus', onFocus);
     };
-  }, [activeWa, loadClientData]);
+  }, [activeWa, activeEmail, loadClientData]);
 
   // Polling hemat egress: aktif HANYA jika client sedang memiliki order berstatus PENDING
   const hasPendingOrder = Boolean(
@@ -139,11 +148,11 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
     if (!hasPendingOrder || !activeWa) return;
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
-        void loadClientData(activeWa, true);
+        void loadClientData(activeWa, true, activeEmail);
       }
     }, 8000);
     return () => window.clearInterval(intervalId);
-  }, [hasPendingOrder, activeWa, loadClientData]);
+  }, [hasPendingOrder, activeWa, activeEmail, loadClientData]);
 
   const handleApplyWa = (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,11 +163,22 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
       });
       return;
     }
+    const normEmail = normalizeClientEmail(emailInput);
+    if (normEmail === null) {
+      setActionMessage({
+        type: 'error',
+        text: 'Format Email client tidak valid.',
+      });
+      return;
+    }
     setActionMessage(null);
+    if (normEmail !== activeEmail) {
+      onChangeActiveEmail?.(normEmail);
+    }
     if (normalizedPreview !== activeWa) {
       onChangeActiveWa(normalizedPreview);
-    } else {
-      void loadClientData(activeWa);
+    } else if (normEmail === activeEmail) {
+      void loadClientData(activeWa, false, normEmail);
     }
   };
 
@@ -166,11 +186,13 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
     setActionMessage(null);
     setSecurityError(null);
     setWaInput('');
+    setEmailInput('');
     setStatusData(null);
     setLogs([]);
     setLogsOffset(0);
     setHasMoreLogs(false);
     setApprovedNotice(null);
+    onChangeActiveEmail?.('');
     onChangeActiveWa('');
   };
 
@@ -180,7 +202,7 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
     setActionMessage(null);
     try {
       const refCode = `${actionType === 'TRANSAKSI' ? 'TRX' : 'EXP'}-${Date.now().toString().slice(-6)}`;
-      const res = await consumeClientCoins(activeWa, actionType, refCode);
+      const res = await consumeClientCoins(activeWa, actionType, refCode, activeEmail);
       const addedUnits = Number(res.added_server_units || 0);
       const unitNotice =
         addedUnits > 0
@@ -202,18 +224,20 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
           text: `${actionType === 'TRANSAKSI' ? 'Transaksi (1 coin)' : 'Ekspor (50 coin)'} berhasil. Rincian potong: Free ${res.deducted_free}, Reguler ${res.deducted_reguler}, Cadangan ${res.deducted_cadangan}.${unitNotice}`,
         });
       }
-      await loadClientData(activeWa);
+      await loadClientData(activeWa, false, activeEmail);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Aksi gagal diproses.';
       if (
         msg.includes('UNAUTHORIZED_CLIENT_BUILD') ||
         msg.includes('CLIENT_BLOCKED') ||
-        msg.includes('DEVICE_LOCKED')
+        msg.includes('EMAIL_ALREADY_BOUND') ||
+        msg.includes('WA_BOUND_TO_OTHER_EMAIL') ||
+        msg.includes('INVALID_CLIENT_EMAIL')
       ) {
         setSecurityError(msg);
       } else {
         setActionMessage({ type: 'error', text: msg });
-        await loadClientData(activeWa);
+        await loadClientData(activeWa, false, activeEmail);
       }
     } finally {
       setActionBusy(null);
@@ -224,7 +248,7 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
     if (loading) return;
     setLoading(true);
     try {
-      const more = await getClientLogs(activeWa, 20, logsOffset);
+      const more = await getClientLogs(activeWa, 20, logsOffset, activeEmail);
       const safeMore = Array.isArray(more) ? more : [];
       setLogs((prev) => [...prev, ...safeMore]);
       setLogsOffset((prev) => prev + safeMore.length);
@@ -244,7 +268,7 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Pemilih Akun WhatsApp Client */}
+      {/* Pemilih Akun WhatsApp & Email Client */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex-1">
@@ -252,7 +276,7 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
               Dashboard Client
             </h1>
             <p className="mt-1 text-xs text-slate-500">
-              Saldo & status diperbarui saat halaman dibuka, tombol segarkan ditekan, atau sebelum/sesudah transaksi (hemat egress).
+              Aturan 1 Email = 1 No HP (Bebas Device). Saldo & status diperbarui saat halaman dibuka, tombol segarkan ditekan, atau sebelum/sesudah transaksi.
             </p>
           </div>
 
@@ -267,14 +291,27 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
                 value={waInput}
                 onChange={(e) => setWaInput(e.target.value)}
                 placeholder="081234567890"
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20 sm:w-56"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20 sm:w-44"
+              />
+            </div>
+            <div>
+              <label htmlFor="client-email-input" className="mb-1 block text-xs font-semibold text-slate-700">
+                Email Client (Opsional)
+              </label>
+              <input
+                id="client-email-input"
+                type="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                placeholder="kasir@toko.id"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20 sm:w-48"
               />
             </div>
             <button
               type="submit"
               className="min-h-[44px] rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
-              Gunakan Nomor
+              Gunakan Akun
             </button>
             <button
               type="button"
@@ -300,11 +337,26 @@ export const ClientDashboardView: React.FC<ClientDashboardViewProps> = ({
               Belum ada nomor WA aktif (otomatis kosong saat disegarkan untuk mencegah transaksi ganda).
             </span>
           )}
+          {(client?.client_email || activeEmail) && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                Email Terhubung:{' '}
+                <strong className="font-mono text-blue-700">{client?.client_email || activeEmail}</strong>
+              </span>
+            </>
+          )}
+          {activeWa && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="font-semibold text-emerald-700">Bebas Device</span>
+            </>
+          )}
           {normalizedPreview && normalizedPreview !== activeWa && (
             <>
               <span aria-hidden="true">·</span>
               <span className="text-blue-700">
-                Normalisasi input: <strong className="font-mono">{normalizedPreview}</strong> (klik Gunakan Nomor)
+                Normalisasi input: <strong className="font-mono">{normalizedPreview}</strong> (klik Gunakan Akun)
               </span>
             </>
           )}

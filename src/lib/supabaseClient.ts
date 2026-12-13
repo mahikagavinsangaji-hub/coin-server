@@ -100,6 +100,9 @@ export function isDatabaseConnectionError(rawMessage: string): boolean {
     upper.includes('NEXT_DAY_STOPPED') ||
     upper.includes('CLIENT_BLOCKED') ||
     upper.includes('DEVICE_LOCKED') ||
+    upper.includes('EMAIL_ALREADY_BOUND') ||
+    upper.includes('WA_BOUND_TO_OTHER_EMAIL') ||
+    upper.includes('INVALID_CLIENT_EMAIL') ||
     upper.includes('INVALID_WA_NUMBER') ||
     upper.includes('INVALID_ADMIN_WA') ||
     upper.includes('INVALID_DELTA') ||

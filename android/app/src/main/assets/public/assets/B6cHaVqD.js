@@ -1,7 +1,28 @@
 import { a as __toESM } from "./IU03mCrw.js";
-import { A as Infinity$1, B as createLucideIcon, F as Coins, I as CircleCheck, M as Download, T as RefreshCw, a as formatWhatsAppDisplay, c as consumeClientCoins, d as getClientLogs, f as getClientStatus, i as formatJakartaDateTime, k as Layers, m as subscribeClientCloudSync, o as normalizeWhatsApp, x as TriangleAlert, z as ArrowRight } from "./CQPlF_Mr.js";
+import { A as CircleCheck, E as Infinity$1, N as ArrowRight, S as RefreshCw, a as formatWhatsAppDisplay, c as consumeClientCoins, d as getClientLogs, f as getClientStatus, h as subscribeClientCloudSync, i as formatJakartaDateTime, k as Coins, o as normalizeWhatsApp, p as normalizeClientEmail, v as TriangleAlert } from "./BiIxKq4y.js";
+import { b as createLucideIcon, y as Download } from "./B94sgsYO.js";
 import { r as require_react, t as require_jsx_runtime } from "./C-nO3EKH.js";
-import { n as buildNoticeFromSyncPayload, r as detectNewlyApprovedOrder, t as PurchaseApprovedToast } from "./B_90CjRn.js";
+import { n as buildNoticeFromSyncPayload, r as detectNewlyApprovedOrder, t as PurchaseApprovedToast } from "./moVIroyW.js";
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Layers = createLucideIcon("layers", [
+	["path", {
+		d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
+		key: "zw3jo"
+	}],
+	["path", {
+		d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
+		key: "1wduqc"
+	}],
+	["path", {
+		d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
+		key: "kqbvx6"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -28,8 +49,9 @@ var Zap = createLucideIcon("zap", [["path", {
 // src/components/ClientDashboardView.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
-var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
+var ClientDashboardView = ({ activeWa, activeEmail = "", onChangeActiveWa, onChangeActiveEmail, onGoToPusatCoin }) => {
 	const [waInput, setWaInput] = (0, import_react.useState)(activeWa);
+	const [emailInput, setEmailInput] = (0, import_react.useState)(activeEmail);
 	const [statusData, setStatusData] = (0, import_react.useState)(null);
 	const [logs, setLogs] = (0, import_react.useState)([]);
 	const [logsOffset, setLogsOffset] = (0, import_react.useState)(0);
@@ -40,7 +62,7 @@ var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
 	const [actionMessage, setActionMessage] = (0, import_react.useState)(null);
 	const [approvedNotice, setApprovedNotice] = (0, import_react.useState)(null);
 	const normalizedPreview = normalizeWhatsApp(waInput);
-	const loadClientData = (0, import_react.useCallback)(async (targetWa = activeWa, silent = false) => {
+	const loadClientData = (0, import_react.useCallback)(async (targetWa = activeWa, silent = false, targetEmail = activeEmail) => {
 		if (!targetWa) {
 			setStatusData(null);
 			setLogs([]);
@@ -53,7 +75,7 @@ var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
 		if (!silent) setLoading(true);
 		setSecurityError(null);
 		try {
-			const [statusRes, logRows] = await Promise.all([getClientStatus(targetWa), getClientLogs(targetWa, 20, 0)]);
+			const [statusRes, logRows] = await Promise.all([getClientStatus(targetWa, targetEmail), getClientLogs(targetWa, 20, 0, targetEmail)]);
 			const safeLogs = Array.isArray(logRows) ? logRows : [];
 			const safeRecentOrders = Array.isArray(statusRes?.recent_orders) ? statusRes.recent_orders : [];
 			setStatusData(statusRes);
@@ -64,7 +86,7 @@ var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
 			if (newlyApproved) setApprovedNotice(newlyApproved);
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : "Gagal memuat status client.";
-			if (msg.includes("UNAUTHORIZED_CLIENT_BUILD") || msg.includes("CLIENT_BLOCKED") || msg.includes("DEVICE_LOCKED")) {
+			if (msg.includes("UNAUTHORIZED_CLIENT_BUILD") || msg.includes("CLIENT_BLOCKED") || msg.includes("EMAIL_ALREADY_BOUND") || msg.includes("WA_BOUND_TO_OTHER_EMAIL") || msg.includes("INVALID_CLIENT_EMAIL")) {
 				setSecurityError(msg);
 				setStatusData(null);
 			} else if (!silent) setActionMessage({
@@ -74,37 +96,47 @@ var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
 		} finally {
 			if (!silent) setLoading(false);
 		}
-	}, [activeWa]);
+	}, [activeWa, activeEmail]);
 	(0, import_react.useEffect)(() => {
 		setWaInput(activeWa);
-		loadClientData(activeWa);
-	}, [activeWa, loadClientData]);
+		setEmailInput(activeEmail);
+		loadClientData(activeWa, false, activeEmail);
+	}, [
+		activeWa,
+		activeEmail,
+		loadClientData
+	]);
 	(0, import_react.useEffect)(() => {
 		const unsubSync = subscribeClientCloudSync((payload) => {
 			if (payload.no_wa && payload.no_wa !== activeWa) return;
 			const notice = buildNoticeFromSyncPayload(activeWa, payload);
 			if (notice) setApprovedNotice(notice);
-			loadClientData(activeWa, true);
+			loadClientData(activeWa, true, activeEmail);
 		});
 		const onFocus = () => {
-			loadClientData(activeWa, true);
+			loadClientData(activeWa, true, activeEmail);
 		};
 		window.addEventListener("focus", onFocus);
 		return () => {
 			unsubSync();
 			window.removeEventListener("focus", onFocus);
 		};
-	}, [activeWa, loadClientData]);
+	}, [
+		activeWa,
+		activeEmail,
+		loadClientData
+	]);
 	const hasPendingOrder = Boolean(statusData?.recent_orders?.some((ord) => ord.status === "PENDING"));
 	(0, import_react.useEffect)(() => {
 		if (!hasPendingOrder || !activeWa) return;
 		const intervalId = window.setInterval(() => {
-			if (document.visibilityState === "visible") loadClientData(activeWa, true);
+			if (document.visibilityState === "visible") loadClientData(activeWa, true, activeEmail);
 		}, 8e3);
 		return () => window.clearInterval(intervalId);
 	}, [
 		hasPendingOrder,
 		activeWa,
+		activeEmail,
 		loadClientData
 	]);
 	const handleApplyWa = (e) => {
@@ -116,19 +148,30 @@ var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
 			});
 			return;
 		}
+		const normEmail = normalizeClientEmail(emailInput);
+		if (normEmail === null) {
+			setActionMessage({
+				type: "error",
+				text: "Format Email client tidak valid."
+			});
+			return;
+		}
 		setActionMessage(null);
+		if (normEmail !== activeEmail) onChangeActiveEmail?.(normEmail);
 		if (normalizedPreview !== activeWa) onChangeActiveWa(normalizedPreview);
-		else loadClientData(activeWa);
+		else if (normEmail === activeEmail) loadClientData(activeWa, false, normEmail);
 	};
 	const handleRefreshClick = () => {
 		setActionMessage(null);
 		setSecurityError(null);
 		setWaInput("");
+		setEmailInput("");
 		setStatusData(null);
 		setLogs([]);
 		setLogsOffset(0);
 		setHasMoreLogs(false);
 		setApprovedNotice(null);
+		onChangeActiveEmail?.("");
 		onChangeActiveWa("");
 	};
 	const handleConsume = async (actionType) => {
@@ -137,7 +180,7 @@ var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
 		setActionMessage(null);
 		try {
 			const refCode = `${actionType === "TRANSAKSI" ? "TRX" : "EXP"}-${Date.now().toString().slice(-6)}`;
-			const res = await consumeClientCoins(activeWa, actionType, refCode);
+			const res = await consumeClientCoins(activeWa, actionType, refCode, activeEmail);
 			const addedUnits = Number(res.added_server_units || 0);
 			const unitNotice = addedUnits > 0 ? ` (+${addedUnits} unit alokasi server dari aturan per 3 coin)` : "";
 			if (res.maintenance_free) setActionMessage({
@@ -152,16 +195,16 @@ var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
 				type: "success",
 				text: `${actionType === "TRANSAKSI" ? "Transaksi (1 coin)" : "Ekspor (50 coin)"} berhasil. Rincian potong: Free ${res.deducted_free}, Reguler ${res.deducted_reguler}, Cadangan ${res.deducted_cadangan}.${unitNotice}`
 			});
-			await loadClientData(activeWa);
+			await loadClientData(activeWa, false, activeEmail);
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : "Aksi gagal diproses.";
-			if (msg.includes("UNAUTHORIZED_CLIENT_BUILD") || msg.includes("CLIENT_BLOCKED") || msg.includes("DEVICE_LOCKED")) setSecurityError(msg);
+			if (msg.includes("UNAUTHORIZED_CLIENT_BUILD") || msg.includes("CLIENT_BLOCKED") || msg.includes("EMAIL_ALREADY_BOUND") || msg.includes("WA_BOUND_TO_OTHER_EMAIL") || msg.includes("INVALID_CLIENT_EMAIL")) setSecurityError(msg);
 			else {
 				setActionMessage({
 					type: "error",
 					text: msg
 				});
-				await loadClientData(activeWa);
+				await loadClientData(activeWa, false, activeEmail);
 			}
 		} finally {
 			setActionBusy(null);
@@ -171,7 +214,7 @@ var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
 		if (loading) return;
 		setLoading(true);
 		try {
-			const more = await getClientLogs(activeWa, 20, logsOffset);
+			const more = await getClientLogs(activeWa, 20, logsOffset, activeEmail);
 			const safeMore = Array.isArray(more) ? more : [];
 			setLogs((prev) => [...prev, ...safeMore]);
 			setLogsOffset((prev) => prev + safeMore.length);
@@ -201,7 +244,7 @@ var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
 							children: "Dashboard Client"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "mt-1 text-xs text-slate-500",
-							children: "Saldo & status diperbarui saat halaman dibuka, tombol segarkan ditekan, atau sebelum/sesudah transaksi (hemat egress)."
+							children: "Aturan 1 Email = 1 No HP (Bebas Device). Saldo & status diperbarui saat halaman dibuka, tombol segarkan ditekan, atau sebelum/sesudah transaksi."
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 						onSubmit: handleApplyWa,
@@ -217,12 +260,24 @@ var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
 								value: waInput,
 								onChange: (e) => setWaInput(e.target.value),
 								placeholder: "081234567890",
-								className: "min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20 sm:w-56"
+								className: "min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20 sm:w-44"
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "client-email-input",
+								className: "mb-1 block text-xs font-semibold text-slate-700",
+								children: "Email Client (Opsional)"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "client-email-input",
+								type: "email",
+								value: emailInput,
+								onChange: (e) => setEmailInput(e.target.value),
+								placeholder: "kasir@toko.id",
+								className: "min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20 sm:w-48"
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "submit",
 								className: "min-h-[44px] rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0",
-								children: "Gunakan Nomor"
+								children: "Gunakan Akun"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
@@ -248,6 +303,24 @@ var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
 							className: "text-slate-500",
 							children: "Belum ada nomor WA aktif (otomatis kosong saat disegarkan untuk mencegah transaksi ganda)."
 						}),
+						(client?.client_email || activeEmail) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							"Email Terhubung:",
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+								className: "font-mono text-blue-700",
+								children: client?.client_email || activeEmail
+							})
+						] })] }),
+						activeWa && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-semibold text-emerald-700",
+							children: "Bebas Device"
+						})] }),
 						normalizedPreview && normalizedPreview !== activeWa && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							"aria-hidden": "true",
 							children: "·"
@@ -259,7 +332,7 @@ var ClientDashboardView = ({ activeWa, onChangeActiveWa, onGoToPusatCoin }) => {
 									className: "font-mono",
 									children: normalizedPreview
 								}),
-								" (klik Gunakan Nomor)"
+								" (klik Gunakan Akun)"
 							]
 						})] }),
 						statusData?.server_time_jakarta && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {

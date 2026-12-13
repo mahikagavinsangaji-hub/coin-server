@@ -10,7 +10,7 @@ export interface CoinConnectorConfig {
   clientAccessKey: string;
   supabaseUrl: string;
   supabaseAnonKey: string;
-  deviceId?: string;
+  email?: string;
 }
 
 export interface ApprovedOrderNotification {
@@ -144,7 +144,7 @@ export function filterDuePromoPackages(
   });
 }
 
-const CLIENT_DEVICE_ID_KEY = 'mahika_client_device_id_v1';
+const CLIENT_EMAIL_KEY = 'mahika_client_email_v1';
 
 export class CoinServerConnector {
   private readonly client: SupabaseClient;
@@ -158,83 +158,87 @@ export class CoinServerConnector {
   }
 
   /**
-   * Ambil atau buat Device ID unik yang tersimpan permanen di perangkat client.
-   * Dipakai server untuk mengunci 1 nomor HP/WA hanya pada 1 perangkat aktif.
+   * Normalisasi & validasi alamat email untuk aturan 1 Email = 1 No HP (Bebas Device).
    */
-  static getOrCreateDeviceId(customDeviceId?: string): string {
-    const cleanCustom = (customDeviceId || '').trim().slice(0, 120);
-    if (cleanCustom) {
-      CoinServerConnector.persistDeviceId(cleanCustom);
-      return cleanCustom;
+  static normalizeEmail(raw: string): string | null {
+    const clean = (raw || '').trim().toLowerCase();
+    if (!clean || clean.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+      return null;
     }
-
-    const candidates: Array<string | null> = [];
-    try {
-      candidates.push(localStorage.getItem(CLIENT_DEVICE_ID_KEY));
-    } catch {
-      // Abaikan
-    }
-    try {
-      candidates.push(sessionStorage.getItem(CLIENT_DEVICE_ID_KEY));
-    } catch {
-      // Abaikan
-    }
-    try {
-      if (typeof document !== 'undefined') {
-        const m = document.cookie.split('; ').find((r) => r.startsWith(`${CLIENT_DEVICE_ID_KEY}=`));
-        if (m) candidates.push(decodeURIComponent(m.split('=').slice(1).join('=')));
-      }
-    } catch {
-      // Abaikan
-    }
-
-    for (const c of candidates) {
-      const cleaned = (c || '').trim().slice(0, 120);
-      if (cleaned) {
-        CoinServerConnector.persistDeviceId(cleaned);
-        return cleaned;
-      }
-    }
-
-    const generated =
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? `DEV-${crypto.randomUUID()}`
-        : `DEV-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}${Math.random().toString(36).slice(2, 8)}`;
-
-    CoinServerConnector.persistDeviceId(generated);
-    return generated;
+    return clean;
   }
 
-  private static persistDeviceId(deviceId: string): void {
+  /**
+   * Simpan email client yang sedang login agar tetap sinkron dengan nomor HP/WA di perangkat mana pun.
+   */
+  static saveClientEmail(rawEmail: string): string | null {
+    const email = CoinServerConnector.normalizeEmail(rawEmail);
+    if (!email) return null;
     try {
-      localStorage.setItem(CLIENT_DEVICE_ID_KEY, deviceId);
+      localStorage.setItem(CLIENT_EMAIL_KEY, email);
     } catch {
       // Abaikan
     }
     try {
-      sessionStorage.setItem(CLIENT_DEVICE_ID_KEY, deviceId);
+      sessionStorage.setItem(CLIENT_EMAIL_KEY, email);
+    } catch {
+      // Abaikan
+    }
+    return email;
+  }
+
+  static getSavedClientEmail(): string | null {
+    const candidates: Array<string | null> = [];
+    try {
+      candidates.push(localStorage.getItem(CLIENT_EMAIL_KEY));
     } catch {
       // Abaikan
     }
     try {
-      if (typeof document !== 'undefined') {
-        document.cookie = `${CLIENT_DEVICE_ID_KEY}=${encodeURIComponent(deviceId)}; path=/; max-age=315360000; SameSite=Lax`;
-      }
+      candidates.push(sessionStorage.getItem(CLIENT_EMAIL_KEY));
+    } catch {
+      // Abaikan
+    }
+    for (const c of candidates) {
+      const normalized = c ? CoinServerConnector.normalizeEmail(c) : null;
+      if (normalized) return normalized;
+    }
+    return null;
+  }
+
+  static clearSavedClientEmail(): void {
+    try {
+      localStorage.removeItem(CLIENT_EMAIL_KEY);
+    } catch {
+      // Abaikan
+    }
+    try {
+      sessionStorage.removeItem(CLIENT_EMAIL_KEY);
     } catch {
       // Abaikan
     }
   }
 
   /**
-   * Deteksi apakah error berasal dari penguncian perangkat (nomor sudah dipakai perangkat lain).
+   * Deteksi apakah error berasal dari aturan 1 Email = 1 Nomor HP/WA.
    */
-  static isDeviceLockedError(err: unknown): boolean {
-    const msg = err instanceof Error ? err.message : String(err || '');
-    return msg.toUpperCase().includes('DEVICE_LOCKED');
+  static isEmailBindingError(err: unknown): boolean {
+    const upper = (err instanceof Error ? err.message : String(err || '')).toUpperCase();
+    return (
+      upper.includes('EMAIL_ALREADY_BOUND') ||
+      upper.includes('WA_BOUND_TO_OTHER_EMAIL') ||
+      upper.includes('INVALID_CLIENT_EMAIL')
+    );
   }
 
-  getDeviceId(): string {
-    return CoinServerConnector.getOrCreateDeviceId(this.config.deviceId);
+  private resolveEmail(rawEmail?: string): string {
+    const candidate = (rawEmail ?? this.config.email ?? '').trim();
+    if (!candidate) return '';
+    const normalized = CoinServerConnector.normalizeEmail(candidate);
+    if (!normalized) {
+      throw new Error('Format alamat email tidak valid.');
+    }
+    return normalized;
   }
 
   /**
@@ -331,17 +335,18 @@ export class CoinServerConnector {
   }
 
   /**
-   * Cek status server (maintenance / blokir / integritas) & ambil saldo terpisah client.
-   * Panggil saat aplikasi dibuka, tombol Segarkan ditekan, atau sebelum transaksi.
+   * Cek status server (maintenance / blokir / integritas / aturan 1 Email = 1 No HP) & ambil saldo client.
+   * Bebas dipakai di perangkat mana saja selama pasangan Email & No HP/WA sesuai.
    */
-  async getStatus(rawPhone: string) {
+  async getStatus(rawPhone: string, rawEmail?: string) {
     const phone = CoinServerConnector.normalizePhone08(rawPhone);
     if (!phone) throw new Error('Nomor HP/WA tidak valid (wajib format 08...).');
+    const email = this.resolveEmail(rawEmail);
 
     const { data, error } = await this.client.rpc('rpc_client_get_status', {
       p_no_wa: phone,
       p_app_signature: this.config.clientAccessKey,
-      p_device_id: this.getDeviceId(),
+      p_email: email,
     });
     if (error) throw new Error(error.message);
     return data;
@@ -350,16 +355,17 @@ export class CoinServerConnector {
   /**
    * Potong 1 Coin untuk 1 Transaksi (atau 0 jika Unlimited aktif).
    */
-  async consumeTransaction(rawPhone: string, refCode = '') {
+  async consumeTransaction(rawPhone: string, refCode = '', rawEmail?: string) {
     const phone = CoinServerConnector.normalizePhone08(rawPhone);
     if (!phone) throw new Error('Nomor HP/WA tidak valid.');
+    const email = this.resolveEmail(rawEmail);
 
     const { data, error } = await this.client.rpc('rpc_client_consume_coins', {
       p_no_wa: phone,
       p_action_type: 'TRANSAKSI',
       p_ref_code: refCode,
       p_app_signature: this.config.clientAccessKey,
-      p_device_id: this.getDeviceId(),
+      p_email: email,
     });
     if (error) throw new Error(error.message);
     return data;
@@ -368,16 +374,17 @@ export class CoinServerConnector {
   /**
    * Potong 50 Coin untuk 1 Ekspor Data (atau 0 jika Unlimited aktif).
    */
-  async consumeExport(rawPhone: string, refCode = '') {
+  async consumeExport(rawPhone: string, refCode = '', rawEmail?: string) {
     const phone = CoinServerConnector.normalizePhone08(rawPhone);
     if (!phone) throw new Error('Nomor HP/WA tidak valid.');
+    const email = this.resolveEmail(rawEmail);
 
     const { data, error } = await this.client.rpc('rpc_client_consume_coins', {
       p_no_wa: phone,
       p_action_type: 'EKSPOR',
       p_ref_code: refCode,
       p_app_signature: this.config.clientAccessKey,
-      p_device_id: this.getDeviceId(),
+      p_email: email,
     });
     if (error) throw new Error(error.message);
     return data;
@@ -386,15 +393,16 @@ export class CoinServerConnector {
   /**
    * Buat Order Pembelian Coin (menghasilkan ORD-YYYYMMDD-XXXX + QR Code khusus paket).
    */
-  async createOrder(rawPhone: string, packageId: string) {
+  async createOrder(rawPhone: string, packageId: string, rawEmail?: string) {
     const phone = CoinServerConnector.normalizePhone08(rawPhone);
     if (!phone) throw new Error('Nomor HP/WA tidak valid.');
+    const email = this.resolveEmail(rawEmail);
 
     const { data, error } = await this.client.rpc('rpc_client_create_order', {
       p_no_wa: phone,
       p_package_id: packageId,
       p_app_signature: this.config.clientAccessKey,
-      p_device_id: this.getDeviceId(),
+      p_email: email,
     });
     if (error) throw new Error(error.message);
 
@@ -431,9 +439,9 @@ export class CoinServerConnector {
    * Sinkronkan daftar paket aktif dan info pembayaran terbaru dari cloud Supabase
    * lalu simpan ke penyimpanan cloud/lokal aplikasi client.
    */
-  async syncPackagesAndPayment(rawPhone: string) {
+  async syncPackagesAndPayment(rawPhone: string, rawEmail?: string) {
     const [statusRes, pkgRes] = await Promise.all([
-      this.getStatus(rawPhone),
+      this.getStatus(rawPhone, rawEmail),
       this.client
         .from('coin_packages')
         .select('id, name, package_type, coin_amount, duration_months, price_idr, service_fee_percent, tax_percent, discount_percent, promo_active, promo_poster_url, promo_interval_minutes, description, qr_code_url, is_active, sort_order')
@@ -477,9 +485,10 @@ export class CoinServerConnector {
    * Saat Admin menekan "Setujui", saldo di Client langsung terupdate dan memicu notifikasi "Pembelian Berhasil".
    * Hemat egress: hanya melakukan cek cadangan setiap 10 detik JIKA ada order berstatus PENDING.
    */
-  subscribeOrderApproval(rawPhone: string, callbacks: OrderApprovalCallbacks) {
+  subscribeOrderApproval(rawPhone: string, callbacks: OrderApprovalCallbacks, rawEmail?: string) {
     const phone = CoinServerConnector.normalizePhone08(rawPhone);
     if (!phone) throw new Error('Nomor HP/WA tidak valid (wajib format 08...).');
+    const resolvedEmail = this.resolveEmail(rawEmail);
 
     const seenKey = `mahika_seen_approved_${phone}`;
     let seenCodes: Set<string>;
@@ -503,7 +512,7 @@ export class CoinServerConnector {
     const syncNow = async () => {
       if (disposed) return;
       try {
-        const res = await this.getStatus(phone);
+        const res = await this.getStatus(phone, resolvedEmail);
         if (disposed) return;
         callbacks.onStatusUpdate(res);
 

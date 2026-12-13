@@ -120,8 +120,9 @@ export interface ClientBalanceState {
   server_purchase_units: number;
   free_reset_month: string;
   cadangan_reset_at: string;
-  active_device_id?: string;
-  device_locked?: boolean;
+  client_email?: string;
+  email_bound?: boolean;
+  bebas_device?: boolean;
   maintenance_mode?: boolean;
 }
 
@@ -212,8 +213,8 @@ export interface AdminClientRow {
   used_coin_accumulator: number;
   is_blocked: boolean;
   block_reason: string;
-  active_device_id?: string;
-  device_bound_at?: string | null;
+  client_email?: string;
+  email_bound_at?: string | null;
   created_at?: string;
   updated_at: string;
 }

@@ -6,7 +6,6 @@ import {
   Globe,
   Lock,
   RefreshCw,
-  Settings,
   ShieldCheck,
   User,
 } from 'lucide-react';
@@ -23,12 +22,10 @@ import type { AdminSession } from '../lib/types';
 
 interface AdminLoginViewProps {
   onLoginSuccess: (session: AdminSession) => void;
-  onOpenSupabaseConnect?: () => void;
 }
 
 export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
   onLoginSuccess,
-  onOpenSupabaseConnect,
 }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -287,19 +284,6 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
               {loading ? 'Memproses Login...' : 'Masuk ke Panel Server'}
             </button>
           </form>
-
-          {onOpenSupabaseConnect && (
-            <div className="mt-4 flex justify-center border-t border-slate-100 pt-3">
-              <button
-                type="button"
-                onClick={onOpenSupabaseConnect}
-                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
-              >
-                <Settings className="h-3 w-3" />
-                <span>Setup</span>
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </div>

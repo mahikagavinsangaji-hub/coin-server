@@ -1,13 +1,15 @@
 import { a as __toESM } from "./IU03mCrw.js";
-import { D as MessageCircle, E as QrCode, I as CircleCheck, L as Check, M as Download, P as Copy, S as Sparkles, T as RefreshCw, a as formatWhatsAppDisplay, b as X, f as getClientStatus, i as formatJakartaDateTime, j as ExternalLink, l as createClientOrder, m as subscribeClientCloudSync, n as buildWhatsAppLink, o as normalizeWhatsApp, p as readClientCloudSnapshot, r as formatIDR, s as openExternalWhatsApp, t as computePackagePricing, u as fetchActivePackages, v as AnimatePresence, w as ShoppingBag } from "./CQPlF_Mr.js";
+import { A as CircleCheck, C as QrCode, D as ExternalLink, O as Copy, S as RefreshCw, _ as X, a as formatWhatsAppDisplay, f as getClientStatus, g as AnimatePresence, h as subscribeClientCloudSync, i as formatJakartaDateTime, j as Check, l as createClientOrder, m as readClientCloudSnapshot, n as buildWhatsAppLink, o as normalizeWhatsApp, p as normalizeClientEmail, r as formatIDR, s as openExternalWhatsApp, t as computePackagePricing, u as fetchActivePackages, w as MessageCircle, x as ShoppingBag, y as Sparkles } from "./BiIxKq4y.js";
+import { y as Download } from "./B94sgsYO.js";
 import { t as motion } from "./HzhJjcRS.js";
 import { r as require_react, t as require_jsx_runtime } from "./C-nO3EKH.js";
-import { i as recordTrackedPendingOrder, n as buildNoticeFromSyncPayload, r as detectNewlyApprovedOrder, t as PurchaseApprovedToast } from "./B_90CjRn.js";
+import { i as recordTrackedPendingOrder, n as buildNoticeFromSyncPayload, r as detectNewlyApprovedOrder, t as PurchaseApprovedToast } from "./moVIroyW.js";
 // src/components/PusatCoinView.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
-var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlightedPkgId = null, promoClickSeq = 0 }) => {
+var PusatCoinView = ({ activeWa, activeEmail = "", onChangeActiveWa, onChangeActiveEmail, onBackToDashboard, highlightedPkgId = null, promoClickSeq = 0 }) => {
 	const [waInput, setWaInput] = (0, import_react.useState)(activeWa);
+	const [emailInput, setEmailInput] = (0, import_react.useState)(activeEmail);
 	const [packages, setPackages] = (0, import_react.useState)([]);
 	const [statusData, setStatusData] = (0, import_react.useState)(null);
 	const [createdOrder, setCreatedOrder] = (0, import_react.useState)(null);
@@ -19,7 +21,7 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlighte
 	const [focusedPromoPkgId, setFocusedPromoPkgId] = (0, import_react.useState)(highlightedPkgId);
 	const [syncedAt, setSyncedAt] = (0, import_react.useState)(() => readClientCloudSnapshot()?.synced_at || "");
 	const normalizedWa = normalizeWhatsApp(waInput);
-	const loadPusatData = (0, import_react.useCallback)(async (forceRefresh = false, silent = false, targetWa = activeWa) => {
+	const loadPusatData = (0, import_react.useCallback)(async (forceRefresh = false, silent = false, targetWa = activeWa, targetEmail = activeEmail) => {
 		if (!silent) setLoading(true);
 		setErrorMsg(null);
 		try {
@@ -31,7 +33,7 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlighte
 				if (snap?.synced_at) setSyncedAt(snap.synced_at);
 				return;
 			}
-			const [pkgs, st] = await Promise.all([fetchActivePackages(forceRefresh), getClientStatus(targetWa)]);
+			const [pkgs, st] = await Promise.all([fetchActivePackages(forceRefresh), getClientStatus(targetWa, targetEmail)]);
 			const safePkgs = Array.isArray(pkgs) ? pkgs : [];
 			const safeOrders = Array.isArray(st?.recent_orders) ? st.recent_orders : [];
 			setPackages(safePkgs);
@@ -48,7 +50,7 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlighte
 			if (snap?.synced_at) setSyncedAt(snap.synced_at);
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : "Gagal memuat daftar paket coin.";
-			if (msg.includes("DEVICE_LOCKED") || msg.includes("CLIENT_BLOCKED") || msg.includes("UNAUTHORIZED_CLIENT_BUILD")) setStatusData(null);
+			if (msg.includes("CLIENT_BLOCKED") || msg.includes("UNAUTHORIZED_CLIENT_BUILD") || msg.includes("EMAIL_ALREADY_BOUND") || msg.includes("WA_BOUND_TO_OTHER_EMAIL") || msg.includes("INVALID_CLIENT_EMAIL")) setStatusData(null);
 			const snap = readClientCloudSnapshot();
 			if (snap && Array.isArray(snap.packages) && snap.packages.length > 0) {
 				setPackages(snap.packages);
@@ -58,11 +60,16 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlighte
 		} finally {
 			if (!silent) setLoading(false);
 		}
-	}, [activeWa]);
+	}, [activeWa, activeEmail]);
 	(0, import_react.useEffect)(() => {
 		setWaInput(activeWa);
-		loadPusatData(false);
-	}, [activeWa, loadPusatData]);
+		setEmailInput(activeEmail);
+		loadPusatData(false, false, activeWa, activeEmail);
+	}, [
+		activeWa,
+		activeEmail,
+		loadPusatData
+	]);
 	(0, import_react.useEffect)(() => {
 		const unsub = subscribeClientCloudSync((payload) => {
 			if (payload.no_wa && payload.no_wa !== activeWa) return;
@@ -74,27 +81,32 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlighte
 					status: "APPROVED"
 				} : prev);
 			}
-			loadPusatData(payload.event === "CONFIG_UPDATED", true);
+			loadPusatData(payload.event === "CONFIG_UPDATED", true, activeWa, activeEmail);
 		});
 		const onFocus = () => {
-			loadPusatData(true, true);
+			loadPusatData(true, true, activeWa, activeEmail);
 		};
 		window.addEventListener("focus", onFocus);
 		return () => {
 			unsub();
 			window.removeEventListener("focus", onFocus);
 		};
-	}, [activeWa, loadPusatData]);
+	}, [
+		activeWa,
+		activeEmail,
+		loadPusatData
+	]);
 	const hasPendingOrder = Boolean(createdOrder?.status === "PENDING" || statusData?.recent_orders?.some((ord) => ord.status === "PENDING"));
 	(0, import_react.useEffect)(() => {
 		if (!hasPendingOrder || !activeWa) return;
 		const intervalId = window.setInterval(() => {
-			if (document.visibilityState === "visible") loadPusatData(false, true);
+			if (document.visibilityState === "visible") loadPusatData(false, true, activeWa, activeEmail);
 		}, 8e3);
 		return () => window.clearInterval(intervalId);
 	}, [
 		hasPendingOrder,
 		activeWa,
+		activeEmail,
 		loadPusatData
 	]);
 	(0, import_react.useEffect)(() => {
@@ -119,18 +131,26 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlighte
 			setErrorMsg("Nomor HP/WA tidak valid. Wajib diawali 08 (contoh: 081234567890).");
 			return;
 		}
+		const normEmail = normalizeClientEmail(emailInput);
+		if (normEmail === null) {
+			setErrorMsg("Format Email client tidak valid.");
+			return;
+		}
 		setErrorMsg(null);
+		if (normEmail !== activeEmail) onChangeActiveEmail?.(normEmail);
 		if (normalizedWa !== activeWa) onChangeActiveWa(normalizedWa);
-		else loadPusatData(true);
+		else if (normEmail === activeEmail) loadPusatData(true, false, activeWa, normEmail);
 	};
 	const handleRefreshPackages = () => {
 		setErrorMsg(null);
 		setWaInput("");
+		setEmailInput("");
 		setCreatedOrder(null);
 		setStatusData(null);
 		setApprovedNotice(null);
+		onChangeActiveEmail?.("");
 		onChangeActiveWa("");
-		loadPusatData(true, false, "");
+		loadPusatData(true, false, "", "");
 	};
 	const handleOrderPackage = async (pkg) => {
 		const targetWa = normalizedWa || activeWa;
@@ -138,10 +158,16 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlighte
 			setErrorMsg("Masukkan Nomor HP/WA aktif terlebih dahulu (format 08...) sebelum memilih paket.");
 			return;
 		}
+		const targetEmail = normalizeClientEmail(emailInput || activeEmail);
+		if (targetEmail === null) {
+			setErrorMsg("Format Email client tidak valid.");
+			return;
+		}
+		if (targetEmail !== activeEmail) onChangeActiveEmail?.(targetEmail);
 		if (targetWa !== activeWa) onChangeActiveWa(targetWa);
 		if (pkg.package_type === "NEGO") {
 			const adminWa = statusData?.payment_info.admin_wa || "081234567890";
-			const msg = `Halo Admin Server, saya ingin nego Paket 1 Tahun Unlimited Coin.\nNomor HP/WA Akun: ${targetWa}\nMohon informasi harga terbaiknya. Terima kasih.`;
+			const msg = `Halo Admin Server, saya ingin nego Paket 1 Tahun Unlimited Coin.\nNomor HP/WA Akun: ${targetWa}${targetEmail ? `\nEmail Akun: ${targetEmail}` : ""}\nMohon informasi harga terbaiknya. Terima kasih.`;
 			openExternalWhatsApp(buildWhatsAppLink(adminWa, msg));
 			return;
 		}
@@ -154,13 +180,13 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlighte
 		setSubmittingPkgId(pkg.id);
 		setErrorMsg(null);
 		try {
-			const res = await createClientOrder(targetWa, pkg.id);
+			const res = await createClientOrder(targetWa, pkg.id, targetEmail);
 			recordTrackedPendingOrder(targetWa, res.order.order_code);
 			setCreatedOrder({
 				...res.order,
 				qr_code_url: res.order.qr_code_url || res.payment_info.qr_code_url
 			});
-			await loadPusatData(false, true, targetWa);
+			await loadPusatData(false, true, targetWa, targetEmail);
 		} catch (err) {
 			setErrorMsg(err instanceof Error ? err.message : "Gagal membuat order pembelian coin.");
 		} finally {
@@ -211,7 +237,7 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlighte
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 							htmlFor: "pusat-wa",
 							className: "block text-xs font-bold text-slate-800",
-							children: "1. Konfirmasi Nomor HP / WA Tujuan Aktivasi"
+							children: "1. Konfirmasi Nomor HP / WA & Email Tujuan Aktivasi (1 Email = 1 No HP · Bebas Device)"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 							className: "text-xs text-slate-500",
 							children: [
@@ -220,23 +246,38 @@ var PusatCoinView = ({ activeWa, onChangeActiveWa, onBackToDashboard, highlighte
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "font-mono font-semibold text-blue-700",
 									children: normalizedWa || "Format harus 08..."
+								}),
+								(statusData?.client?.client_email || emailInput.trim()) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "ml-2 font-mono text-slate-700",
+									children: ["· ", statusData?.client?.client_email || emailInput.trim().toLowerCase()]
 								})
 							]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-col gap-2 sm:flex-row sm:items-center",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							id: "pusat-wa",
-							type: "tel",
-							value: waInput,
-							onChange: (e) => setWaInput(e.target.value),
-							placeholder: "081234567890",
-							className: "min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none sm:w-52"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "submit",
-							className: "min-h-[44px] rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap",
-							children: "Konfirmasi Nomor"
-						})]
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "pusat-wa",
+								type: "tel",
+								value: waInput,
+								onChange: (e) => setWaInput(e.target.value),
+								placeholder: "081234567890",
+								className: "min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none sm:w-44"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "pusat-email",
+								type: "email",
+								value: emailInput,
+								onChange: (e) => setEmailInput(e.target.value),
+								placeholder: "Email (opsional)",
+								className: "min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono text-slate-900 focus:border-blue-700 focus:outline-none sm:w-48"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "submit",
+								className: "min-h-[44px] rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap",
+								children: "Konfirmasi Akun"
+							})
+						]
 					})]
 				})]
 			}),

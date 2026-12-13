@@ -7,15 +7,15 @@ import {
   Download,
   KeyRound,
   Link2,
+  Mail,
   Power,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
-  Smartphone,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import connectorCodeRaw from '../lib/clientConnector.ts?raw';
-import { adminResetClientDevice, adminSetClientAccess, adminToggleKillSwitch } from '../lib/api';
+import { adminResetClientEmail, adminSetClientAccess, adminToggleKillSwitch } from '../lib/api';
 import {
   getActiveSupabaseAnonKey,
   getActiveSupabaseUrl,
@@ -138,19 +138,19 @@ export const AdminConnectionsView: React.FC<AdminConnectionsViewProps> = ({
     }
   };
 
-  const handleResetClientDevice = async (c: AdminClientRow) => {
+  const handleResetClientEmail = async (c: AdminClientRow) => {
     if (busyAction) return;
     setBusyAction(`reset:${c.no_wa}`);
     setFeedback(null);
     try {
-      await adminResetClientDevice(token, c.no_wa);
+      await adminResetClientEmail(token, c.no_wa);
       setFeedback({
         type: 'success',
-        text: `Kunci perangkat untuk ${formatWhatsAppDisplay(c.no_wa)} berhasil direset.`,
+        text: `Ikatan email untuk ${formatWhatsAppDisplay(c.no_wa)} berhasil direset. Pelanggan dapat menautkan email baru.`,
       });
       await onRefresh();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Gagal mereset perangkat client.';
+      const msg = err instanceof Error ? err.message : 'Gagal mereset email client.';
       if (msg.includes('UNAUTHORIZED_ADMIN_SESSION')) {
         onAuthError(err);
       } else {
@@ -175,12 +175,12 @@ const coinClient = new CoinServerConnector({
   supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
 });
 
-// 1. Cek status server & saldo saat aplikasi Client dibuka / Segarkan
-const status = await coinClient.getStatus('081122334455');
+// 1. Cek status server & saldo (1 Email = 1 No HP, Bebas Device)
+const status = await coinClient.getStatus('081122334455', 'kasir@toko.id');
 
 // 2. Potong 1 Coin saat transaksi atau 50 Coin saat ekspor
-await coinClient.consumeTransaction('081122334455', 'TRX-001');
-await coinClient.consumeExport('081122334455', 'EXP-001');`;
+await coinClient.consumeTransaction('081122334455', 'TRX-001', 'kasir@toko.id');
+await coinClient.consumeExport('081122334455', 'EXP-001', 'kasir@toko.id');`;
 
   return (
     <div className="space-y-6">
@@ -387,7 +387,7 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
                   <th className="py-2.5 pr-4 font-semibold">Client (08...) & Nama</th>
                   <th className="py-2.5 px-3 text-right font-semibold">Total Saldo</th>
                   <th className="py-2.5 px-3 text-right font-semibold">Unit Server (3 Coin)</th>
-                  <th className="py-2.5 px-3 font-semibold">Perangkat</th>
+                  <th className="py-2.5 px-3 font-semibold">Email (Bebas Device)</th>
                   <th className="py-2.5 px-3 font-semibold">Sinkronisasi Terakhir</th>
                   <th className="py-2.5 px-3 font-semibold">Status Akses</th>
                   <th className="py-2.5 pl-3 text-right font-semibold">Kontrol</th>
@@ -413,13 +413,13 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
                         {c.server_purchase_units} Unit
                       </td>
                       <td className="py-3 px-3">
-                        {c.active_device_id ? (
+                        {c.client_email ? (
                           <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-slate-700">
-                            <Smartphone className="h-3 w-3 text-blue-700" />
-                            ...{c.active_device_id.slice(-8)}
+                            <Mail className="h-3 w-3 text-blue-700" />
+                            {c.client_email}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-slate-400">Belum terikat</span>
+                          <span className="text-[11px] text-slate-400">Belum tertaut email</span>
                         )}
                       </td>
                       <td className="py-3 px-3 font-mono text-slate-500">
@@ -437,15 +437,15 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
                       </td>
                       <td className="py-3 pl-3 text-right">
                         <div className="inline-flex items-center justify-end gap-1.5">
-                          {c.active_device_id && (
+                          {c.client_email && (
                             <button
                               type="button"
                               disabled={busyAction === `reset:${c.no_wa}`}
-                              onClick={() => handleResetClientDevice(c)}
+                              onClick={() => handleResetClientEmail(c)}
                               className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-blue-200 bg-white px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50 whitespace-nowrap disabled:opacity-50"
                             >
                               <RotateCcw className="h-3 w-3" />
-                              Reset Device
+                              Reset Email
                             </button>
                           )}
                           <button

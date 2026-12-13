@@ -135,8 +135,8 @@ interface ClientRecord {
   server_purchase_units: number;
   is_blocked: boolean;
   block_reason: string;
-  active_device_id: string;
-  device_bound_at: string | null;
+  client_email: string;
+  email_bound_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -361,8 +361,8 @@ let logSeq = 1;
     server_purchase_units: 96,
     is_blocked: false,
     block_reason: '',
-    active_device_id: '',
-    device_bound_at: null,
+    client_email: 'mandirijaya@contoh.id',
+    email_bound_at: new Date().toISOString(),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   });
@@ -387,8 +387,8 @@ let logSeq = 1;
     server_purchase_units: 42,
     is_blocked: false,
     block_reason: '',
-    active_device_id: '',
-    device_bound_at: null,
+    client_email: 'sinarabadi@contoh.id',
+    email_bound_at: new Date(Date.now() - 86400000).toISOString(),
     created_at: new Date(Date.now() - 86400000).toISOString(),
     updated_at: new Date(Date.now() - 3600000).toISOString(),
   });
@@ -413,8 +413,8 @@ let logSeq = 1;
     server_purchase_units: 75,
     is_blocked: false,
     block_reason: '',
-    active_device_id: '',
-    device_bound_at: null,
+    client_email: '',
+    email_bound_at: null,
     created_at: new Date(Date.now() - 45 * 86400000).toISOString(),
     updated_at: new Date(Date.now() - 2 * 3600000).toISOString(),
   });
@@ -439,8 +439,8 @@ let logSeq = 1;
     server_purchase_units: 31,
     is_blocked: false,
     block_reason: '',
-    active_device_id: '',
-    device_bound_at: null,
+    client_email: 'majujaya@contoh.id',
+    email_bound_at: new Date(Date.now() - 90 * 86400000).toISOString(),
     created_at: new Date(Date.now() - 90 * 86400000).toISOString(),
     updated_at: new Date(Date.now() - 5 * 3600000).toISOString(),
   });
@@ -465,8 +465,8 @@ let logSeq = 1;
     server_purchase_units: 18,
     is_blocked: true,
     block_reason: 'Verifikasi ulang mutasi transfer',
-    active_device_id: '',
-    device_bound_at: null,
+    client_email: '',
+    email_bound_at: null,
     created_at: new Date(Date.now() - 120 * 86400000).toISOString(),
     updated_at: new Date(Date.now() - 12 * 3600000).toISOString(),
   });
@@ -563,8 +563,13 @@ function expireStaleOrders(filterWa?: string) {
   }
 }
 
-function normalizeDeviceId(raw: unknown): string {
-  return String(raw || '').trim().slice(0, 120);
+function normalizeClientEmail(raw: unknown): string | null {
+  const clean = String(raw || '').trim().toLowerCase();
+  if (!clean) return '';
+  if (clean.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+    return null;
+  }
+  return clean;
 }
 
 function checkClientIntegrity(noWa: string | null, appSig: string | undefined) {
@@ -584,33 +589,41 @@ function checkClientIntegrity(noWa: string | null, appSig: string | undefined) {
   }
 }
 
-function verifyClientDevice(noWa: string | null, rawDeviceId: unknown) {
-  if (!noWa) return;
-  const dev = normalizeDeviceId(rawDeviceId);
+function checkClientEmailPolicy(noWa: string | null, rawEmail: unknown): string {
+  const email = normalizeClientEmail(rawEmail);
+  if (email === null) {
+    throw new Error('INVALID_CLIENT_EMAIL: Format alamat email tidak valid.');
+  }
+  if (!noWa || !email) return '';
+
   const c = clientsMap.get(noWa);
-  if (c && c.active_device_id && dev !== c.active_device_id) {
+  if (c && c.client_email && c.client_email.toLowerCase() !== email) {
     throw new Error(
-      'DEVICE_LOCKED: Nomor HP/WA ini sudah terdaftar dan terkunci pada perangkat lain. Hubungi Admin Server untuk reset perangkat.'
+      'WA_BOUND_TO_OTHER_EMAIL: Nomor HP/WA ini sudah terikat dengan email lain. Gunakan email yang terdaftar atau hubungi Admin Server untuk reset email.'
     );
   }
+
+  for (const [otherWa, otherClient] of clientsMap.entries()) {
+    if (otherWa !== noWa && otherClient.client_email.toLowerCase() === email) {
+      throw new Error(
+        'EMAIL_ALREADY_BOUND: Email ini sudah terhubung dengan nomor HP/WA lain. Ketentuan: 1 Email hanya untuk 1 Nomor HP/WA.'
+      );
+    }
+  }
+  return email;
 }
 
-function bindClientDeviceIfEmpty(noWa: string | null, rawDeviceId: unknown): string {
+function bindClientEmailIfEmpty(noWa: string | null, rawEmail: unknown): string {
   if (!noWa) return '';
-  const dev = normalizeDeviceId(rawDeviceId);
+  const email = checkClientEmailPolicy(noWa, rawEmail);
   const c = clientsMap.get(noWa);
   if (!c) return '';
-  if (c.active_device_id && dev !== c.active_device_id) {
-    throw new Error(
-      'DEVICE_LOCKED: Nomor HP/WA ini sudah terdaftar dan terkunci pada perangkat lain. Hubungi Admin Server untuk reset perangkat.'
-    );
+  if (!c.client_email && email) {
+    c.client_email = email;
+    c.email_bound_at = new Date().toISOString();
+    c.updated_at = c.email_bound_at;
   }
-  if (!c.active_device_id && dev) {
-    c.active_device_id = dev;
-    c.device_bound_at = new Date().toISOString();
-    c.updated_at = c.device_bound_at;
-  }
-  return c.active_device_id || '';
+  return c.client_email || '';
 }
 
 function refreshClientCycles(noWa: string): ClientRecord {
@@ -636,8 +649,8 @@ function refreshClientCycles(noWa: string): ClientRecord {
       server_purchase_units: 0,
       is_blocked: false,
       block_reason: '',
-      active_device_id: '',
-      device_bound_at: null,
+      client_email: '',
+      email_bound_at: null,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -1050,6 +1063,7 @@ const ALLOWED_RPC_NAMES = new Set([
   'rpc_admin_manage_package',
   'rpc_admin_set_client_access',
   'rpc_admin_toggle_client_block',
+  'rpc_admin_reset_client_email',
   'rpc_admin_get_customers',
   'rpc_admin_upsert_customer',
   'rpc_admin_delete_customer',
@@ -1694,10 +1708,10 @@ async function startServer() {
           const wa = normalizeWa(body.p_no_wa);
           if (!wa) throw new Error('INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08 (10-14 digit).');
           checkClientIntegrity(wa, body.p_app_signature);
-          verifyClientDevice(wa, body.p_device_id);
+          checkClientEmailPolicy(wa, body.p_email);
           expireStaleOrders(wa);
           const c = refreshClientCycles(wa);
-          const boundDeviceId = bindClientDeviceIfEmpty(wa, body.p_device_id);
+          const boundEmail = bindClientEmailIfEmpty(wa, body.p_email);
           const { ymd, full } = getJakartaParts();
           const total = c.coin_free + c.coin_reguler + c.coin_cadangan;
           const isUnl = Boolean(c.unlimited_until && new Date(c.unlimited_until).getTime() > Date.now());
@@ -1711,6 +1725,9 @@ async function startServer() {
             client: {
               no_wa: c.no_wa,
               customer_name: c.customer_name,
+              client_email: boundEmail,
+              email_bound: Boolean(boundEmail),
+              bebas_device: true,
               coin_free: c.coin_free,
               coin_reguler: c.coin_reguler,
               coin_cadangan: c.coin_cadangan,
@@ -1726,8 +1743,6 @@ async function startServer() {
               server_purchase_units: c.server_purchase_units,
               free_reset_month: c.free_reset_month,
               cadangan_reset_at: c.cadangan_reset_at,
-              active_device_id: boundDeviceId,
-              device_locked: Boolean(boundDeviceId),
               maintenance_mode: serverSettings.maintenance_mode,
             },
             maintenance_mode: serverSettings.maintenance_mode,
@@ -1754,9 +1769,9 @@ async function startServer() {
           if (!cost) throw new Error('INVALID_ACTION_TYPE: Gunakan TRANSAKSI atau EKSPOR.');
 
           checkClientIntegrity(wa, body.p_app_signature);
-          verifyClientDevice(wa, body.p_device_id);
+          checkClientEmailPolicy(wa, body.p_email);
           const c = refreshClientCycles(wa);
-          bindClientDeviceIfEmpty(wa, body.p_device_id);
+          bindClientEmailIfEmpty(wa, body.p_email);
           const { ymd } = getJakartaParts();
           const isUnl = Boolean(c.unlimited_until && new Date(c.unlimited_until).getTime() > Date.now());
           const totalBefore = c.coin_free + c.coin_reguler + c.coin_cadangan;
@@ -1862,9 +1877,9 @@ async function startServer() {
           const wa = normalizeWa(body.p_no_wa);
           if (!wa) throw new Error('INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.');
           checkClientIntegrity(wa, body.p_app_signature);
-          verifyClientDevice(wa, body.p_device_id);
+          checkClientEmailPolicy(wa, body.p_email);
           refreshClientCycles(wa);
-          bindClientDeviceIfEmpty(wa, body.p_device_id);
+          bindClientEmailIfEmpty(wa, body.p_email);
 
           const pkg = coinPackages.find((p) => p.id === body.p_package_id && p.is_active);
           if (!pkg) throw new Error('PACKAGE_NOT_FOUND: Paket tidak ditemukan atau nonaktif.');
@@ -1917,8 +1932,8 @@ async function startServer() {
           const wa = normalizeWa(body.p_no_wa);
           if (!wa) throw new Error('INVALID_WA_NUMBER');
           checkClientIntegrity(wa, body.p_app_signature);
-          verifyClientDevice(wa, body.p_device_id);
-          bindClientDeviceIfEmpty(wa, body.p_device_id);
+          checkClientEmailPolicy(wa, body.p_email);
+          bindClientEmailIfEmpty(wa, body.p_email);
           const limit = Math.min(Math.max(Number(body.p_limit) || 20, 1), 50);
           const offset = Math.max(Number(body.p_offset) || 0, 0);
           const filtered = logsList.filter((l) => l.no_wa === wa).slice(offset, offset + limit);
@@ -2311,19 +2326,19 @@ async function startServer() {
           return res.json({ success: true, no_wa: wa, is_blocked: c.is_blocked });
         }
 
-        case 'rpc_admin_reset_client_device': {
+        case 'rpc_admin_reset_client_email': {
           const adminUser = verifyAdminBearer(req.headers.authorization);
           const wa = normalizeWa(body.p_no_wa);
           if (!wa) throw new Error('INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.');
           const c = clientsMap.get(wa);
           if (!c) throw new Error('CUSTOMER_NOT_FOUND: Data pelanggan tidak ditemukan.');
-          c.active_device_id = '';
-          c.device_bound_at = null;
+          c.client_email = '';
+          c.email_bound_at = null;
           c.updated_at = new Date().toISOString();
           const total = c.coin_free + c.coin_reguler + c.coin_cadangan;
-          insertLog(wa, 'ADMIN_RESET_DEVICE', 0, total, `BY-${adminUser}`);
+          insertLog(wa, 'ADMIN_RESET_EMAIL', 0, total, `BY-${adminUser}`);
           emitClientSyncEvent({
-            reason: 'client-device-reset',
+            reason: 'client-email-reset',
             event: 'BALANCE_UPDATED',
             no_wa: wa,
             synced_at: c.updated_at,
@@ -2361,7 +2376,8 @@ async function startServer() {
               !search ||
               c.no_wa.toLowerCase().includes(search) ||
               c.customer_name.toLowerCase().includes(search) ||
-              c.customer_notes.toLowerCase().includes(search);
+              c.customer_notes.toLowerCase().includes(search) ||
+              c.client_email.toLowerCase().includes(search);
             if (!matchSearch) return false;
 
             const isUnl = Boolean(c.unlimited_until && new Date(c.unlimited_until).getTime() > nowMs);
@@ -2385,9 +2401,32 @@ async function startServer() {
           verifyAdminBearer(req.headers.authorization);
           const wa = normalizeWa(body.p_no_wa);
           if (!wa) throw new Error('INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08 (10-14 digit).');
+
+          let normalizedEmail: string | undefined;
+          if (body.p_client_email !== undefined && body.p_client_email !== null) {
+            const parsed = normalizeClientEmail(body.p_client_email);
+            if (parsed === null) {
+              throw new Error('INVALID_CLIENT_EMAIL: Format alamat email tidak valid.');
+            }
+            if (parsed) {
+              for (const [otherWa, otherClient] of clientsMap.entries()) {
+                if (otherWa !== wa && otherClient.client_email.toLowerCase() === parsed) {
+                  throw new Error(
+                    `EMAIL_ALREADY_BOUND: Email ini sudah terhubung dengan nomor HP/WA lain (${otherWa}). Ketentuan: 1 Email hanya untuk 1 Nomor HP/WA.`
+                  );
+                }
+              }
+            }
+            normalizedEmail = parsed;
+          }
+
           const c = refreshClientCycles(wa);
           c.customer_name = String(body.p_customer_name || '').trim();
           c.customer_notes = String(body.p_customer_notes || '').trim();
+          if (normalizedEmail !== undefined) {
+            c.client_email = normalizedEmail;
+            c.email_bound_at = normalizedEmail ? c.email_bound_at || new Date().toISOString() : null;
+          }
           c.updated_at = new Date().toISOString();
           return res.json({ success: true, no_wa: wa });
         }
@@ -2583,8 +2622,34 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+    const noStoreFiles = new Set([
+      '/index.html',
+      '/sw.js',
+      '/registerSW.js',
+      '/manifest.webmanifest',
+    ]);
+    app.use(
+      express.static(distDir, {
+        setHeaders: (res, filePath) => {
+          const normalized = '/' + path.basename(filePath);
+          if (
+            noStoreFiles.has(normalized) ||
+            filePath.endsWith('.html') ||
+            /^workbox-.*\.js$/i.test(path.basename(filePath))
+          ) {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+          } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }

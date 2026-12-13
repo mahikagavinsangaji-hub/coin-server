@@ -1,8 +1,9 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/721NXxGb.js","assets/IU03mCrw.js","assets/C-nO3EKH.js","assets/B_90CjRn.js","assets/HzhJjcRS.js","assets/pql6cwON.js","assets/BJZr6kOU.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/BGYnctMJ.js","assets/DEVQNbqY.js","assets/C8L5s1XW.js","assets/B6cHaVqD.js","assets/IU03mCrw.js","assets/B94sgsYO.js","assets/C-nO3EKH.js","assets/Dv40MIY4.js","assets/moVIroyW.js","assets/HzhJjcRS.js","assets/BKcIr9xN.js","assets/B3VmpTL1.js"])))=>i.map(i=>d[i]);
 import { a as __toESM } from "./IU03mCrw.js";
 import { n as require_client, r as require_react, t as require_jsx_runtime } from "./C-nO3EKH.js";
+import { _ as subscribeDatabaseDisconnected, a as getActiveSupabaseUrl, b as createLucideIcon, c as hydrateSupabaseConfigFromServer, d as isSupabaseReady, f as notifyDatabaseDisconnected, g as subscribeAppCacheClear, h as setCustomServerUrl, i as getActiveSupabaseAnonKey, l as isCapacitorNative, m as resolveApiUrl, n as clearAppCaches, o as getApiBaseUrl, p as recordAdminSessionTarget, r as completePendingCacheSweep, s as getSupabaseClient, t as APP_SIGNATURE, u as isDatabaseConnectionError, v as subscribeSupabaseConfigChange, y as Download } from "./B94sgsYO.js";
+import { r as registerPlugin, t as Capacitor } from "./DEVQNbqY.js";
 import { a as PresenceContext, c as LayoutGroupContext, i as isHTMLElement, n as usePresence, o as useIsomorphicLayoutEffect, r as MotionConfigContext, s as useConstant, t as motion } from "./HzhJjcRS.js";
-import { t as createClient } from "./Dv40MIY4.js";
 // \0vite/modulepreload-polyfill.js
 (function polyfill() {
 	const relList = document.createElement("link").relList;
@@ -33,79 +34,6 @@ import { t as createClient } from "./Dv40MIY4.js";
 		fetch(link.href, fetchOpts);
 	}
 })();
-// node_modules/lucide-react/dist/esm/shared/src/utils.js
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var toKebabCase = (string) => string.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-var toCamelCase = (string) => string.replace(/^([A-Z])|[\s-_]+(\w)/g, (match, p1, p2) => p2 ? p2.toUpperCase() : p1.toLowerCase());
-var toPascalCase = (string) => {
-	const camelCase = toCamelCase(string);
-	return camelCase.charAt(0).toUpperCase() + camelCase.slice(1);
-};
-var mergeClasses = (...classes) => classes.filter((className, index, array) => {
-	return Boolean(className) && className.trim() !== "" && array.indexOf(className) === index;
-}).join(" ").trim();
-var hasA11yProp = (props) => {
-	for (const prop in props) if (prop.startsWith("aria-") || prop === "role" || prop === "title") return true;
-};
-// node_modules/lucide-react/dist/esm/defaultAttributes.js
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var defaultAttributes = {
-	xmlns: "http://www.w3.org/2000/svg",
-	width: 24,
-	height: 24,
-	viewBox: "0 0 24 24",
-	fill: "none",
-	stroke: "currentColor",
-	strokeWidth: 2,
-	strokeLinecap: "round",
-	strokeLinejoin: "round"
-};
-// node_modules/lucide-react/dist/esm/Icon.js
-var import_react = /* @__PURE__ */ __toESM(require_react());
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Icon = (0, import_react.forwardRef)(({ color = "currentColor", size = 24, strokeWidth = 2, absoluteStrokeWidth, className = "", children, iconNode, ...rest }, ref) => (0, import_react.createElement)("svg", {
-	ref,
-	...defaultAttributes,
-	width: size,
-	height: size,
-	stroke: color,
-	strokeWidth: absoluteStrokeWidth ? Number(strokeWidth) * 24 / Number(size) : strokeWidth,
-	className: mergeClasses("lucide", className),
-	...!children && !hasA11yProp(rest) && { "aria-hidden": "true" },
-	...rest
-}, [...iconNode.map(([tag, attrs]) => (0, import_react.createElement)(tag, attrs)), ...Array.isArray(children) ? children : [children]]));
-// node_modules/lucide-react/dist/esm/createLucideIcon.js
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var createLucideIcon = (iconName, iconNode) => {
-	const Component = (0, import_react.forwardRef)(({ className, ...props }, ref) => (0, import_react.createElement)(Icon, {
-		ref,
-		iconNode,
-		className: mergeClasses(`lucide-${toKebabCase(toPascalCase(iconName))}`, `lucide-${iconName}`, className),
-		...props
-	}));
-	Component.displayName = toPascalCase(iconName);
-	return Component;
-};
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -351,38 +279,6 @@ var CircleX = createLucideIcon("circle-x", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var ClipboardPaste = createLucideIcon("clipboard-paste", [
-	["path", {
-		d: "M11 14h10",
-		key: "1w8e9d"
-	}],
-	["path", {
-		d: "M16 4h2a2 2 0 0 1 2 2v1.344",
-		key: "1e62lh"
-	}],
-	["path", {
-		d: "m17 18 4-4-4-4",
-		key: "z2g111"
-	}],
-	["path", {
-		d: "M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 1.793-1.113",
-		key: "bjbb7m"
-	}],
-	["rect", {
-		x: "8",
-		y: "2",
-		width: "8",
-		height: "4",
-		rx: "1",
-		key: "ublpy"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var Clock = createLucideIcon("clock", [["path", {
 	d: "M12 6v6l4 2",
 	key: "mmk7yg"
@@ -456,49 +352,6 @@ var Copy = createLucideIcon("copy", [["rect", {
 	d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
 	key: "zix9uf"
 }]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Database = createLucideIcon("database", [
-	["ellipse", {
-		cx: "12",
-		cy: "5",
-		rx: "9",
-		ry: "3",
-		key: "msslwz"
-	}],
-	["path", {
-		d: "M3 5V19A9 3 0 0 0 21 19V5",
-		key: "1wlel7"
-	}],
-	["path", {
-		d: "M3 12A9 3 0 0 0 21 12",
-		key: "mv7ke4"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Download = createLucideIcon("download", [
-	["path", {
-		d: "M12 15V3",
-		key: "m9g1x1"
-	}],
-	["path", {
-		d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
-		key: "ih7n3h"
-	}],
-	["path", {
-		d: "m7 10 5 5 5-5",
-		key: "brsn70"
-	}]
-]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -606,26 +459,6 @@ var KeyRound = createLucideIcon("key-round", [["path", {
 	fill: "currentColor",
 	key: "w0ekpg"
 }]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Layers = createLucideIcon("layers", [
-	["path", {
-		d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
-		key: "zw3jo"
-	}],
-	["path", {
-		d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
-		key: "1wduqc"
-	}],
-	["path", {
-		d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
-		key: "kqbvx6"
-	}]
-]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -1042,46 +875,6 @@ var Send = createLucideIcon("send", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Server = createLucideIcon("server", [
-	["rect", {
-		width: "20",
-		height: "8",
-		x: "2",
-		y: "2",
-		rx: "2",
-		ry: "2",
-		key: "ngkwjq"
-	}],
-	["rect", {
-		width: "20",
-		height: "8",
-		x: "2",
-		y: "14",
-		rx: "2",
-		ry: "2",
-		key: "iecqi9"
-	}],
-	["line", {
-		x1: "6",
-		x2: "6.01",
-		y1: "6",
-		y2: "6",
-		key: "16zg32"
-	}],
-	["line", {
-		x1: "6",
-		x2: "6.01",
-		y1: "18",
-		y2: "18",
-		key: "nzw8ys"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var Settings = createLucideIcon("settings", [["path", {
 	d: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915",
 	key: "1i5ecw"
@@ -1474,16 +1267,6 @@ var WifiOff = createLucideIcon("wifi-off", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Wrench = createLucideIcon("wrench", [["path", {
-	d: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z",
-	key: "1ngwbx"
-}]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var X = createLucideIcon("x", [["path", {
 	d: "M18 6 6 18",
 	key: "1bl5f8"
@@ -1491,456 +1274,8 @@ var X = createLucideIcon("x", [["path", {
 	d: "m6 6 12 12",
 	key: "d8bk6v"
 }]]);
-// node_modules/@capacitor/core/dist/index.js
-var import_client = require_client();
-/*! Capacitor: https://capacitorjs.com/ - MIT License */
-var ExceptionCode;
-(function(ExceptionCode) {
-	/**
-	* API is not implemented.
-	*
-	* This usually means the API can't be used because it is not implemented for
-	* the current platform.
-	*/
-	ExceptionCode["Unimplemented"] = "UNIMPLEMENTED";
-	/**
-	* API is not available.
-	*
-	* This means the API can't be used right now because:
-	*   - it is currently missing a prerequisite, such as network connectivity
-	*   - it requires a particular platform or browser version
-	*/
-	ExceptionCode["Unavailable"] = "UNAVAILABLE";
-})(ExceptionCode || (ExceptionCode = {}));
-var CapacitorException = class extends Error {
-	constructor(message, code, data) {
-		super(message);
-		this.message = message;
-		this.code = code;
-		this.data = data;
-	}
-};
-var getPlatformId = (win) => {
-	var _a, _b;
-	if (win === null || win === void 0 ? void 0 : win.androidBridge) return "android";
-	else if ((_b = (_a = win === null || win === void 0 ? void 0 : win.webkit) === null || _a === void 0 ? void 0 : _a.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) return "ios";
-	else return "web";
-};
-var createCapacitor = (win) => {
-	const capCustomPlatform = win.CapacitorCustomPlatform || null;
-	const cap = win.Capacitor || {};
-	const Plugins = cap.Plugins = cap.Plugins || {};
-	const getPlatform = () => {
-		return capCustomPlatform !== null ? capCustomPlatform.name : getPlatformId(win);
-	};
-	const isNativePlatform = () => getPlatform() !== "web";
-	const isPluginAvailable = (pluginName) => {
-		const plugin = registeredPlugins.get(pluginName);
-		if (plugin === null || plugin === void 0 ? void 0 : plugin.platforms.has(getPlatform())) return true;
-		if (getPluginHeader(pluginName)) return true;
-		return false;
-	};
-	const getPluginHeader = (pluginName) => {
-		var _a;
-		return (_a = cap.PluginHeaders) === null || _a === void 0 ? void 0 : _a.find((h) => h.name === pluginName);
-	};
-	const handleError = (err) => win.console.error(err);
-	const registeredPlugins = /* @__PURE__ */ new Map();
-	const registerPlugin = (pluginName, jsImplementations = {}) => {
-		const registeredPlugin = registeredPlugins.get(pluginName);
-		if (registeredPlugin) {
-			console.warn(`Capacitor plugin "${pluginName}" already registered. Cannot register plugins twice.`);
-			return registeredPlugin.proxy;
-		}
-		const platform = getPlatform();
-		const pluginHeader = getPluginHeader(pluginName);
-		let jsImplementation;
-		const loadPluginImplementation = async () => {
-			if (!jsImplementation && platform in jsImplementations) jsImplementation = typeof jsImplementations[platform] === "function" ? jsImplementation = await jsImplementations[platform]() : jsImplementation = jsImplementations[platform];
-			else if (capCustomPlatform !== null && !jsImplementation && "web" in jsImplementations) jsImplementation = typeof jsImplementations["web"] === "function" ? jsImplementation = await jsImplementations["web"]() : jsImplementation = jsImplementations["web"];
-			return jsImplementation;
-		};
-		const createPluginMethod = (impl, prop) => {
-			var _a, _b;
-			if (pluginHeader) {
-				const methodHeader = pluginHeader === null || pluginHeader === void 0 ? void 0 : pluginHeader.methods.find((m) => prop === m.name);
-				if (methodHeader) {
-					if (methodHeader.rtype === "promise") return (options) => cap.nativePromise(pluginName, prop.toString(), options);
-					else return (options, callback) => cap.nativeCallback(pluginName, prop.toString(), options, callback);
-				} else if (impl) return (_a = impl[prop]) === null || _a === void 0 ? void 0 : _a.bind(impl);
-			} else if (impl) return (_b = impl[prop]) === null || _b === void 0 ? void 0 : _b.bind(impl);
-			else throw new CapacitorException(`"${pluginName}" plugin is not implemented on ${platform}`, ExceptionCode.Unimplemented);
-		};
-		const createPluginMethodWrapper = (prop) => {
-			let remove;
-			const wrapper = (...args) => {
-				const p = loadPluginImplementation().then((impl) => {
-					const fn = createPluginMethod(impl, prop);
-					if (fn) {
-						const p = fn(...args);
-						remove = p === null || p === void 0 ? void 0 : p.remove;
-						return p;
-					} else throw new CapacitorException(`"${pluginName}.${prop}()" is not implemented on ${platform}`, ExceptionCode.Unimplemented);
-				});
-				if (prop === "addListener") p.remove = async () => remove();
-				return p;
-			};
-			wrapper.toString = () => `${prop.toString()}() { [capacitor code] }`;
-			Object.defineProperty(wrapper, "name", {
-				value: prop,
-				writable: false,
-				configurable: false
-			});
-			return wrapper;
-		};
-		const addListener = createPluginMethodWrapper("addListener");
-		const removeListener = createPluginMethodWrapper("removeListener");
-		const addListenerNative = (eventName, callback) => {
-			const call = addListener({ eventName }, callback);
-			const remove = async () => {
-				const callbackId = await call;
-				removeListener({
-					eventName,
-					callbackId
-				}, callback);
-			};
-			const p = new Promise((resolve) => call.then(() => resolve({ remove })));
-			p.remove = async () => {
-				console.warn(`Using addListener() without 'await' is deprecated.`);
-				await remove();
-			};
-			return p;
-		};
-		const proxy = new Proxy({}, { get(_, prop) {
-			switch (prop) {
-				case "$$typeof": return;
-				case "toJSON": return () => ({});
-				case "addListener": return pluginHeader ? addListenerNative : addListener;
-				case "removeListener": return removeListener;
-				default: return createPluginMethodWrapper(prop);
-			}
-		} });
-		Plugins[pluginName] = proxy;
-		registeredPlugins.set(pluginName, {
-			name: pluginName,
-			proxy,
-			platforms: /* @__PURE__ */ new Set([...Object.keys(jsImplementations), ...pluginHeader ? [platform] : []])
-		});
-		return proxy;
-	};
-	if (!cap.convertFileSrc) cap.convertFileSrc = (filePath) => filePath;
-	cap.getPlatform = getPlatform;
-	cap.handleError = handleError;
-	cap.isNativePlatform = isNativePlatform;
-	cap.isPluginAvailable = isPluginAvailable;
-	cap.registerPlugin = registerPlugin;
-	cap.Exception = CapacitorException;
-	cap.DEBUG = !!cap.DEBUG;
-	cap.isLoggingEnabled = !!cap.isLoggingEnabled;
-	return cap;
-};
-var initCapacitorGlobal = (win) => win.Capacitor = createCapacitor(win);
-var Capacitor = /*#__PURE__*/ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
-var registerPlugin = Capacitor.registerPlugin;
-/**
-* Base class web plugins should extend.
-*/
-var WebPlugin = class {
-	constructor() {
-		this.listeners = {};
-		this.retainedEventArguments = {};
-		this.windowListeners = {};
-	}
-	addListener(eventName, listenerFunc) {
-		let firstListener = false;
-		if (!this.listeners[eventName]) {
-			this.listeners[eventName] = [];
-			firstListener = true;
-		}
-		this.listeners[eventName].push(listenerFunc);
-		const windowListener = this.windowListeners[eventName];
-		if (windowListener && !windowListener.registered) this.addWindowListener(windowListener);
-		if (firstListener) this.sendRetainedArgumentsForEvent(eventName);
-		const remove = async () => this.removeListener(eventName, listenerFunc);
-		return Promise.resolve({ remove });
-	}
-	async removeAllListeners() {
-		this.listeners = {};
-		for (const listener in this.windowListeners) this.removeWindowListener(this.windowListeners[listener]);
-		this.windowListeners = {};
-	}
-	notifyListeners(eventName, data, retainUntilConsumed) {
-		const listeners = this.listeners[eventName];
-		if (!listeners) {
-			if (retainUntilConsumed) {
-				let args = this.retainedEventArguments[eventName];
-				if (!args) args = [];
-				args.push(data);
-				this.retainedEventArguments[eventName] = args;
-			}
-			return;
-		}
-		listeners.forEach((listener) => listener(data));
-	}
-	hasListeners(eventName) {
-		var _a;
-		return !!((_a = this.listeners[eventName]) === null || _a === void 0 ? void 0 : _a.length);
-	}
-	registerWindowListener(windowEventName, pluginEventName) {
-		this.windowListeners[pluginEventName] = {
-			registered: false,
-			windowEventName,
-			pluginEventName,
-			handler: (event) => {
-				this.notifyListeners(pluginEventName, event);
-			}
-		};
-	}
-	unimplemented(msg = "not implemented") {
-		return new Capacitor.Exception(msg, ExceptionCode.Unimplemented);
-	}
-	unavailable(msg = "not available") {
-		return new Capacitor.Exception(msg, ExceptionCode.Unavailable);
-	}
-	async removeListener(eventName, listenerFunc) {
-		const listeners = this.listeners[eventName];
-		if (!listeners) return;
-		const index = listeners.indexOf(listenerFunc);
-		this.listeners[eventName].splice(index, 1);
-		if (!this.listeners[eventName].length) this.removeWindowListener(this.windowListeners[eventName]);
-	}
-	addWindowListener(handle) {
-		window.addEventListener(handle.windowEventName, handle.handler);
-		handle.registered = true;
-	}
-	removeWindowListener(handle) {
-		if (!handle) return;
-		window.removeEventListener(handle.windowEventName, handle.handler);
-		handle.registered = false;
-	}
-	sendRetainedArgumentsForEvent(eventName) {
-		const args = this.retainedEventArguments[eventName];
-		if (!args) return;
-		delete this.retainedEventArguments[eventName];
-		args.forEach((arg) => {
-			this.notifyListeners(eventName, arg);
-		});
-	}
-};
-/******** END WEB VIEW PLUGIN ********/
-/******** COOKIES PLUGIN ********/
-/**
-* Safely web encode a string value (inspired by js-cookie)
-* @param str The string value to encode
-*/
-var encode = (str) => encodeURIComponent(str).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
-/**
-* Safely web decode a string value (inspired by js-cookie)
-* @param str The string value to decode
-*/
-var decode = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
-var CapacitorCookiesPluginWeb = class extends WebPlugin {
-	async getCookies() {
-		const cookies = document.cookie;
-		const cookieMap = {};
-		cookies.split(";").forEach((cookie) => {
-			if (cookie.length <= 0) return;
-			let [key, value] = cookie.replace(/=/, "CAP_COOKIE").split("CAP_COOKIE");
-			key = decode(key).trim();
-			value = decode(value).trim();
-			cookieMap[key] = value;
-		});
-		return cookieMap;
-	}
-	async setCookie(options) {
-		try {
-			const encodedKey = encode(options.key);
-			const encodedValue = encode(options.value);
-			const expires = options.expires ? `; expires=${options.expires.replace("expires=", "")}` : "";
-			const path = (options.path || "/").replace("path=", "");
-			const domain = options.url != null && options.url.length > 0 ? `domain=${options.url}` : "";
-			document.cookie = `${encodedKey}=${encodedValue || ""}${expires}; path=${path}; ${domain};`;
-		} catch (error) {
-			return Promise.reject(error);
-		}
-	}
-	async deleteCookie(options) {
-		try {
-			document.cookie = `${options.key}=; Max-Age=0`;
-		} catch (error) {
-			return Promise.reject(error);
-		}
-	}
-	async clearCookies() {
-		try {
-			const cookies = document.cookie.split(";") || [];
-			for (const cookie of cookies) document.cookie = cookie.replace(/^ +/, "").replace(/=.*/, `=;expires=${(/* @__PURE__ */ new Date()).toUTCString()};path=/`);
-		} catch (error) {
-			return Promise.reject(error);
-		}
-	}
-	async clearAllCookies() {
-		try {
-			await this.clearCookies();
-		} catch (error) {
-			return Promise.reject(error);
-		}
-	}
-};
-registerPlugin("CapacitorCookies", { web: () => new CapacitorCookiesPluginWeb() });
-/**
-* Read in a Blob value and return it as a base64 string
-* @param blob The blob value to convert to a base64 string
-*/
-var readBlobAsBase64 = async (blob) => new Promise((resolve, reject) => {
-	const reader = new FileReader();
-	reader.onload = () => {
-		const base64String = reader.result;
-		resolve(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
-	};
-	reader.onerror = (error) => reject(error);
-	reader.readAsDataURL(blob);
-});
-/**
-* Normalize an HttpHeaders map by lowercasing all of the values
-* @param headers The HttpHeaders object to normalize
-*/
-var normalizeHttpHeaders = (headers = {}) => {
-	const originalKeys = Object.keys(headers);
-	return Object.keys(headers).map((k) => k.toLocaleLowerCase()).reduce((acc, key, index) => {
-		acc[key] = headers[originalKeys[index]];
-		return acc;
-	}, {});
-};
-/**
-* Builds a string of url parameters that
-* @param params A map of url parameters
-* @param shouldEncode true if you should encodeURIComponent() the values (true by default)
-*/
-var buildUrlParams = (params, shouldEncode = true) => {
-	if (!params) return null;
-	return Object.entries(params).reduce((accumulator, entry) => {
-		const [key, value] = entry;
-		let encodedValue;
-		let item;
-		if (Array.isArray(value)) {
-			item = "";
-			value.forEach((str) => {
-				encodedValue = shouldEncode ? encodeURIComponent(str) : str;
-				item += `${key}=${encodedValue}&`;
-			});
-			item.slice(0, -1);
-		} else {
-			encodedValue = shouldEncode ? encodeURIComponent(value) : value;
-			item = `${key}=${encodedValue}`;
-		}
-		return `${accumulator}&${item}`;
-	}, "").substr(1);
-};
-/**
-* Build the RequestInit object based on the options passed into the initial request
-* @param options The Http plugin options
-* @param extra Any extra RequestInit values
-*/
-var buildRequestInit = (options, extra = {}) => {
-	const output = Object.assign({
-		method: options.method || "GET",
-		headers: options.headers
-	}, extra);
-	const type = normalizeHttpHeaders(options.headers)["content-type"] || "";
-	if (typeof options.data === "string") output.body = options.data;
-	else if (type.includes("application/x-www-form-urlencoded")) {
-		const params = new URLSearchParams();
-		for (const [key, value] of Object.entries(options.data || {})) params.set(key, value);
-		output.body = params.toString();
-	} else if (type.includes("multipart/form-data") || options.data instanceof FormData) {
-		const form = new FormData();
-		if (options.data instanceof FormData) options.data.forEach((value, key) => {
-			form.append(key, value);
-		});
-		else for (const key of Object.keys(options.data)) form.append(key, options.data[key]);
-		output.body = form;
-		const headers = new Headers(output.headers);
-		headers.delete("content-type");
-		output.headers = headers;
-	} else if (type.includes("application/json") || typeof options.data === "object") output.body = JSON.stringify(options.data);
-	return output;
-};
-var CapacitorHttpPluginWeb = class extends WebPlugin {
-	/**
-	* Perform an Http request given a set of options
-	* @param options Options to build the HTTP request
-	*/
-	async request(options) {
-		const requestInit = buildRequestInit(options, options.webFetchExtra);
-		const urlParams = buildUrlParams(options.params, options.shouldEncodeUrlParams);
-		const url = urlParams ? `${options.url}?${urlParams}` : options.url;
-		const response = await fetch(url, requestInit);
-		const contentType = response.headers.get("content-type") || "";
-		let { responseType = "text" } = response.ok ? options : {};
-		if (contentType.includes("application/json")) responseType = "json";
-		let data;
-		let blob;
-		switch (responseType) {
-			case "arraybuffer":
-			case "blob":
-				blob = await response.blob();
-				data = await readBlobAsBase64(blob);
-				break;
-			case "json":
-				data = await response.json();
-				break;
-			default: data = await response.text();
-		}
-		const headers = {};
-		response.headers.forEach((value, key) => {
-			headers[key] = value;
-		});
-		return {
-			data,
-			headers,
-			status: response.status,
-			url: response.url
-		};
-	}
-	/**
-	* Perform an Http GET request given a set of options
-	* @param options Options to build the HTTP request
-	*/
-	async get(options) {
-		return this.request(Object.assign(Object.assign({}, options), { method: "GET" }));
-	}
-	/**
-	* Perform an Http POST request given a set of options
-	* @param options Options to build the HTTP request
-	*/
-	async post(options) {
-		return this.request(Object.assign(Object.assign({}, options), { method: "POST" }));
-	}
-	/**
-	* Perform an Http PUT request given a set of options
-	* @param options Options to build the HTTP request
-	*/
-	async put(options) {
-		return this.request(Object.assign(Object.assign({}, options), { method: "PUT" }));
-	}
-	/**
-	* Perform an Http PATCH request given a set of options
-	* @param options Options to build the HTTP request
-	*/
-	async patch(options) {
-		return this.request(Object.assign(Object.assign({}, options), { method: "PATCH" }));
-	}
-	/**
-	* Perform an Http DELETE request given a set of options
-	* @param options Options to build the HTTP request
-	*/
-	async delete(options) {
-		return this.request(Object.assign(Object.assign({}, options), { method: "DELETE" }));
-	}
-};
-var CapacitorHttp = registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
 // \0vite/preload-helper.js
+var import_client = require_client();
 var scriptRel = "modulepreload";
 var assetsURL = function(dep) {
 	return "/" + dep;
@@ -2048,8 +1383,9 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./oa7-3tnn.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./BGYnctMJ.js").then((m) => new m.AppWeb()), __vite__mapDeps([0,1])) });
 // node_modules/framer-motion/dist/es/utils/use-composed-ref.mjs
+var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 /**
 * Taken from https://github.com/radix-ui/primitives/blob/main/packages/react/compose-refs/src/compose-refs.tsx
 */
@@ -2413,412 +1749,6 @@ var AnimatePresence = ({ children, custom, initial = true, onExitComplete, prese
 		}, key);
 	}) });
 };
-// supabase/schema.sql?raw
-var schema_default = "-- ============================================================================\n-- COIN SERVER & CLIENT PLATFORM - SUPABASE COMPLETE SCHEMA & ATOMIC RPC SCRIPT\n-- Timezone Acuan: Asia/Jakarta (WIB)\n-- Format Nomor HP/WA: Standar tunggal 08xxxxxxxxxx\n-- Keamanan: pgcrypto bcrypt hashing, Admin Session Token, Rate Limit Login,\n--           RLS Ketat (Zero direct table write from anon), Atomic Row Locking\n-- ============================================================================\n\n-- 1. EXTENSIONS\nCREATE EXTENSION IF NOT EXISTS pgcrypto;\nSET search_path TO public, extensions;\n\n-- 2. HELPER FUNCTIONS (WAKTU ASIA/JAKARTA & NORMALISASI WA 08)\nCREATE OR REPLACE FUNCTION public.fn_jakarta_now()\nRETURNS TIMESTAMPTZ\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT now();\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_jakarta_date()\nRETURNS DATE\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT (now() AT TIME ZONE 'Asia/Jakarta')::date;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_jakarta_ym()\nRETURNS TEXT\nLANGUAGE sql\nSTABLE\nAS $$\n  SELECT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM');\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_normalize_wa(p_raw TEXT)\nRETURNS TEXT\nLANGUAGE plpgsql\nIMMUTABLE\nAS $$\nDECLARE\n  v_clean TEXT;\nBEGIN\n  IF p_raw IS NULL THEN\n    RETURN NULL;\n  END IF;\n  -- Hapus spasi, tanda +, -, kurung, dan karakter non-angka\n  v_clean := regexp_replace(p_raw, '[^0-9]', '', 'g');\n  IF v_clean = '' THEN\n    RETURN NULL;\n  END IF;\n  -- Konversi awalan 62 atau 8 menjadi 08\n  IF left(v_clean, 2) = '62' THEN\n    v_clean := '0' || substr(v_clean, 3);\n  ELSIF left(v_clean, 1) = '8' THEN\n    v_clean := '0' || v_clean;\n  END IF;\n  -- Validasi standar 08xxxxxxxxxx (10-14 digit)\n  IF left(v_clean, 2) <> '08' OR length(v_clean) < 10 OR length(v_clean) > 14 THEN\n    RETURN NULL;\n  END IF;\n  RETURN v_clean;\nEND;\n$$;\n\n-- ============================================================================\n-- 3. TABEL KONFIGURASI KECIL (LOW-CHURN, CACHEABLE)\n-- ============================================================================\n\nCREATE TABLE IF NOT EXISTS public.server_settings (\n  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  server_code TEXT NOT NULL DEFAULT 'SRV-CSH-2026-MAIN',\n  admin_wa TEXT NOT NULL DEFAULT '081234567890',\n  bank_name TEXT NOT NULL DEFAULT 'BCA',\n  bank_account_no TEXT NOT NULL DEFAULT '1234567890',\n  bank_account_name TEXT NOT NULL DEFAULT 'PT Coin Server Nusantara',\n  qr_code_url TEXT NOT NULL DEFAULT '',\n  default_free_coins INT NOT NULL DEFAULT 300 CHECK (default_free_coins >= 0),\n  default_cadangan_coins INT NOT NULL DEFAULT 100 CHECK (default_cadangan_coins >= 0),\n  maintenance_mode BOOLEAN NOT NULL DEFAULT FALSE,\n  block_unauthorized_client BOOLEAN NOT NULL DEFAULT FALSE,\n  client_app_signature TEXT NOT NULL DEFAULT 'CS-WEB-APK-2026-SIG',\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.server_settings ADD COLUMN IF NOT EXISTS server_code TEXT NOT NULL DEFAULT 'SRV-CSH-2026-MAIN';\n\nINSERT INTO public.server_settings (id)\nVALUES (1)\nON CONFLICT (id) DO NOTHING;\n\nCREATE TABLE IF NOT EXISTS public.admin_credentials (\n  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  username TEXT NOT NULL UNIQUE,\n  password_hash TEXT NOT NULL,\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\n-- Kredensial default: username = 'admin', password = 'admin123' (di-hash bcrypt)\nINSERT INTO public.admin_credentials (id, username, password_hash)\nVALUES (1, 'admin', crypt('admin123', gen_salt('bf', 10)))\nON CONFLICT (id) DO NOTHING;\n\nCREATE TABLE IF NOT EXISTS public.admin_sessions (\n  token_hash TEXT PRIMARY KEY,\n  admin_username TEXT NOT NULL,\n  expires_at TIMESTAMPTZ NOT NULL,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.admin_login_attempts (\n  attempt_key TEXT PRIMARY KEY,\n  fail_count INT NOT NULL DEFAULT 0,\n  locked_until TIMESTAMPTZ,\n  last_attempt_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.coin_packages (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  package_type TEXT NOT NULL CHECK (package_type IN ('COIN', 'UNLIMITED', 'NEGO')),\n  coin_amount INT NOT NULL DEFAULT 0 CHECK (coin_amount >= 0),\n  duration_months INT NOT NULL DEFAULT 0 CHECK (duration_months >= 0),\n  price_idr BIGINT NOT NULL DEFAULT 0 CHECK (price_idr >= 0),\n  service_fee_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (service_fee_percent >= 0 AND service_fee_percent <= 100),\n  tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (tax_percent >= 0 AND tax_percent <= 100),\n  discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (discount_percent >= 0 AND discount_percent <= 100),\n  promo_active BOOLEAN NOT NULL DEFAULT FALSE,\n  promo_poster_url TEXT NOT NULL DEFAULT '',\n  promo_interval_minutes INT NOT NULL DEFAULT 0 CHECK (promo_interval_minutes >= 0),\n  description TEXT NOT NULL DEFAULT '',\n  qr_code_url TEXT NOT NULL DEFAULT '',\n  is_active BOOLEAN NOT NULL DEFAULT TRUE,\n  sort_order INT NOT NULL DEFAULT 10,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS qr_code_url TEXT NOT NULL DEFAULT '';\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS service_fee_percent NUMERIC(5,2) NOT NULL DEFAULT 0;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_active BOOLEAN NOT NULL DEFAULT FALSE;\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_poster_url TEXT NOT NULL DEFAULT '';\nALTER TABLE public.coin_packages ADD COLUMN IF NOT EXISTS promo_interval_minutes INT NOT NULL DEFAULT 0;\n\nINSERT INTO public.coin_packages (id, name, package_type, coin_amount, duration_months, price_idr, description, is_active, sort_order)\nVALUES\n  ('pkg-300', 'Paket 300 Coin', 'COIN', 300, 0, 30000, '300 Coin Reguler aktif bulanan tanpa masa hangus', TRUE, 1),\n  ('pkg-600', 'Paket 600 Coin', 'COIN', 600, 0, 50000, '600 Coin Reguler hemat untuk operasional rutin', TRUE, 2),\n  ('pkg-1200', 'Paket 1.200 Coin', 'COIN', 1200, 0, 100000, '1.200 Coin Reguler kapasitas besar dan ekonomis', TRUE, 3),\n  ('pkg-unl-1m', 'Paket 1 Bulan Unlimited Coin', 'UNLIMITED', 0, 1, 45000, 'Transaksi & ekspor tanpa potong saldo selama 1 bulan', TRUE, 4),\n  ('pkg-unl-3m', 'Paket 3 Bulan Unlimited Coin', 'UNLIMITED', 0, 3, 149000, 'Transaksi & ekspor tanpa batas selama 3 bulan penuh', TRUE, 5),\n  ('pkg-unl-1y', 'Paket 1 Tahun Unlimited Coin', 'NEGO', 0, 12, 0, 'Nego langsung via WhatsApp Admin Server. Harga pasti lebih terjangkau dibanding langganan jangka pendek berulang.', TRUE, 6)\nON CONFLICT (id) DO NOTHING;\n\n-- ============================================================================\n-- 4. TABEL BERTUMBUH BESAR (INDEXED UNTUK QUERY CEPAT & HEMAT EGRESS)\n-- ============================================================================\n\nCREATE TABLE IF NOT EXISTS public.clients (\n  no_wa TEXT PRIMARY KEY,\n  customer_name TEXT NOT NULL DEFAULT '',\n  customer_notes TEXT NOT NULL DEFAULT '',\n  coin_free INT NOT NULL DEFAULT 300 CHECK (coin_free >= 0),\n  coin_reguler INT NOT NULL DEFAULT 0 CHECK (coin_reguler >= 0),\n  coin_cadangan INT NOT NULL DEFAULT 100 CHECK (coin_cadangan >= 0),\n  cadangan_terpakai INT NOT NULL DEFAULT 0 CHECK (cadangan_terpakai >= 0),\n  reguler_monthly_quota INT NOT NULL DEFAULT 0 CHECK (reguler_monthly_quota >= 0),\n  free_reset_month TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM'),\n  reguler_reset_month TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM'),\n  cadangan_reset_at DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Jakarta')::date,\n  unlimited_until TIMESTAMPTZ,\n  stop_next_day BOOLEAN NOT NULL DEFAULT FALSE,\n  stop_triggered_date DATE,\n  used_coin_accumulator INT NOT NULL DEFAULT 0 CHECK (used_coin_accumulator >= 0),\n  server_purchase_units INT NOT NULL DEFAULT 0 CHECK (server_purchase_units >= 0),\n  is_blocked BOOLEAN NOT NULL DEFAULT FALSE,\n  block_reason TEXT NOT NULL DEFAULT '',\n  active_device_id TEXT NOT NULL DEFAULT '',\n  device_bound_at TIMESTAMPTZ,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),\n  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nALTER TABLE public.clients ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';\nALTER TABLE public.clients ADD COLUMN IF NOT EXISTS customer_notes TEXT NOT NULL DEFAULT '';\nALTER TABLE public.clients ADD COLUMN IF NOT EXISTS active_device_id TEXT NOT NULL DEFAULT '';\nALTER TABLE public.clients ADD COLUMN IF NOT EXISTS device_bound_at TIMESTAMPTZ;\n\nCREATE INDEX IF NOT EXISTS idx_clients_blocked ON public.clients (is_blocked);\nCREATE INDEX IF NOT EXISTS idx_clients_updated ON public.clients (updated_at DESC);\n\nCREATE TABLE IF NOT EXISTS public.coin_orders (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  order_code TEXT NOT NULL UNIQUE,\n  no_wa TEXT NOT NULL REFERENCES public.clients(no_wa) ON DELETE CASCADE,\n  package_id TEXT NOT NULL REFERENCES public.coin_packages(id),\n  package_name TEXT NOT NULL,\n  package_type TEXT NOT NULL,\n  coin_amount INT NOT NULL DEFAULT 0,\n  duration_months INT NOT NULL DEFAULT 0,\n  amount_idr BIGINT NOT NULL DEFAULT 0,\n  status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'EXPIRED')),\n  expires_at TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '24 hours'),\n  processed_at TIMESTAMPTZ,\n  processed_by TEXT,\n  notes TEXT NOT NULL DEFAULT '',\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_orders_status_created ON public.coin_orders (status, created_at DESC);\nCREATE INDEX IF NOT EXISTS idx_orders_no_wa_created ON public.coin_orders (no_wa, created_at DESC);\nCREATE INDEX IF NOT EXISTS idx_orders_pending_exp ON public.coin_orders (expires_at) WHERE status = 'PENDING';\n\nCREATE TABLE IF NOT EXISTS public.coin_logs (\n  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  no_wa TEXT NOT NULL REFERENCES public.clients(no_wa) ON DELETE CASCADE,\n  tipe_mutasi TEXT NOT NULL,\n  perubahan_coin INT NOT NULL,\n  saldo_setelah INT NOT NULL,\n  referensi_kode TEXT NOT NULL DEFAULT '',\n  waktu TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_logs_no_wa_waktu ON public.coin_logs (no_wa, waktu DESC);\nCREATE INDEX IF NOT EXISTS idx_logs_waktu ON public.coin_logs (waktu DESC);\n\nCREATE TABLE IF NOT EXISTS public.order_push_signals (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  order_id UUID NOT NULL,\n  order_code TEXT NOT NULL,\n  package_name TEXT NOT NULL,\n  amount_idr BIGINT NOT NULL DEFAULT 0,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_order_push_signals_created ON public.order_push_signals (created_at DESC);\n\n-- ============================================================================\n-- 5. ROW LEVEL SECURITY (RLS) - STRICT DENY BY DEFAULT\n-- ============================================================================\n\nALTER TABLE public.server_settings ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_credentials ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_sessions ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.admin_login_attempts ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_packages ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.clients ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_orders ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.coin_logs ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.order_push_signals ENABLE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"public_read_active_packages\" ON public.coin_packages;\nCREATE POLICY \"public_read_active_packages\"\n  ON public.coin_packages FOR SELECT\n  TO anon, authenticated\n  USING (is_active = TRUE);\n\nDROP POLICY IF EXISTS \"public_read_order_push_signals\" ON public.order_push_signals;\nCREATE POLICY \"public_read_order_push_signals\"\n  ON public.order_push_signals FOR SELECT\n  TO anon, authenticated\n  USING (created_at >= now() - interval '24 hours');\n\nCREATE OR REPLACE FUNCTION public.fn_notify_new_order_signal()\nRETURNS TRIGGER\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  IF NEW.status = 'PENDING' THEN\n    DELETE FROM public.order_push_signals WHERE created_at < now() - interval '24 hours';\n    INSERT INTO public.order_push_signals (order_id, order_code, package_name, amount_idr)\n    VALUES (NEW.id, NEW.order_code, NEW.package_name, coalesce(NEW.amount_idr, 0));\n  END IF;\n  RETURN NEW;\nEND;\n$$;\n\nDROP TRIGGER IF EXISTS trg_coin_orders_push_signal ON public.coin_orders;\nCREATE TRIGGER trg_coin_orders_push_signal\n  AFTER INSERT ON public.coin_orders\n  FOR EACH ROW\n  EXECUTE FUNCTION public.fn_notify_new_order_signal();\n\n-- ============================================================================\n-- 6. INTERNAL SECURITY & CYCLE FUNCTIONS\n-- ============================================================================\n\n-- Bersihkan seluruh overload signature lama agar tidak pernah terjadi error PGRST203\nDO $$\nDECLARE\n  v_sig RECORD;\nBEGIN\n  FOR v_sig IN\n    SELECT n.nspname AS schema_name,\n           p.proname AS func_name,\n           pg_get_function_identity_arguments(p.oid) AS args\n    FROM pg_proc p\n    JOIN pg_namespace n ON n.oid = p.pronamespace\n    WHERE n.nspname = 'public'\n      AND p.proname = ANY (ARRAY[\n        'fn_verify_admin_token',\n        'fn_check_client_integrity',\n        'fn_verify_client_device',\n        'fn_bind_client_device_if_empty',\n        'fn_refresh_client_cycles',\n        'fn_compute_package_final_price',\n        'rpc_client_get_status',\n        'rpc_client_consume_coins',\n        'rpc_client_create_order',\n        'rpc_client_get_logs',\n        'rpc_admin_login',\n        'rpc_admin_change_credentials',\n        'rpc_admin_get_overview',\n        'rpc_admin_get_orders',\n        'rpc_admin_approve_order',\n        'rpc_admin_reject_order',\n        'rpc_admin_expire_stale_orders',\n        'rpc_admin_toggle_kill_switch',\n        'rpc_admin_update_settings',\n        'rpc_admin_manage_package',\n        'rpc_admin_toggle_client_block',\n        'rpc_admin_set_client_access',\n        'rpc_admin_reset_client_device',\n        'rpc_admin_get_customers',\n        'rpc_admin_upsert_customer',\n        'rpc_admin_delete_customer',\n        'rpc_admin_prune_inactive_customers',\n        'rpc_admin_adjust_customer_coins',\n        'rpc_admin_set_customer_unlimited',\n        'rpc_admin_get_customer_detail',\n        'rpc_admin_get_dashboard',\n        'rpc_keepalive_ping'\n      ])\n  LOOP\n    EXECUTE format(\n      'DROP FUNCTION IF EXISTS %I.%I(%s) CASCADE;',\n      v_sig.schema_name,\n      v_sig.func_name,\n      v_sig.args\n    );\n  END LOOP;\nEND $$;\n\nCREATE OR REPLACE FUNCTION public.fn_verify_admin_token(p_token TEXT)\nRETURNS TEXT\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_hash TEXT;\n  v_user TEXT;\nBEGIN\n  IF p_token IS NOT NULL AND length(p_token) >= 16 THEN\n    v_hash := encode(digest(p_token, 'sha256'), 'hex');\n    DELETE FROM public.admin_sessions WHERE expires_at <= now();\n    SELECT admin_username INTO v_user\n    FROM public.admin_sessions\n    WHERE token_hash = v_hash AND expires_at > now();\n    IF v_user IS NOT NULL THEN\n      UPDATE public.admin_sessions\n      SET expires_at = now() + interval '365 days'\n      WHERE token_hash = v_hash;\n    END IF;\n  END IF;\n\n  IF v_user IS NULL THEN\n    RAISE EXCEPTION 'UNAUTHORIZED_ADMIN_SESSION: Sesi admin tidak valid atau sudah berakhir. Silakan login ulang.';\n  END IF;\n  RETURN v_user;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_check_client_integrity(p_no_wa TEXT, p_app_signature TEXT)\nRETURNS VOID\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_settings public.server_settings%ROWTYPE;\n  v_blocked BOOLEAN;\n  v_reason TEXT;\nBEGIN\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  -- Catatan: Ketika maintenance_mode aktif, transaksi client TIDAK dihentikan melainkan dibebaskan (0 coin)\n  IF v_settings.block_unauthorized_client AND coalesce(p_app_signature, '') <> v_settings.client_app_signature THEN\n    RAISE EXCEPTION 'UNAUTHORIZED_CLIENT_BUILD: Aplikasi tidak terotorisasi atau signature integritas tidak valid.';\n  END IF;\n\n  IF p_no_wa IS NOT NULL THEN\n    SELECT is_blocked, block_reason INTO v_blocked, v_reason\n    FROM public.clients WHERE no_wa = p_no_wa;\n    IF coalesce(v_blocked, FALSE) THEN\n      RAISE EXCEPTION 'CLIENT_BLOCKED: Akun client diblokir (%).', coalesce(nullif(v_reason, ''), 'Hubungi Admin Server');\n    END IF;\n  END IF;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_verify_client_device(p_no_wa TEXT, p_device_id TEXT DEFAULT '')\nRETURNS VOID\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_dev TEXT := left(trim(coalesce(p_device_id, '')), 120);\n  v_bound_dev TEXT;\nBEGIN\n  IF p_no_wa IS NULL THEN\n    RETURN;\n  END IF;\n  SELECT active_device_id INTO v_bound_dev\n  FROM public.clients\n  WHERE no_wa = p_no_wa\n  FOR UPDATE;\n\n  IF FOUND AND coalesce(v_bound_dev, '') <> '' AND v_dev <> v_bound_dev THEN\n    RAISE EXCEPTION 'DEVICE_LOCKED: Nomor HP/WA ini sudah terdaftar dan terkunci pada perangkat lain. Hubungi Admin Server untuk reset perangkat.';\n  END IF;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_bind_client_device_if_empty(p_no_wa TEXT, p_device_id TEXT DEFAULT '')\nRETURNS TEXT\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_dev TEXT := left(trim(coalesce(p_device_id, '')), 120);\n  v_bound_dev TEXT;\nBEGIN\n  IF p_no_wa IS NULL THEN\n    RETURN '';\n  END IF;\n  SELECT active_device_id INTO v_bound_dev\n  FROM public.clients\n  WHERE no_wa = p_no_wa\n  FOR UPDATE;\n\n  IF NOT FOUND THEN\n    RETURN '';\n  END IF;\n\n  IF coalesce(v_bound_dev, '') <> '' AND v_dev <> v_bound_dev THEN\n    RAISE EXCEPTION 'DEVICE_LOCKED: Nomor HP/WA ini sudah terdaftar dan terkunci pada perangkat lain. Hubungi Admin Server untuk reset perangkat.';\n  END IF;\n\n  IF coalesce(v_bound_dev, '') = '' AND v_dev <> '' THEN\n    UPDATE public.clients\n    SET active_device_id = v_dev,\n        device_bound_at = now(),\n        updated_at = now()\n    WHERE no_wa = p_no_wa;\n    RETURN v_dev;\n  END IF;\n\n  RETURN coalesce(v_bound_dev, '');\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_refresh_client_cycles(p_no_wa TEXT)\nRETURNS public.clients\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_settings public.server_settings%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_ym TEXT := public.fn_jakarta_ym();\n  v_today DATE := public.fn_jakarta_date();\n  v_settle INT;\n  v_total INT;\nBEGIN\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  INSERT INTO public.clients (\n    no_wa, coin_free, coin_reguler, coin_cadangan,\n    free_reset_month, reguler_reset_month, cadangan_reset_at\n  )\n  VALUES (\n    p_no_wa, v_settings.default_free_coins, 0, v_settings.default_cadangan_coins,\n    v_ym, v_ym, v_today\n  )\n  ON CONFLICT (no_wa) DO NOTHING;\n\n  SELECT * INTO v_client FROM public.clients WHERE no_wa = p_no_wa FOR UPDATE;\n\n  IF v_client.free_reset_month <> v_ym THEN\n    v_client.coin_free := v_settings.default_free_coins;\n    v_client.free_reset_month := v_ym;\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (p_no_wa, 'RESET_BULANAN_FREE', v_settings.default_free_coins, v_total, 'CYCLE-' || v_ym);\n  END IF;\n\n  IF v_client.reguler_reset_month <> v_ym THEN\n    v_client.reguler_reset_month := v_ym;\n    IF v_client.reguler_monthly_quota > 0 THEN\n      v_client.coin_reguler := v_client.coin_reguler + v_client.reguler_monthly_quota;\n      IF v_client.cadangan_terpakai > 0 THEN\n        v_settle := LEAST(v_client.cadangan_terpakai, v_client.coin_reguler);\n        v_client.coin_reguler := v_client.coin_reguler - v_settle;\n        v_client.cadangan_terpakai := v_client.cadangan_terpakai - v_settle;\n        v_client.coin_cadangan := LEAST(v_settings.default_cadangan_coins, v_client.coin_cadangan + v_settle);\n        IF v_settle > 0 THEN\n          v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n          INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n          VALUES (p_no_wa, 'PELUNASAN_CADANGAN', -v_settle, v_total, 'CYCLE-' || v_ym);\n        END IF;\n      END IF;\n    END IF;\n  END IF;\n\n  IF v_today >= (v_client.cadangan_reset_at + interval '3 months')::date THEN\n    v_client.coin_cadangan := v_settings.default_cadangan_coins;\n    v_client.cadangan_reset_at := v_today;\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (p_no_wa, 'RESET_3BULAN_CADANGAN', v_settings.default_cadangan_coins, v_total, 'QTR-' || v_today::text);\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total > 0 OR (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now()) THEN\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET\n    coin_free = v_client.coin_free,\n    coin_reguler = v_client.coin_reguler,\n    coin_cadangan = v_client.coin_cadangan,\n    cadangan_terpakai = v_client.cadangan_terpakai,\n    free_reset_month = v_client.free_reset_month,\n    reguler_reset_month = v_client.reguler_reset_month,\n    cadangan_reset_at = v_client.cadangan_reset_at,\n    stop_next_day = v_client.stop_next_day,\n    stop_triggered_date = v_client.stop_triggered_date,\n    updated_at = now()\n  WHERE no_wa = p_no_wa;\n\n  RETURN v_client;\nEND;\n$$;\n\n-- ============================================================================\n-- 7. CLIENT RPCs (HEMAT EGRESS, TRANSAKSI ATOMIK)\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.rpc_client_get_status(\n  p_no_wa TEXT,\n  p_app_signature TEXT DEFAULT '',\n  p_device_id TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_today DATE := public.fn_jakarta_date();\n  v_total INT;\n  v_is_unlimited BOOLEAN;\n  v_blocked_next_day BOOLEAN;\n  v_orders JSONB;\n  v_bound_dev TEXT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08 (10-14 digit).';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n  PERFORM public.fn_verify_client_device(v_wa, p_device_id);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE no_wa = v_wa AND status = 'PENDING' AND expires_at <= now();\n\n  v_client := public.fn_refresh_client_cycles(v_wa);\n  v_bound_dev := public.fn_bind_client_device_if_empty(v_wa, p_device_id);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  v_is_unlimited := (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now());\n  v_blocked_next_day := (v_client.stop_next_day AND v_client.stop_triggered_date IS NOT NULL AND v_today > v_client.stop_triggered_date AND NOT v_is_unlimited AND v_total <= 0);\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, package_id, package_name, package_type, coin_amount, duration_months, amount_idr, status, expires_at, created_at\n    FROM public.coin_orders\n    WHERE no_wa = v_wa\n    ORDER BY created_at DESC\n    LIMIT 5\n  ) o;\n\n  RETURN jsonb_build_object(\n    'client', jsonb_build_object(\n      'no_wa', v_client.no_wa,\n      'customer_name', v_client.customer_name,\n      'coin_free', v_client.coin_free,\n      'coin_reguler', v_client.coin_reguler,\n      'coin_cadangan', v_client.coin_cadangan,\n      'total_coins', v_total,\n      'cadangan_terpakai', v_client.cadangan_terpakai,\n      'unlimited_until', v_client.unlimited_until,\n      'is_unlimited', v_is_unlimited,\n      'stop_next_day', v_client.stop_next_day,\n      'stop_triggered_date', v_client.stop_triggered_date,\n      'is_blocked_next_day', v_blocked_next_day,\n      'low_coin_warning', (NOT v_is_unlimited AND v_total <= 15),\n      'used_coin_accumulator', v_client.used_coin_accumulator,\n      'server_purchase_units', v_client.server_purchase_units,\n      'free_reset_month', v_client.free_reset_month,\n      'cadangan_reset_at', v_client.cadangan_reset_at,\n      'active_device_id', v_bound_dev,\n      'device_locked', (coalesce(v_bound_dev, '') <> ''),\n      'maintenance_mode', v_settings.maintenance_mode\n    ),\n    'maintenance_mode', v_settings.maintenance_mode,\n    'payment_info', jsonb_build_object(\n      'admin_wa', v_settings.admin_wa,\n      'bank_name', v_settings.bank_name,\n      'bank_account_no', v_settings.bank_account_no,\n      'bank_account_name', v_settings.bank_account_name,\n      'qr_code_url', v_settings.qr_code_url,\n      'default_free_coins', v_settings.default_free_coins,\n      'default_cadangan_coins', v_settings.default_cadangan_coins,\n      'config_updated_at', v_settings.updated_at\n    ),\n    'recent_orders', v_orders,\n    'server_time_jakarta', to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_consume_coins(\n  p_no_wa TEXT,\n  p_action_type TEXT,\n  p_ref_code TEXT DEFAULT '',\n  p_app_signature TEXT DEFAULT '',\n  p_device_id TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_cost INT;\n  v_settings public.server_settings%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_today DATE := public.fn_jakarta_date();\n  v_is_unlimited BOOLEAN;\n  v_total INT;\n  v_rem INT;\n  v_take_free INT := 0;\n  v_take_reg INT := 0;\n  v_take_cad INT := 0;\n  v_new_acc INT;\n  v_added_units INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA tidak valid.';\n  END IF;\n\n  IF p_action_type = 'TRANSAKSI' THEN\n    v_cost := 1;\n  ELSIF p_action_type = 'EKSPOR' THEN\n    v_cost := 50;\n  ELSE\n    RAISE EXCEPTION 'INVALID_ACTION_TYPE: Gunakan TRANSAKSI atau EKSPOR.';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n  PERFORM public.fn_verify_client_device(v_wa, p_device_id);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n  PERFORM public.fn_bind_client_device_if_empty(v_wa, p_device_id);\n\n  v_is_unlimited := (v_client.unlimited_until IS NOT NULL AND v_client.unlimited_until > now());\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n\n  -- Jika Maintenance Mode aktif: transaksi client dibebaskan (0 coin) tanpa mengganggu operasional client\n  IF v_settings.maintenance_mode THEN\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_wa, 'MAINTENANCE_FREE_' || p_action_type, 0, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n    RETURN jsonb_build_object(\n      'success', TRUE,\n      'cost', 0,\n      'maintenance_free', TRUE,\n      'is_unlimited', v_is_unlimited,\n      'total_coins', v_total,\n      'added_server_units', 0,\n      'server_purchase_units', v_client.server_purchase_units\n    );\n  END IF;\n\n  IF v_client.stop_next_day AND v_client.stop_triggered_date IS NOT NULL AND v_today > v_client.stop_triggered_date AND NOT v_is_unlimited AND v_total < v_cost THEN\n    RAISE EXCEPTION 'NEXT_DAY_STOPPED: Transaksi dihentikan mulai hari berikutnya karena saldo coin habis. Silakan beli paket coin.';\n  END IF;\n\n  v_new_acc := v_client.used_coin_accumulator + v_cost;\n  v_added_units := floor(v_new_acc / 3);\n  v_client.used_coin_accumulator := v_new_acc % 3;\n  v_client.server_purchase_units := v_client.server_purchase_units + v_added_units;\n\n  IF v_is_unlimited THEN\n    UPDATE public.clients\n    SET used_coin_accumulator = v_client.used_coin_accumulator,\n        server_purchase_units = v_client.server_purchase_units,\n        updated_at = now()\n    WHERE no_wa = v_wa;\n\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_wa, 'UNLIMITED_' || p_action_type, 0, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n    RETURN jsonb_build_object(\n      'success', TRUE,\n      'cost', 0,\n      'is_unlimited', TRUE,\n      'total_coins', v_total,\n      'added_server_units', v_added_units,\n      'server_purchase_units', v_client.server_purchase_units\n    );\n  END IF;\n\n  IF v_total < v_cost THEN\n    UPDATE public.clients\n    SET stop_next_day = TRUE,\n        stop_triggered_date = coalesce(stop_triggered_date, v_today),\n        updated_at = now()\n    WHERE no_wa = v_wa;\n\n    RAISE EXCEPTION 'INSUFFICIENT_COINS: Saldo coin tidak mencukupi (butuh %, sisa %). Transaksi akan dihentikan mulai hari berikutnya bila saldo belum diisi.', v_cost, v_total;\n  END IF;\n\n  v_rem := v_cost;\n  IF v_client.coin_free > 0 AND v_rem > 0 THEN\n    v_take_free := LEAST(v_client.coin_free, v_rem);\n    v_client.coin_free := v_client.coin_free - v_take_free;\n    v_rem := v_rem - v_take_free;\n  END IF;\n\n  IF v_client.coin_reguler > 0 AND v_rem > 0 THEN\n    v_take_reg := LEAST(v_client.coin_reguler, v_rem);\n    v_client.coin_reguler := v_client.coin_reguler - v_take_reg;\n    v_rem := v_rem - v_take_reg;\n  END IF;\n\n  IF v_client.coin_cadangan > 0 AND v_rem > 0 THEN\n    v_take_cad := LEAST(v_client.coin_cadangan, v_rem);\n    v_client.coin_cadangan := v_client.coin_cadangan - v_take_cad;\n    v_client.cadangan_terpakai := v_client.cadangan_terpakai + v_take_cad;\n    v_rem := v_rem - v_take_cad;\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total = 0 THEN\n    v_client.stop_next_day := TRUE;\n    v_client.stop_triggered_date := coalesce(v_client.stop_triggered_date, v_today);\n  END IF;\n\n  UPDATE public.clients\n  SET coin_free = v_client.coin_free,\n      coin_reguler = v_client.coin_reguler,\n      coin_cadangan = v_client.coin_cadangan,\n      cadangan_terpakai = v_client.cadangan_terpakai,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      used_coin_accumulator = v_client.used_coin_accumulator,\n      server_purchase_units = v_client.server_purchase_units,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (v_wa, p_action_type, -v_cost, v_total, coalesce(nullif(p_ref_code, ''), p_action_type));\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'cost', v_cost,\n    'deducted_free', v_take_free,\n    'deducted_reguler', v_take_reg,\n    'deducted_cadangan', v_take_cad,\n    'coin_free', v_client.coin_free,\n    'coin_reguler', v_client.coin_reguler,\n    'coin_cadangan', v_client.coin_cadangan,\n    'cadangan_terpakai', v_client.cadangan_terpakai,\n    'total_coins', v_total,\n    'low_coin_warning', (v_total <= 15),\n    'stop_next_day', v_client.stop_next_day,\n    'added_server_units', v_added_units,\n    'server_purchase_units', v_client.server_purchase_units\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.fn_compute_package_final_price(\n  p_price_idr BIGINT,\n  p_service_fee_percent NUMERIC DEFAULT 0,\n  p_tax_percent NUMERIC DEFAULT 0,\n  p_discount_percent NUMERIC DEFAULT 0\n)\nRETURNS BIGINT\nLANGUAGE plpgsql\nIMMUTABLE\nAS $$\nDECLARE\n  v_base NUMERIC := GREATEST(coalesce(p_price_idr, 0), 0);\n  v_disc NUMERIC := LEAST(GREATEST(coalesce(p_discount_percent, 0), 0), 100);\n  v_serv NUMERIC := LEAST(GREATEST(coalesce(p_service_fee_percent, 0), 0), 100);\n  v_tax  NUMERIC := LEAST(GREATEST(coalesce(p_tax_percent, 0), 0), 100);\n  v_disc_amt BIGINT := round(v_base * (v_disc / 100.0))::bigint;\n  v_serv_amt BIGINT := round(v_base * (v_serv / 100.0))::bigint;\n  v_tax_amt  BIGINT := round(v_base * (v_tax / 100.0))::bigint;\nBEGIN\n  RETURN GREATEST(0, p_price_idr - v_disc_amt + v_serv_amt + v_tax_amt);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_create_order(\n  p_no_wa TEXT,\n  p_package_id TEXT,\n  p_app_signature TEXT DEFAULT '',\n  p_device_id TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_pkg public.coin_packages%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_order_code TEXT;\n  v_order_id UUID;\n  v_date_str TEXT := to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYYMMDD');\n  v_rand TEXT;\n  v_effective_qr TEXT;\n  v_final_amount_idr BIGINT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n  PERFORM public.fn_verify_client_device(v_wa, p_device_id);\n  PERFORM public.fn_refresh_client_cycles(v_wa);\n  PERFORM public.fn_bind_client_device_if_empty(v_wa, p_device_id);\n\n  SELECT * INTO v_pkg FROM public.coin_packages WHERE id = p_package_id AND is_active = TRUE;\n  IF v_pkg.id IS NULL THEN\n    RAISE EXCEPTION 'PACKAGE_NOT_FOUND: Paket tidak ditemukan atau nonaktif.';\n  END IF;\n\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n  v_effective_qr := coalesce(nullif(v_pkg.qr_code_url, ''), v_settings.qr_code_url);\n\n  IF v_pkg.package_type = 'NEGO' THEN\n    v_final_amount_idr := 0;\n  ELSE\n    v_final_amount_idr := public.fn_compute_package_final_price(\n      v_pkg.price_idr,\n      v_pkg.service_fee_percent,\n      v_pkg.tax_percent,\n      v_pkg.discount_percent\n    );\n  END IF;\n\n  v_rand := upper(substr(md5(gen_random_uuid()::text), 1, 4));\n  v_order_code := 'ORD-' || v_date_str || '-' || v_rand;\n\n  INSERT INTO public.coin_orders (\n    order_code, no_wa, package_id, package_name, package_type,\n    coin_amount, duration_months, amount_idr, status, expires_at\n  )\n  VALUES (\n    v_order_code, v_wa, v_pkg.id, v_pkg.name, v_pkg.package_type,\n    v_pkg.coin_amount, v_pkg.duration_months, v_final_amount_idr, 'PENDING', now() + interval '24 hours'\n  )\n  RETURNING id INTO v_order_id;\n\n  RETURN jsonb_build_object(\n    'order', jsonb_build_object(\n      'id', v_order_id,\n      'order_code', v_order_code,\n      'no_wa', v_wa,\n      'package_id', v_pkg.id,\n      'package_name', v_pkg.name,\n      'package_type', v_pkg.package_type,\n      'coin_amount', v_pkg.coin_amount,\n      'duration_months', v_pkg.duration_months,\n      'amount_idr', v_final_amount_idr,\n      'qr_code_url', v_effective_qr,\n      'status', 'PENDING',\n      'expires_at', now() + interval '24 hours'\n    ),\n    'payment_info', jsonb_build_object(\n      'admin_wa', v_settings.admin_wa,\n      'bank_name', v_settings.bank_name,\n      'bank_account_no', v_settings.bank_account_no,\n      'bank_account_name', v_settings.bank_account_name,\n      'qr_code_url', v_effective_qr\n    )\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_client_get_logs(\n  p_no_wa TEXT,\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0,\n  p_app_signature TEXT DEFAULT '',\n  p_device_id TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_rows JSONB;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  PERFORM public.fn_check_client_integrity(v_wa, p_app_signature);\n  PERFORM public.fn_verify_client_device(v_wa, p_device_id);\n  PERFORM public.fn_bind_client_device_if_empty(v_wa, p_device_id);\n\n  SELECT coalesce(jsonb_agg(row_to_json(l)), '[]'::jsonb) INTO v_rows\n  FROM (\n    SELECT id, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode, waktu\n    FROM public.coin_logs\n    WHERE no_wa = v_wa\n    ORDER BY waktu DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) l;\n\n  RETURN v_rows;\nEND;\n$$;\n\n-- ============================================================================\n-- 8. ADMIN SERVER RPCs & MANAJEMEN PELANGGAN PROFESIONAL\n-- ============================================================================\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_login(\n  p_username TEXT,\n  p_password TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cred public.admin_credentials%ROWTYPE;\n  v_token TEXT;\n  v_hash TEXT;\n  v_expires TIMESTAMPTZ := now() + interval '365 days';\nBEGIN\n  SELECT * INTO v_cred FROM public.admin_credentials WHERE id = 1;\n\n  IF v_cred.username = trim(coalesce(p_username, ''))\n     AND crypt(coalesce(p_password, ''), v_cred.password_hash) = v_cred.password_hash THEN\n    v_token := encode(gen_random_bytes(32), 'hex');\n    v_hash := encode(digest(v_token, 'sha256'), 'hex');\n    INSERT INTO public.admin_sessions (token_hash, admin_username, expires_at)\n    VALUES (v_hash, v_cred.username, v_expires);\n\n    RETURN jsonb_build_object(\n      'token', v_token,\n      'username', v_cred.username,\n      'expires_at', v_expires\n    );\n  ELSE\n    RAISE EXCEPTION 'INVALID_CREDENTIALS: Username atau password salah.';\n  END IF;\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_change_credentials(\n  p_admin_token TEXT,\n  p_old_password TEXT,\n  p_new_username TEXT,\n  p_new_password TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cred public.admin_credentials%ROWTYPE;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  SELECT * INTO v_cred FROM public.admin_credentials WHERE id = 1 FOR UPDATE;\n\n  IF crypt(p_old_password, v_cred.password_hash) <> v_cred.password_hash THEN\n    RAISE EXCEPTION 'INVALID_OLD_PASSWORD: Password lama tidak sesuai.';\n  END IF;\n\n  IF length(trim(p_new_username)) < 3 OR length(p_new_password) < 6 THEN\n    RAISE EXCEPTION 'WEAK_CREDENTIALS: Username minimal 3 karakter dan password minimal 6 karakter.';\n  END IF;\n\n  UPDATE public.admin_credentials\n  SET username = trim(p_new_username),\n      password_hash = crypt(p_new_password, gen_salt('bf', 10)),\n      updated_at = now()\n  WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'username', trim(p_new_username));\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_overview(\n  p_admin_token TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_pending_count INT;\n  v_total_units INT;\n  v_settings public.server_settings%ROWTYPE;\n  v_packages JSONB;\n  v_clients JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT count(*) INTO v_pending_count FROM public.coin_orders WHERE status = 'PENDING';\n  SELECT coalesce(sum(server_purchase_units), 0) INTO v_total_units FROM public.clients;\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  SELECT coalesce(jsonb_agg(row_to_json(p)), '[]'::jsonb) INTO v_packages\n  FROM (SELECT * FROM public.coin_packages ORDER BY sort_order ASC, created_at ASC) p;\n\n  SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_clients\n  FROM (\n    SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan, cadangan_terpakai,\n           unlimited_until, stop_next_day, stop_triggered_date, server_purchase_units, used_coin_accumulator,\n           is_blocked, block_reason, active_device_id, device_bound_at, updated_at\n    FROM public.clients\n    ORDER BY updated_at DESC\n    LIMIT 20\n  ) c;\n\n  RETURN jsonb_build_object(\n    'pending_count', v_pending_count,\n    'total_server_purchase_units', v_total_units,\n    'settings', row_to_json(v_settings),\n    'packages', v_packages,\n    'clients', v_clients\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_orders(\n  p_admin_token TEXT,\n  p_status TEXT DEFAULT 'ALL',\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_orders JSONB;\n  v_pending_count INT;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT count(*) INTO v_pending_count FROM public.coin_orders WHERE status = 'PENDING';\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, no_wa, package_id, package_name, package_type,\n           coin_amount, duration_months, amount_idr, status, expires_at,\n           processed_at, processed_by, notes, created_at\n    FROM public.coin_orders\n    WHERE (p_status = 'ALL' OR status = p_status)\n    ORDER BY created_at DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) o;\n\n  RETURN jsonb_build_object(\n    'pending_count', v_pending_count,\n    'orders', v_orders\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_approve_order(\n  p_admin_token TEXT,\n  p_order_id UUID\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT;\n  v_order public.coin_orders%ROWTYPE;\n  v_client public.clients%ROWTYPE;\n  v_settings public.server_settings%ROWTYPE;\n  v_settle INT := 0;\n  v_total INT;\nBEGIN\n  v_admin := public.fn_verify_admin_token(p_admin_token);\n  SELECT * INTO v_settings FROM public.server_settings WHERE id = 1;\n\n  SELECT * INTO v_order\n  FROM public.coin_orders\n  WHERE id = p_order_id AND status = 'PENDING'\n  FOR UPDATE;\n\n  IF v_order.id IS NULL THEN\n    RAISE EXCEPTION 'ORDER_ALREADY_PROCESSED: Order tidak ditemukan atau sudah diproses sebelumnya.';\n  END IF;\n\n  IF v_order.expires_at <= now() THEN\n    UPDATE public.coin_orders\n    SET status = 'EXPIRED', processed_at = now(), processed_by = v_admin\n    WHERE id = p_order_id;\n    RAISE EXCEPTION 'ORDER_EXPIRED: Order sudah melewati batas waktu 24 jam.';\n  END IF;\n\n  v_client := public.fn_refresh_client_cycles(v_order.no_wa);\n\n  IF v_order.package_type = 'COIN' THEN\n    v_client.coin_reguler := v_client.coin_reguler + v_order.coin_amount;\n\n    IF v_client.cadangan_terpakai > 0 THEN\n      v_settle := LEAST(v_client.cadangan_terpakai, v_client.coin_reguler);\n      v_client.coin_reguler := v_client.coin_reguler - v_settle;\n      v_client.cadangan_terpakai := v_client.cadangan_terpakai - v_settle;\n      v_client.coin_cadangan := LEAST(v_settings.default_cadangan_coins, v_client.coin_cadangan + v_settle);\n    END IF;\n\n    UPDATE public.clients\n    SET coin_reguler = v_client.coin_reguler,\n        cadangan_terpakai = v_client.cadangan_terpakai,\n        coin_cadangan = v_client.coin_cadangan,\n        stop_next_day = FALSE,\n        stop_triggered_date = NULL,\n        updated_at = now()\n    WHERE no_wa = v_order.no_wa;\n\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_order.no_wa, 'TOPUP_REGULER', v_order.coin_amount, v_total, v_order.order_code);\n\n    IF v_settle > 0 THEN\n      INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n      VALUES (v_order.no_wa, 'PELUNASAN_CADANGAN', -v_settle, v_total, v_order.order_code);\n    END IF;\n\n  ELSIF v_order.package_type IN ('UNLIMITED', 'NEGO') THEN\n    v_client.unlimited_until := GREATEST(coalesce(v_client.unlimited_until, now()), now()) + (v_order.duration_months || ' months')::interval;\n    UPDATE public.clients\n    SET unlimited_until = v_client.unlimited_until,\n        stop_next_day = FALSE,\n        stop_triggered_date = NULL,\n        updated_at = now()\n    WHERE no_wa = v_order.no_wa;\n\n    v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n    INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n    VALUES (v_order.no_wa, 'AKTIVASI_UNLIMITED', 0, v_total, v_order.order_code);\n  END IF;\n\n  UPDATE public.coin_orders\n  SET status = 'APPROVED', processed_at = now(), processed_by = v_admin\n  WHERE id = p_order_id AND status = 'PENDING';\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'order_code', v_order.order_code,\n    'no_wa', v_order.no_wa,\n    'settled_cadangan', v_settle,\n    'package_name', v_order.package_name,\n    'package_type', v_order.package_type,\n    'coin_amount', v_order.coin_amount,\n    'duration_months', v_order.duration_months,\n    'total_coins', v_total\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_reject_order(\n  p_admin_token TEXT,\n  p_order_id UUID,\n  p_notes TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT;\n  v_updated INT;\nBEGIN\n  v_admin := public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.coin_orders\n  SET status = 'REJECTED', processed_at = now(), processed_by = v_admin, notes = coalesce(p_notes, '')\n  WHERE id = p_order_id AND status = 'PENDING';\n\n  GET DIAGNOSTICS v_updated = ROW_COUNT;\n  IF v_updated = 0 THEN\n    RAISE EXCEPTION 'ORDER_ALREADY_PROCESSED';\n  END IF;\n  RETURN jsonb_build_object('success', TRUE);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_expire_stale_orders(\n  p_admin_token TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_count INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n  GET DIAGNOSTICS v_count = ROW_COUNT;\n  RETURN jsonb_build_object('success', TRUE, 'expired_count', v_count);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_toggle_kill_switch(\n  p_admin_token TEXT,\n  p_maintenance_mode BOOLEAN,\n  p_block_unauthorized_client BOOLEAN\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.server_settings\n  SET maintenance_mode = coalesce(p_maintenance_mode, FALSE),\n      block_unauthorized_client = coalesce(p_block_unauthorized_client, FALSE),\n      updated_at = now()\n  WHERE id = 1;\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'maintenance_mode', coalesce(p_maintenance_mode, FALSE),\n    'block_unauthorized_client', coalesce(p_block_unauthorized_client, FALSE)\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_update_settings(\n  p_admin_token TEXT,\n  p_admin_wa TEXT,\n  p_bank_name TEXT,\n  p_bank_account_no TEXT,\n  p_bank_account_name TEXT,\n  p_qr_code_url TEXT,\n  p_default_free_coins INT,\n  p_default_cadangan_coins INT,\n  p_maintenance_mode BOOLEAN,\n  p_block_unauthorized_client BOOLEAN,\n  p_client_app_signature TEXT,\n  p_server_code TEXT DEFAULT 'SRV-CSH-2026-MAIN'\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_admin_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_ADMIN_WA: Nomor WhatsApp Admin harus berformat 08xxxxxxxxxx.';\n  END IF;\n  IF length(coalesce(p_qr_code_url, '')) > 450000 THEN\n    RAISE EXCEPTION 'QR_IMAGE_TOO_LARGE: Maksimal ukuran QR Code 300 KB.';\n  END IF;\n\n  UPDATE public.server_settings\n  SET server_code = coalesce(nullif(trim(p_server_code), ''), 'SRV-CSH-2026-MAIN'),\n      admin_wa = v_wa,\n      bank_name = trim(p_bank_name),\n      bank_account_no = trim(p_bank_account_no),\n      bank_account_name = trim(p_bank_account_name),\n      qr_code_url = coalesce(p_qr_code_url, ''),\n      default_free_coins = GREATEST(p_default_free_coins, 0),\n      default_cadangan_coins = GREATEST(p_default_cadangan_coins, 0),\n      maintenance_mode = coalesce(p_maintenance_mode, FALSE),\n      block_unauthorized_client = coalesce(p_block_unauthorized_client, FALSE),\n      client_app_signature = trim(p_client_app_signature),\n      updated_at = now()\n  WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'synced_at', now());\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_manage_package(\n  p_admin_token TEXT,\n  p_id TEXT,\n  p_name TEXT,\n  p_package_type TEXT,\n  p_coin_amount INT,\n  p_duration_months INT,\n  p_price_idr BIGINT,\n  p_description TEXT,\n  p_qr_code_url TEXT DEFAULT '',\n  p_is_active BOOLEAN DEFAULT TRUE,\n  p_sort_order INT DEFAULT 10,\n  p_service_fee_percent NUMERIC DEFAULT 0,\n  p_tax_percent NUMERIC DEFAULT 0,\n  p_discount_percent NUMERIC DEFAULT 0,\n  p_promo_active BOOLEAN DEFAULT FALSE,\n  p_promo_poster_url TEXT DEFAULT '',\n  p_promo_interval_minutes INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF length(coalesce(p_qr_code_url, '')) > 450000 THEN\n    RAISE EXCEPTION 'QR_IMAGE_TOO_LARGE: Maksimal ukuran QR Code paket 300 KB.';\n  END IF;\n  IF length(coalesce(p_promo_poster_url, '')) > 600000 THEN\n    RAISE EXCEPTION 'POSTER_IMAGE_TOO_LARGE: Maksimal ukuran Poster Promosi 400 KB.';\n  END IF;\n\n  INSERT INTO public.coin_packages (\n    id, name, package_type, coin_amount, duration_months, price_idr,\n    service_fee_percent, tax_percent, discount_percent, promo_active, promo_poster_url, promo_interval_minutes,\n    description, qr_code_url, is_active, sort_order\n  )\n  VALUES (\n    p_id,\n    trim(p_name),\n    p_package_type,\n    GREATEST(p_coin_amount, 0),\n    GREATEST(p_duration_months, 0),\n    GREATEST(p_price_idr, 0),\n    LEAST(GREATEST(coalesce(p_service_fee_percent, 0), 0), 100),\n    LEAST(GREATEST(coalesce(p_tax_percent, 0), 0), 100),\n    LEAST(GREATEST(coalesce(p_discount_percent, 0), 0), 100),\n    coalesce(p_promo_active, FALSE),\n    coalesce(p_promo_poster_url, ''),\n    GREATEST(coalesce(p_promo_interval_minutes, 0), 0),\n    coalesce(p_description, ''),\n    coalesce(p_qr_code_url, ''),\n    coalesce(p_is_active, TRUE),\n    coalesce(p_sort_order, 10)\n  )\n  ON CONFLICT (id) DO UPDATE\n  SET name = EXCLUDED.name,\n      package_type = EXCLUDED.package_type,\n      coin_amount = EXCLUDED.coin_amount,\n      duration_months = EXCLUDED.duration_months,\n      price_idr = EXCLUDED.price_idr,\n      service_fee_percent = EXCLUDED.service_fee_percent,\n      tax_percent = EXCLUDED.tax_percent,\n      discount_percent = EXCLUDED.discount_percent,\n      promo_active = EXCLUDED.promo_active,\n      promo_poster_url = EXCLUDED.promo_poster_url,\n      promo_interval_minutes = EXCLUDED.promo_interval_minutes,\n      description = EXCLUDED.description,\n      qr_code_url = EXCLUDED.qr_code_url,\n      is_active = EXCLUDED.is_active,\n      sort_order = EXCLUDED.sort_order;\n\n  UPDATE public.server_settings SET updated_at = now() WHERE id = 1;\n\n  RETURN jsonb_build_object('success', TRUE, 'id', p_id, 'synced_at', now());\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_toggle_client_block(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_is_blocked BOOLEAN,\n  p_block_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  UPDATE public.clients\n  SET is_blocked = p_is_blocked,\n      block_reason = coalesce(p_block_reason, ''),\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa, 'is_blocked', p_is_blocked);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_set_client_access(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_is_blocked BOOLEAN,\n  p_block_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nBEGIN\n  RETURN public.rpc_admin_toggle_client_block(p_admin_token, p_no_wa, p_is_blocked, p_block_reason);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_reset_client_device(\n  p_admin_token TEXT,\n  p_no_wa TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT := public.fn_verify_admin_token(p_admin_token);\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_total INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  SELECT * INTO v_client FROM public.clients WHERE no_wa = v_wa FOR UPDATE;\n  IF NOT FOUND THEN\n    RAISE EXCEPTION 'CUSTOMER_NOT_FOUND: Data pelanggan tidak ditemukan.';\n  END IF;\n\n  UPDATE public.clients\n  SET active_device_id = '',\n      device_bound_at = NULL,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (v_wa, 'ADMIN_RESET_DEVICE', 0, v_total, 'BY-' || v_admin);\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_customers(\n  p_admin_token TEXT,\n  p_search TEXT DEFAULT '',\n  p_filter TEXT DEFAULT 'ALL',\n  p_limit INT DEFAULT 20,\n  p_offset INT DEFAULT 0\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_q TEXT := lower(trim(coalesce(p_search, '')));\n  v_stats JSONB;\n  v_rows JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  SELECT jsonb_build_object(\n    'total_customers', count(*),\n    'active_unlimited', count(*) FILTER (WHERE unlimited_until IS NOT NULL AND unlimited_until > now()),\n    'low_coin_count', count(*) FILTER (WHERE (unlimited_until IS NULL OR unlimited_until <= now()) AND (coin_free + coin_reguler + coin_cadangan) <= 15),\n    'blocked_count', count(*) FILTER (WHERE is_blocked = TRUE),\n    'total_server_units', coalesce(sum(server_purchase_units), 0)\n  ) INTO v_stats\n  FROM public.clients;\n\n  SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_rows\n  FROM (\n    SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan,\n           cadangan_terpakai, unlimited_until, stop_next_day, stop_triggered_date,\n           server_purchase_units, used_coin_accumulator, is_blocked, block_reason,\n           active_device_id, device_bound_at, created_at, updated_at\n    FROM public.clients\n    WHERE (\n      v_q = '' OR no_wa ILIKE '%' || v_q || '%' OR lower(customer_name) ILIKE '%' || v_q || '%' OR lower(customer_notes) ILIKE '%' || v_q || '%'\n    )\n    AND (\n      p_filter = 'ALL'\n      OR (p_filter = 'ACTIVE' AND is_blocked = FALSE AND stop_next_day = FALSE)\n      OR (p_filter = 'UNLIMITED' AND unlimited_until IS NOT NULL AND unlimited_until > now())\n      OR (p_filter = 'LOW_COIN' AND (unlimited_until IS NULL OR unlimited_until <= now()) AND (coin_free + coin_reguler + coin_cadangan) <= 15)\n      OR (p_filter = 'STOP_NEXT_DAY' AND stop_next_day = TRUE)\n      OR (p_filter = 'BLOCKED' AND is_blocked = TRUE)\n    )\n    ORDER BY updated_at DESC\n    LIMIT LEAST(GREATEST(p_limit, 1), 50)\n    OFFSET GREATEST(p_offset, 0)\n  ) c;\n\n  RETURN jsonb_build_object('stats', v_stats, 'customers', v_rows);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_upsert_customer(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_customer_name TEXT DEFAULT '',\n  p_customer_notes TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  PERFORM public.fn_refresh_client_cycles(v_wa);\n\n  UPDATE public.clients\n  SET customer_name = trim(coalesce(p_customer_name, '')),\n      customer_notes = trim(coalesce(p_customer_notes, '')),\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_delete_customer(\n  p_admin_token TEXT,\n  p_no_wa TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_deleted INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER: Nomor HP/WA harus diawali 08.';\n  END IF;\n\n  DELETE FROM public.order_push_signals\n  WHERE order_id IN (SELECT id FROM public.coin_orders WHERE no_wa = v_wa);\n  DELETE FROM public.coin_orders WHERE no_wa = v_wa;\n  DELETE FROM public.coin_logs WHERE no_wa = v_wa;\n  DELETE FROM public.clients WHERE no_wa = v_wa;\n  GET DIAGNOSTICS v_deleted = ROW_COUNT;\n\n  IF v_deleted = 0 THEN\n    RAISE EXCEPTION 'CUSTOMER_NOT_FOUND: Data pelanggan tidak ditemukan.';\n  END IF;\n\n  RETURN jsonb_build_object('success', TRUE, 'no_wa', v_wa);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_prune_inactive_customers(\n  p_admin_token TEXT,\n  p_inactive_days INT DEFAULT 30\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_days INT := GREATEST(coalesce(p_inactive_days, 30), 1);\n  v_cutoff TIMESTAMPTZ := now() - (v_days || ' days')::interval;\n  v_target_was TEXT[] := ARRAY[]::TEXT[];\n  v_deleted INT := 0;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  SELECT coalesce(array_agg(c.no_wa), ARRAY[]::TEXT[])\n  INTO v_target_was\n  FROM public.clients c\n  WHERE coalesce(c.created_at, c.updated_at) < v_cutoff\n    AND (c.unlimited_until IS NULL OR c.unlimited_until < v_cutoff)\n    AND NOT EXISTS (\n      SELECT 1 FROM public.coin_orders o\n      WHERE o.no_wa = c.no_wa\n        AND o.created_at >= v_cutoff\n    )\n    AND NOT EXISTS (\n      SELECT 1 FROM public.coin_logs l\n      WHERE l.no_wa = c.no_wa\n        AND l.waktu >= v_cutoff\n        AND (\n          l.tipe_mutasi IN (\n            'TRANSAKSI',\n            'EKSPOR',\n            'TOPUP_REGULER',\n            'AKTIVASI_UNLIMITED',\n            'ADMIN_AKTIF_UNLIMITED',\n            'PELUNASAN_CADANGAN'\n          )\n          OR l.tipe_mutasi LIKE 'UNLIMITED_%'\n          OR l.tipe_mutasi LIKE 'MAINTENANCE_FREE_%'\n        )\n    );\n\n  IF array_length(v_target_was, 1) IS NOT NULL AND array_length(v_target_was, 1) > 0 THEN\n    DELETE FROM public.order_push_signals\n    WHERE order_id IN (SELECT id FROM public.coin_orders WHERE no_wa = ANY(v_target_was));\n    DELETE FROM public.coin_orders WHERE no_wa = ANY(v_target_was);\n    DELETE FROM public.coin_logs WHERE no_wa = ANY(v_target_was);\n    DELETE FROM public.clients WHERE no_wa = ANY(v_target_was);\n    GET DIAGNOSTICS v_deleted = ROW_COUNT;\n  END IF;\n\n  RETURN jsonb_build_object(\n    'success', TRUE,\n    'deleted_count', v_deleted,\n    'deleted_was', to_jsonb(v_target_was),\n    'inactive_days', v_days\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_adjust_customer_coins(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_bucket TEXT, -- 'FREE' | 'REGULER' | 'CADANGAN'\n  p_delta INT,\n  p_reason TEXT DEFAULT ''\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT := public.fn_verify_admin_token(p_admin_token);\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_total INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  IF p_delta = 0 THEN\n    RAISE EXCEPTION 'INVALID_DELTA: Perubahan coin tidak boleh 0.';\n  END IF;\n\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  IF p_bucket = 'FREE' THEN\n    v_client.coin_free := GREATEST(v_client.coin_free + p_delta, 0);\n  ELSIF p_bucket = 'REGULER' THEN\n    v_client.coin_reguler := GREATEST(v_client.coin_reguler + p_delta, 0);\n  ELSIF p_bucket = 'CADANGAN' THEN\n    v_client.coin_cadangan := GREATEST(v_client.coin_cadangan + p_delta, 0);\n  ELSE\n    RAISE EXCEPTION 'INVALID_BUCKET';\n  END IF;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  IF v_total > 0 THEN\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET coin_free = v_client.coin_free,\n      coin_reguler = v_client.coin_reguler,\n      coin_cadangan = v_client.coin_cadangan,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (v_wa, 'ADMIN_ADJUST_' || p_bucket, p_delta, v_total, coalesce(nullif(trim(p_reason), ''), 'BY-' || v_admin));\n\n  RETURN jsonb_build_object('success', TRUE, 'total_coins', v_total);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_set_customer_unlimited(\n  p_admin_token TEXT,\n  p_no_wa TEXT,\n  p_months INT DEFAULT 1,\n  p_clear BOOLEAN DEFAULT FALSE\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_admin TEXT := public.fn_verify_admin_token(p_admin_token);\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_total INT;\nBEGIN\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  IF p_clear THEN\n    v_client.unlimited_until := NULL;\n  ELSE\n    v_client.unlimited_until := GREATEST(coalesce(v_client.unlimited_until, now()), now()) + (GREATEST(p_months, 1) || ' months')::interval;\n    v_client.stop_next_day := FALSE;\n    v_client.stop_triggered_date := NULL;\n  END IF;\n\n  UPDATE public.clients\n  SET unlimited_until = v_client.unlimited_until,\n      stop_next_day = v_client.stop_next_day,\n      stop_triggered_date = v_client.stop_triggered_date,\n      updated_at = now()\n  WHERE no_wa = v_wa;\n\n  v_total := v_client.coin_free + v_client.coin_reguler + v_client.coin_cadangan;\n  INSERT INTO public.coin_logs (no_wa, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode)\n  VALUES (\n    v_wa,\n    CASE WHEN p_clear THEN 'ADMIN_CABUT_UNLIMITED' ELSE 'ADMIN_AKTIF_UNLIMITED' END,\n    0,\n    v_total,\n    CASE WHEN p_clear THEN 'BY-' || v_admin ELSE p_months || 'BLN-' || v_admin END\n  );\n\n  RETURN jsonb_build_object('success', TRUE, 'unlimited_until', v_client.unlimited_until);\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_customer_detail(\n  p_admin_token TEXT,\n  p_no_wa TEXT\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_wa TEXT := public.fn_normalize_wa(p_no_wa);\n  v_client public.clients%ROWTYPE;\n  v_orders JSONB;\n  v_logs JSONB;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n  IF v_wa IS NULL THEN\n    RAISE EXCEPTION 'INVALID_WA_NUMBER';\n  END IF;\n  v_client := public.fn_refresh_client_cycles(v_wa);\n\n  SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n  FROM (\n    SELECT id, order_code, package_name, package_type, coin_amount, duration_months, amount_idr, status, expires_at, created_at\n    FROM public.coin_orders WHERE no_wa = v_wa ORDER BY created_at DESC LIMIT 10\n  ) o;\n\n  SELECT coalesce(jsonb_agg(row_to_json(l)), '[]'::jsonb) INTO v_logs\n  FROM (\n    SELECT id, tipe_mutasi, perubahan_coin, saldo_setelah, referensi_kode, waktu\n    FROM public.coin_logs WHERE no_wa = v_wa ORDER BY waktu DESC LIMIT 20\n  ) l;\n\n  RETURN jsonb_build_object(\n    'customer', row_to_json(v_client),\n    'orders', v_orders,\n    'logs', v_logs\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_admin_get_dashboard(\n  p_admin_token TEXT,\n  p_include_lists BOOLEAN DEFAULT FALSE\n)\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_cur_week_start DATE := date_trunc('week', (now() AT TIME ZONE 'Asia/Jakarta'))::date;\n  v_cur_month_start DATE := date_trunc('month', (now() AT TIME ZONE 'Asia/Jakarta'))::date;\n  v_stats JSONB;\n  v_weekly JSONB;\n  v_monthly JSONB;\n  v_clients JSONB := '[]'::jsonb;\n  v_orders JSONB := '[]'::jsonb;\nBEGIN\n  PERFORM public.fn_verify_admin_token(p_admin_token);\n\n  UPDATE public.coin_orders\n  SET status = 'EXPIRED', processed_at = now(), notes = 'Kedaluwarsa otomatis (>24 jam)'\n  WHERE status = 'PENDING' AND expires_at <= now();\n\n  SELECT jsonb_build_object(\n    'total_customers', count(*),\n    'active_customers', count(*) FILTER (WHERE NOT is_blocked AND NOT stop_next_day),\n    'active_unlimited', count(*) FILTER (WHERE unlimited_until IS NOT NULL AND unlimited_until > now()),\n    'low_coin_count', count(*) FILTER (\n      WHERE (unlimited_until IS NULL OR unlimited_until <= now())\n        AND (coin_free + coin_reguler + coin_cadangan) <= 15\n    ),\n    'blocked_or_stopped_count', count(*) FILTER (WHERE is_blocked OR stop_next_day),\n    'pending_orders_count', (SELECT count(*) FROM public.coin_orders WHERE status = 'PENDING'),\n    'approved_orders_count', (SELECT count(*) FROM public.coin_orders WHERE status = 'APPROVED'),\n    'approved_revenue_idr', (SELECT coalesce(sum(amount_idr), 0) FROM public.coin_orders WHERE status = 'APPROVED'),\n    'total_server_units', coalesce(sum(server_purchase_units), 0)\n  ) INTO v_stats\n  FROM public.clients;\n\n  SELECT coalesce(jsonb_agg(row_to_json(w) ORDER BY w.week_start ASC), '[]'::jsonb) INTO v_weekly\n  FROM (\n    SELECT\n      to_char(gs.week_start::date, 'YYYY-\"W\"IW') AS key,\n      to_char(gs.week_start::date, 'DD Mon') AS label,\n      to_char(gs.week_start::date, 'DD Mon') || ' - ' || to_char((gs.week_start::date + 6), 'DD Mon') AS range_label,\n      gs.week_start::date AS week_start,\n      count(o.id)::int AS total,\n      count(o.id) FILTER (WHERE o.status = 'APPROVED')::int AS approved,\n      count(o.id) FILTER (WHERE o.status = 'PENDING')::int AS pending,\n      count(o.id) FILTER (WHERE o.status IN ('REJECTED', 'EXPIRED'))::int AS other,\n      coalesce(sum(o.amount_idr) FILTER (WHERE o.status = 'APPROVED'), 0)::bigint AS revenue_idr\n    FROM generate_series(\n      (v_cur_week_start - interval '7 weeks')::timestamp,\n      v_cur_week_start::timestamp,\n      interval '1 week'\n    ) AS gs(week_start)\n    LEFT JOIN public.coin_orders o\n      ON (o.created_at AT TIME ZONE 'Asia/Jakarta')::date >= gs.week_start::date\n     AND (o.created_at AT TIME ZONE 'Asia/Jakarta')::date < (gs.week_start::date + 7)\n    GROUP BY gs.week_start::date\n  ) w;\n\n  SELECT coalesce(jsonb_agg(row_to_json(m) ORDER BY m.month_start ASC), '[]'::jsonb) INTO v_monthly\n  FROM (\n    SELECT\n      to_char(gs.month_start::date, 'YYYY-MM') AS key,\n      to_char(gs.month_start::date, 'Mon YY') AS label,\n      trim(to_char(gs.month_start::date, 'Month')) || ' ' || to_char(gs.month_start::date, 'YYYY') AS range_label,\n      gs.month_start::date AS month_start,\n      count(o.id)::int AS total,\n      count(o.id) FILTER (WHERE o.status = 'APPROVED')::int AS approved,\n      count(o.id) FILTER (WHERE o.status = 'PENDING')::int AS pending,\n      count(o.id) FILTER (WHERE o.status IN ('REJECTED', 'EXPIRED'))::int AS other,\n      coalesce(sum(o.amount_idr) FILTER (WHERE o.status = 'APPROVED'), 0)::bigint AS revenue_idr\n    FROM generate_series(\n      (v_cur_month_start - interval '5 months')::timestamp,\n      v_cur_month_start::timestamp,\n      interval '1 month'\n    ) AS gs(month_start)\n    LEFT JOIN public.coin_orders o\n      ON date_trunc('month', o.created_at AT TIME ZONE 'Asia/Jakarta')::date = gs.month_start::date\n    GROUP BY gs.month_start::date\n  ) m;\n\n  IF coalesce(p_include_lists, FALSE) THEN\n    SELECT coalesce(jsonb_agg(row_to_json(c)), '[]'::jsonb) INTO v_clients\n    FROM (\n      SELECT no_wa, customer_name, customer_notes, coin_free, coin_reguler, coin_cadangan, cadangan_terpakai,\n             unlimited_until, stop_next_day, stop_triggered_date, server_purchase_units, used_coin_accumulator,\n             is_blocked, block_reason, active_device_id, device_bound_at, updated_at\n      FROM public.clients\n      ORDER BY updated_at DESC\n      LIMIT 50\n    ) c;\n\n    SELECT coalesce(jsonb_agg(row_to_json(o)), '[]'::jsonb) INTO v_orders\n    FROM (\n      SELECT id, order_code, no_wa, package_id, package_name, package_type, coin_amount, duration_months,\n             amount_idr, status, expires_at, processed_at, processed_by, notes, created_at\n      FROM public.coin_orders\n      ORDER BY created_at DESC\n      LIMIT 50\n    ) o;\n  END IF;\n\n  RETURN jsonb_build_object(\n    'stats', v_stats,\n    'weekly_orders', v_weekly,\n    'monthly_orders', v_monthly,\n    'clients', v_clients,\n    'recent_orders', v_orders\n  );\nEND;\n$$;\n\nCREATE OR REPLACE FUNCTION public.rpc_keepalive_ping()\nRETURNS JSONB\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, extensions\nAS $$\nDECLARE\n  v_active_packages INT := 0;\n  v_total_clients INT := 0;\nBEGIN\n  SELECT count(*)::int INTO v_active_packages FROM public.coin_packages WHERE is_active = TRUE;\n  SELECT count(*)::int INTO v_total_clients FROM public.clients;\n  DELETE FROM public.order_push_signals WHERE created_at < now() - interval '24 hours';\n\n  RETURN jsonb_build_object(\n    'ok', TRUE,\n    'mode', 'supabase',\n    'server_time_jakarta', to_char(now() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS'),\n    'active_packages', v_active_packages,\n    'total_clients', v_total_clients\n  );\nEND;\n$$;\n\nGRANT USAGE ON SCHEMA public TO anon, authenticated;\nGRANT SELECT ON public.coin_packages TO anon, authenticated;\nGRANT SELECT ON public.order_push_signals TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_keepalive_ping() TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_get_status(TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_consume_coins(TEXT, TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_create_order(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_client_get_logs(TEXT, INT, INT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_login(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_change_credentials(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_overview(TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_orders(TEXT, TEXT, INT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_approve_order(TEXT, UUID) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_reject_order(TEXT, UUID, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_expire_stale_orders(TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_kill_switch(TEXT, BOOLEAN, BOOLEAN) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_update_settings(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INT, INT, BOOLEAN, BOOLEAN, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.fn_compute_package_final_price(BIGINT, NUMERIC, NUMERIC, NUMERIC) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_manage_package(TEXT, TEXT, TEXT, TEXT, INT, INT, BIGINT, TEXT, TEXT, BOOLEAN, INT, NUMERIC, NUMERIC, NUMERIC, BOOLEAN, TEXT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_toggle_client_block(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_set_client_access(TEXT, TEXT, BOOLEAN, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_reset_client_device(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_customers(TEXT, TEXT, TEXT, INT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_upsert_customer(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_delete_customer(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_prune_inactive_customers(TEXT, INT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_adjust_customer_coins(TEXT, TEXT, TEXT, INT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_set_customer_unlimited(TEXT, TEXT, INT, BOOLEAN) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_customer_detail(TEXT, TEXT) TO anon, authenticated;\nGRANT EXECUTE ON FUNCTION public.rpc_admin_get_dashboard(TEXT, BOOLEAN) TO anon, authenticated;\n\nDO $$\nBEGIN\n  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN\n    BEGIN\n      ALTER PUBLICATION supabase_realtime ADD TABLE public.coin_packages;\n    EXCEPTION\n      WHEN duplicate_object THEN NULL;\n      WHEN OTHERS THEN NULL;\n    END;\n\n    BEGIN\n      ALTER PUBLICATION supabase_realtime ADD TABLE public.order_push_signals;\n    EXCEPTION\n      WHEN duplicate_object THEN NULL;\n      WHEN OTHERS THEN NULL;\n    END;\n  END IF;\nEND $$;\n\nNOTIFY pgrst, 'reload schema';\n";
-// src/lib/supabaseClient.ts
-var envSupabaseUrl = "https://sougwmixswttcmhmpkru.supabase.co".trim().replace(/\/+$/, "");
-var envSupabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvdWd3bWl4c3d0dGNtaG1wa3J1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MzE3NDQsImV4cCI6MjExMjIwNzc0NH0.VeNCIUmeKbXPFnsxAKqpMKjagnJKqlrkhDMKgnhQ1yM".trim();
-var envApiBaseUrl = "https://sougwmixswttcmhmpkru.supabase.co".trim().replace(/\/+$/, "");
-var CUSTOM_SERVER_URL_KEY = "cs_custom_server_url_v1";
-var RUNTIME_SUPABASE_CFG_KEY = "cs_runtime_supabase_cfg_v1";
-var SAVED_SUPABASE_EMAILS_KEY = "cs_supabase_recent_emails_v1";
-var APP_SIGNATURE = "CS-WEB-APK-2026-SIG".trim();
-var serverHydratedConfig = null;
-var serverHydrationDone = false;
-var cachedClient = null;
-var cachedClientKey = "";
-var configChangeListeners = /* @__PURE__ */ new Set();
-var dbDisconnectListeners = /* @__PURE__ */ new Set();
-var cacheClearListeners = /* @__PURE__ */ new Set();
-var PENDING_CACHE_SWEEP_KEY = "cs_pending_cache_sweep_v1";
-var TRANSIENT_CACHE_EXACT_KEYS = [
-	"cs_packages_cache_v2",
-	"cs_packages_cache_v3",
-	"cs_dashboard_cache_v2",
-	"cs_dashboard_cache_v3",
-	"cs_client_cloud_snapshot_v1",
-	"mahika_client_cloud_snapshot",
-	"cs_client_sync_tick_v1",
-	"cs_admin_order_tick_v1",
-	"cs_last_daily_ping_ymd_v1",
-	"cs_last_daily_ping_info_v1",
-	"cs_active_client_wa_v1",
-	"cs_active_client_wa_v2"
-];
-var ADMIN_SESSION_KEY = "cs_admin_session_v1";
-var ADMIN_SESSION_TARGET_KEY = "cs_admin_session_supabase_url_v1";
-function recordAdminSessionTarget(explicitUrl) {
-	if (typeof window === "undefined") return;
-	const target = (explicitUrl ?? getActiveSupabaseUrl()).trim().replace(/\/+$/, "") || "__sandbox__";
-	try {
-		localStorage.setItem(ADMIN_SESSION_TARGET_KEY, target);
-	} catch {}
-}
-function clearStaleAdminSessionOnTargetChange(newUrl) {
-	if (typeof window === "undefined") return false;
-	const nextTarget = (newUrl ?? getActiveSupabaseUrl()).trim().replace(/\/+$/, "") || "__sandbox__";
-	try {
-		const prevTarget = localStorage.getItem(ADMIN_SESSION_TARGET_KEY);
-		if (prevTarget && prevTarget !== nextTarget) {
-			localStorage.removeItem(ADMIN_SESSION_KEY);
-			localStorage.removeItem(ADMIN_SESSION_TARGET_KEY);
-			sessionStorage.removeItem(ADMIN_SESSION_KEY);
-			return true;
-		}
-	} catch {}
-	return false;
-}
-function isDatabaseConnectionError(rawMessage) {
-	const msg = (rawMessage || "").trim();
-	if (!msg) return false;
-	const upper = msg.toUpperCase();
-	const lower = msg.toLowerCase();
-	if (upper.includes("INVALID_CREDENTIALS") || upper.includes("INVALID_OLD_PASSWORD") || upper.includes("WEAK_CREDENTIALS") || upper.includes("UNAUTHORIZED_ADMIN_SESSION") || upper.includes("INSUFFICIENT_COINS") || upper.includes("NEXT_DAY_STOPPED") || upper.includes("CLIENT_BLOCKED") || upper.includes("DEVICE_LOCKED") || upper.includes("INVALID_WA_NUMBER") || upper.includes("INVALID_ADMIN_WA") || upper.includes("INVALID_DELTA") || upper.includes("INVALID_BUCKET") || upper.includes("CUSTOMER_NOT_FOUND") || upper.includes("ORDER_ALREADY_PROCESSED") || upper.includes("ORDER_EXPIRED") || upper.includes("PACKAGE_NOT_FOUND") || upper.includes("UNAUTHORIZED_CLIENT_BUILD") || upper.includes("QR_IMAGE_TOO_LARGE") || upper.includes("POSTER_IMAGE_TOO_LARGE") || upper.includes("PAYLOAD_TOO_LARGE") || upper.includes("SCHEMA_NOT_READY") || upper.includes("PGRST202") || upper.includes("PGRST203")) return false;
-	return upper.includes("SERVER_UNREACHABLE") || upper.includes("SUPABASE_CONFIG_ERROR") || upper.includes("APK_BACKEND_UNCONFIGURED") || upper.includes("TIMEOUT_NETWORK") || upper.includes("OFFLINE_NETWORK") || upper.includes("SERVER_INVALID_RESPONSE") || lower.includes("failed to fetch") || lower.includes("networkerror") || lower.includes("load failed") || lower.includes("fetch failed") || lower.includes("database tidak terhubung") || lower.includes("sedang paused") || lower.includes("http 502") || lower.includes("http 503") || lower.includes("http 504");
-}
-function notifyDatabaseDisconnected(reason) {
-	const cleanReason = (reason || "").trim() || "Koneksi ke database Supabase terputus. Silakan periksa dan hubungkan kembali.";
-	for (const listener of dbDisconnectListeners) try {
-		listener(cleanReason);
-	} catch {}
-}
-function subscribeDatabaseDisconnected(listener) {
-	dbDisconnectListeners.add(listener);
-	return () => {
-		dbDisconnectListeners.delete(listener);
-	};
-}
-function subscribeAppCacheClear(listener) {
-	cacheClearListeners.add(listener);
-	return () => {
-		cacheClearListeners.delete(listener);
-	};
-}
-function clearAppCaches(options) {
-	if (typeof window === "undefined") return;
-	const preserveNavigation = Boolean(options?.preserveNavigation);
-	const includeAuth = Boolean(options?.includeAuth);
-	try {
-		sessionStorage.clear();
-	} catch {}
-	try {
-		const keysToRemove = new Set(TRANSIENT_CACHE_EXACT_KEYS);
-		if (!preserveNavigation) {
-			keysToRemove.add("cs_active_route_v1");
-			keysToRemove.add("cs_active_admin_tab_v1");
-		}
-		if (includeAuth) {
-			keysToRemove.add(ADMIN_SESSION_KEY);
-			keysToRemove.add(ADMIN_SESSION_TARGET_KEY);
-		}
-		for (let i = 0; i < localStorage.length; i++) {
-			const k = localStorage.key(i);
-			if (!k) continue;
-			if (k.startsWith("mahika_pending_orders_") || k.startsWith("mahika_seen_approved_") || k.startsWith("cs_dashboard_cache") || k.startsWith("cs_packages_cache")) keysToRemove.add(k);
-		}
-		for (const key of keysToRemove) try {
-			localStorage.removeItem(key);
-		} catch {}
-		localStorage.setItem(PENDING_CACHE_SWEEP_KEY, "1");
-	} catch {}
-	for (const listener of cacheClearListeners) try {
-		listener();
-	} catch {}
-	try {
-		if ("caches" in window) caches.keys().then((names) => Promise.all(names.map((name) => caches.delete(name)))).then(() => {
-			try {
-				localStorage.removeItem(PENDING_CACHE_SWEEP_KEY);
-			} catch {}
-		}).catch(() => {});
-	} catch {}
-}
-function completePendingCacheSweep() {
-	if (typeof window === "undefined") return;
-	try {
-		if (localStorage.getItem(PENDING_CACHE_SWEEP_KEY) === "1") clearAppCaches({
-			preserveNavigation: true,
-			includeAuth: false
-		});
-	} catch {}
-}
-function isValidSupabaseUrl(raw) {
-	const cleaned = (raw || "").trim().replace(/\/+$/, "");
-	if (!cleaned.startsWith("https://")) return false;
-	try {
-		const parsed = new URL(cleaned);
-		return parsed.protocol === "https:" && parsed.hostname.includes(".");
-	} catch {
-		return false;
-	}
-}
-function isValidSupabaseAnonKey(raw) {
-	const cleaned = (raw || "").trim();
-	return cleaned.length > 20 && !/\s/.test(cleaned);
-}
-function extractProjectRefFromUrl(url) {
-	try {
-		const match = new URL(url).hostname.match(/^([a-z0-9-]+)\.supabase\./i);
-		return match ? match[1] : "";
-	} catch {
-		return "";
-	}
-}
-function readStoredRuntimeSupabaseCfg() {
-	if (typeof window === "undefined") return null;
-	try {
-		const raw = localStorage.getItem(RUNTIME_SUPABASE_CFG_KEY);
-		if (!raw) return null;
-		const parsed = JSON.parse(raw);
-		const url = (parsed.url || "").trim().replace(/\/+$/, "");
-		const anonKey = (parsed.anonKey || "").trim();
-		if (!isValidSupabaseUrl(url) || !isValidSupabaseAnonKey(anonKey)) return null;
-		return {
-			url,
-			anonKey,
-			projectRef: (parsed.projectRef || "").trim() || extractProjectRefFromUrl(url),
-			projectName: (parsed.projectName || "").trim(),
-			email: (parsed.email || "").trim().toLowerCase()
-		};
-	} catch {
-		return null;
-	}
-}
-function notifySupabaseConfigChange() {
-	cachedClient = null;
-	cachedClientKey = "";
-	for (const listener of configChangeListeners) try {
-		listener();
-	} catch {}
-}
-function subscribeSupabaseConfigChange(listener) {
-	configChangeListeners.add(listener);
-	return () => {
-		configChangeListeners.delete(listener);
-	};
-}
-function getActiveSupabaseMeta() {
-	const runtime = readStoredRuntimeSupabaseCfg();
-	if (runtime) return {
-		url: runtime.url,
-		anonKey: runtime.anonKey,
-		projectRef: runtime.projectRef || extractProjectRefFromUrl(runtime.url),
-		projectName: runtime.projectName || "",
-		email: runtime.email || "",
-		source: "runtime"
-	};
-	if (serverHydratedConfig && isValidSupabaseUrl(serverHydratedConfig.url) && isValidSupabaseAnonKey(serverHydratedConfig.anonKey)) return {
-		url: serverHydratedConfig.url,
-		anonKey: serverHydratedConfig.anonKey,
-		projectRef: serverHydratedConfig.projectRef || extractProjectRefFromUrl(serverHydratedConfig.url),
-		projectName: serverHydratedConfig.projectName || "",
-		email: serverHydratedConfig.email || "",
-		source: "server"
-	};
-	if (isValidSupabaseUrl(envSupabaseUrl) && isValidSupabaseAnonKey(envSupabaseAnonKey)) return {
-		url: envSupabaseUrl,
-		anonKey: envSupabaseAnonKey,
-		projectRef: extractProjectRefFromUrl(envSupabaseUrl),
-		projectName: "",
-		email: "",
-		source: "env"
-	};
-	return {
-		url: "",
-		anonKey: "",
-		projectRef: "",
-		projectName: "",
-		email: "",
-		source: "none"
-	};
-}
-function isSupabaseReady() {
-	const meta = getActiveSupabaseMeta();
-	return isValidSupabaseUrl(meta.url) && isValidSupabaseAnonKey(meta.anonKey);
-}
-function getActiveSupabaseUrl() {
-	return getActiveSupabaseMeta().url;
-}
-function getActiveSupabaseAnonKey() {
-	return getActiveSupabaseMeta().anonKey;
-}
-function getSupabaseClient() {
-	const meta = getActiveSupabaseMeta();
-	if (!isValidSupabaseUrl(meta.url) || !isValidSupabaseAnonKey(meta.anonKey)) {
-		cachedClient = null;
-		cachedClientKey = "";
-		return null;
-	}
-	const nextKey = `${meta.url}::${meta.anonKey}`;
-	if (cachedClient && cachedClientKey === nextKey) return cachedClient;
-	cachedClient = createClient(meta.url, meta.anonKey, {
-		auth: {
-			persistSession: false,
-			autoRefreshToken: false
-		},
-		realtime: { params: { eventsPerSecond: 10 } }
-	});
-	cachedClientKey = nextKey;
-	return cachedClient;
-}
-function setRuntimeSupabaseConfig(cfg) {
-	const url = (cfg.url || "").trim().replace(/\/+$/, "");
-	const anonKey = (cfg.anonKey || "").trim();
-	if (!isValidSupabaseUrl(url) || !isValidSupabaseAnonKey(anonKey)) return false;
-	const cleanEmail = (cfg.email || "").trim().toLowerCase();
-	const payload = {
-		url,
-		anonKey,
-		projectRef: (cfg.projectRef || "").trim() || extractProjectRefFromUrl(url),
-		projectName: (cfg.projectName || "").trim(),
-		email: cleanEmail
-	};
-	try {
-		localStorage.setItem(RUNTIME_SUPABASE_CFG_KEY, JSON.stringify(payload));
-	} catch {}
-	if (cleanEmail) saveRecentSupabaseEmail(cleanEmail);
-	serverHydratedConfig = payload;
-	clearStaleAdminSessionOnTargetChange(url);
-	notifySupabaseConfigChange();
-	return true;
-}
-function clearRuntimeSupabaseConfig() {
-	try {
-		localStorage.removeItem(RUNTIME_SUPABASE_CFG_KEY);
-	} catch {}
-	serverHydratedConfig = null;
-	clearStaleAdminSessionOnTargetChange();
-	notifySupabaseConfigChange();
-}
-function getSavedSupabaseEmails() {
-	if (typeof window === "undefined") return [];
-	try {
-		const raw = localStorage.getItem(SAVED_SUPABASE_EMAILS_KEY);
-		if (!raw) return [];
-		const parsed = JSON.parse(raw);
-		if (!Array.isArray(parsed)) return [];
-		return parsed.filter((item) => typeof item === "string" && item.includes("@")).map((s) => s.trim().toLowerCase()).slice(0, 6);
-	} catch {
-		return [];
-	}
-}
-function saveRecentSupabaseEmail(email) {
-	const clean = (email || "").trim().toLowerCase();
-	if (!clean || !clean.includes("@")) return getSavedSupabaseEmails();
-	const next = [clean, ...getSavedSupabaseEmails().filter((e) => e !== clean)].slice(0, 6);
-	try {
-		localStorage.setItem(SAVED_SUPABASE_EMAILS_KEY, JSON.stringify(next));
-	} catch {}
-	return next;
-}
-function removeSavedSupabaseEmail(email) {
-	const clean = (email || "").trim().toLowerCase();
-	const next = getSavedSupabaseEmails().filter((e) => e !== clean);
-	try {
-		localStorage.setItem(SAVED_SUPABASE_EMAILS_KEY, JSON.stringify(next));
-	} catch {}
-	return next;
-}
-async function hydrateSupabaseConfigFromServer(force = false) {
-	if (typeof window === "undefined") return isSupabaseReady();
-	if (serverHydrationDone && !force) return isSupabaseReady();
-	if (isCapacitorNative() && !getApiBaseUrl()) {
-		serverHydrationDone = true;
-		return isSupabaseReady();
-	}
-	const controller = new AbortController();
-	const timeoutId = window.setTimeout(() => controller.abort(), 5e3);
-	try {
-		const res = await fetch(resolveApiUrl("/api/supabase/public-config"), {
-			method: "GET",
-			signal: controller.signal
-		});
-		const trimmed = (await res.text().catch(() => "")).trim();
-		if (!res.ok || !trimmed.startsWith("{")) {
-			serverHydrationDone = true;
-			return isSupabaseReady();
-		}
-		const data = JSON.parse(trimmed);
-		serverHydrationDone = true;
-		if (data.configured && data.supabaseUrl && data.supabaseAnonKey && isValidSupabaseUrl(data.supabaseUrl) && isValidSupabaseAnonKey(data.supabaseAnonKey)) {
-			const prevMeta = getActiveSupabaseMeta();
-			serverHydratedConfig = {
-				url: data.supabaseUrl.trim().replace(/\/+$/, ""),
-				anonKey: data.supabaseAnonKey.trim(),
-				projectRef: (data.projectRef || "").trim() || extractProjectRefFromUrl(data.supabaseUrl),
-				projectName: (data.projectName || "").trim(),
-				email: (data.email || "").trim().toLowerCase()
-			};
-			if (prevMeta.source !== "runtime" && (prevMeta.url !== serverHydratedConfig.url || prevMeta.anonKey !== serverHydratedConfig.anonKey)) {
-				clearStaleAdminSessionOnTargetChange(serverHydratedConfig.url);
-				notifySupabaseConfigChange();
-			}
-			return true;
-		}
-		return isSupabaseReady();
-	} catch {
-		serverHydrationDone = true;
-		return isSupabaseReady();
-	} finally {
-		window.clearTimeout(timeoutId);
-	}
-}
-function isCapacitorNative() {
-	if (typeof window === "undefined") return false;
-	try {
-		if (Capacitor.isNativePlatform()) return true;
-	} catch {}
-	const proto = window.location?.protocol || "";
-	return proto === "capacitor:" || proto === "ionic:" || proto === "file:";
-}
-function normalizeServerUrl(raw) {
-	const trimmed = (raw || "").trim().replace(/\/+$/, "");
-	if (!trimmed) return null;
-	try {
-		const parsed = new URL(trimmed);
-		const isHttps = parsed.protocol === "https:";
-		const isLocalHttp = parsed.protocol === "http:" && (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1" || parsed.hostname === "10.0.2.2" || parsed.hostname.startsWith("192.168.") || parsed.hostname.startsWith("10."));
-		if (!isHttps && !isLocalHttp) return null;
-		return parsed.origin;
-	} catch {
-		return null;
-	}
-}
-function getCustomServerUrl() {
-	if (typeof window === "undefined") return "";
-	try {
-		return normalizeServerUrl(localStorage.getItem(CUSTOM_SERVER_URL_KEY) || "") || "";
-	} catch {
-		return "";
-	}
-}
-function setCustomServerUrl(url) {
-	if (typeof window === "undefined") return null;
-	const cleaned = url.trim();
-	if (!cleaned) {
-		try {
-			localStorage.removeItem(CUSTOM_SERVER_URL_KEY);
-		} catch {}
-		serverHydrationDone = false;
-		return "";
-	}
-	const normalized = normalizeServerUrl(cleaned);
-	if (!normalized) return null;
-	try {
-		localStorage.setItem(CUSTOM_SERVER_URL_KEY, normalized);
-	} catch {}
-	serverHydrationDone = false;
-	return normalized;
-}
-function getApiBaseUrl() {
-	const custom = getCustomServerUrl();
-	if (custom) return custom;
-	return normalizeServerUrl(envApiBaseUrl) || "";
-}
-function resolveApiUrl(path) {
-	const cleanPath = path.startsWith("/") ? path : `/${path}`;
-	const base = getApiBaseUrl();
-	return base ? `${base}${cleanPath}` : cleanPath;
-}
 // src/lib/api.ts
 var PACKAGES_CACHE_KEY = "cs_packages_cache_v3";
 var PACKAGES_CACHE_TTL_MS = 3e5;
@@ -3409,449 +2339,6 @@ async function ensureDailyKeepalivePing(force = false) {
 	} catch {}
 	return result;
 }
-async function fetchJsonApi(path, options = {}, timeoutMs = 18e3) {
-	const controller = new AbortController();
-	const tid = window.setTimeout(() => controller.abort(), timeoutMs);
-	try {
-		const res = await fetch(resolveApiUrl(path), {
-			...options,
-			signal: controller.signal,
-			headers: {
-				"Content-Type": "application/json",
-				...options.headers || {}
-			}
-		});
-		const trimmed = (await res.text().catch(() => "")).trim();
-		if (trimmed.startsWith("<") || !trimmed.startsWith("{") && !trimmed.startsWith("[")) throw new Error("Endpoint koneksi server tidak tersedia (menerima HTML). Pastikan aplikasi terhubung ke server Coin Server atau masukkan URL Supabase & Anon Key secara manual.");
-		const parsed = trimmed ? JSON.parse(trimmed) : {};
-		if (!res.ok) throw new Error((parsed && typeof parsed === "object" ? parsed : {}).error || `Permintaan gagal (HTTP ${res.status}).`);
-		return parsed;
-	} catch (err) {
-		if (err instanceof DOMException && err.name === "AbortError") throw new Error("Waktu tunggu koneksi ke server habis. Silakan coba lagi.");
-		throw err;
-	} finally {
-		window.clearTimeout(tid);
-	}
-}
-async function getSupabaseSetupStatus(check = true) {
-	await hydrateSupabaseConfigFromServer(false);
-	if (isSupabaseReady()) {
-		const clientUrl = getActiveSupabaseUrl();
-		const client = getSupabaseClient();
-		if (check && client) {
-			const ping = await pingServerKeepalive();
-			let schemaReady = false;
-			if (ping.ok) try {
-				const { error: loginErr } = await client.rpc("rpc_admin_login", {
-					p_username: "",
-					p_password: ""
-				});
-				const errMsg = loginErr?.message || "";
-				schemaReady = !loginErr || errMsg.includes("INVALID_CREDENTIALS") || !errMsg.includes("PGRST202") && !errMsg.toLowerCase().includes("could not find the function");
-			} catch {
-				schemaReady = false;
-			}
-			return {
-				connected: ping.ok,
-				source: "runtime",
-				supabaseUrl: clientUrl,
-				projectRef: clientUrl.replace(/^https:\/\//, "").split(".")[0] || "",
-				projectName: "",
-				email: "",
-				reachable: ping.ok,
-				schemaReady: ping.ok && schemaReady,
-				server_time_jakarta: ping.server_time_jakarta,
-				detail: ping.ok ? schemaReady ? ping.detail : "Supabase terjangkau, tetapi fungsi RPC / skema database belum lengkap." : ping.detail
-			};
-		}
-	}
-	if (isCapacitorNative() && !getApiBaseUrl()) return {
-		connected: false,
-		source: "none",
-		supabaseUrl: "",
-		projectRef: "",
-		projectName: "",
-		email: "",
-		reachable: false,
-		schemaReady: false,
-		detail: "Hubungkan proyek Supabase menggunakan Email & Token Akun pada langkah di bawah."
-	};
-	try {
-		return await fetchJsonApi(`/api/supabase/status?check=${check ? "1" : "0"}`);
-	} catch (err) {
-		return {
-			connected: false,
-			source: "none",
-			supabaseUrl: "",
-			projectRef: "",
-			projectName: "",
-			email: "",
-			reachable: false,
-			schemaReady: false,
-			detail: err instanceof Error ? err.message : "Koneksi ke server dan database tidak dapat dijangkau."
-		};
-	}
-}
-var SAFE_PROJECT_REF_REGEX = /^[a-z0-9-]+$/i;
-var nativeSupabaseConnectSessions = /* @__PURE__ */ new Map();
-function pruneExpiredNativeConnectSessions() {
-	const now = Date.now();
-	for (const [sid, sess] of nativeSupabaseConnectSessions.entries()) if (sess.expiresAtMs <= now) nativeSupabaseConnectSessions.delete(sid);
-}
-function generateLocalSessionId() {
-	if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID().replace(/-/g, "") + Date.now().toString(36);
-	return `nat_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 14)}`;
-}
-async function nativeHttpRequest(options) {
-	const timeoutMs = options.timeoutMs ?? 2e4;
-	const res = await CapacitorHttp.request({
-		url: options.url,
-		method: options.method || "GET",
-		headers: options.headers || {},
-		data: options.data,
-		connectTimeout: timeoutMs,
-		readTimeout: timeoutMs
-	});
-	const text = typeof res.data === "string" ? res.data : res.data != null ? JSON.stringify(res.data) : "";
-	let parsedData = res.data;
-	if (typeof res.data === "string") {
-		const trimmed = res.data.trim();
-		if (trimmed.startsWith("{") || trimmed.startsWith("[")) try {
-			parsedData = JSON.parse(trimmed);
-		} catch {}
-	}
-	return {
-		status: res.status,
-		data: parsedData,
-		text
-	};
-}
-async function probeSupabaseProjectDirect(supabaseUrl, anonKey) {
-	const headers = {
-		apikey: anonKey,
-		Authorization: `Bearer ${anonKey}`,
-		"Content-Type": "application/json"
-	};
-	try {
-		const pkgRes = isCapacitorNative() ? await nativeHttpRequest({
-			url: `${supabaseUrl}/rest/v1/coin_packages?select=id&limit=1`,
-			method: "GET",
-			headers,
-			timeoutMs: 12e3
-		}) : await (async () => {
-			const r = await fetch(`${supabaseUrl}/rest/v1/coin_packages?select=id&limit=1`, {
-				method: "GET",
-				headers
-			});
-			const text = await r.text().catch(() => "");
-			return {
-				status: r.status,
-				data: text,
-				text
-			};
-		})();
-		if (pkgRes.status === 401 || pkgRes.status === 403) return {
-			reachable: false,
-			schemaReady: false,
-			server_time_jakarta: "",
-			detail: "Anon Key Supabase tidak valid atau ditolak oleh proyek."
-		};
-		if (pkgRes.status >= 500) return {
-			reachable: false,
-			schemaReady: false,
-			server_time_jakarta: "",
-			detail: `Proyek Supabase belum merespons (HTTP ${pkgRes.status}). Pastikan status proyek ACTIVE dan tidak sedang paused.`
-		};
-		const loginRes = isCapacitorNative() ? await nativeHttpRequest({
-			url: `${supabaseUrl}/rest/v1/rpc/rpc_admin_login`,
-			method: "POST",
-			headers,
-			data: {
-				p_username: "",
-				p_password: ""
-			},
-			timeoutMs: 12e3
-		}) : await (async () => {
-			const r = await fetch(`${supabaseUrl}/rest/v1/rpc/rpc_admin_login`, {
-				method: "POST",
-				headers,
-				body: JSON.stringify({
-					p_username: "",
-					p_password: ""
-				})
-			});
-			const text = await r.text().catch(() => "");
-			return {
-				status: r.status,
-				data: text,
-				text
-			};
-		})();
-		const pkgOk = pkgRes.status >= 200 && pkgRes.status < 300;
-		const pkgLower = (pkgRes.text || "").toLowerCase();
-		const pkgMissingTable = pkgRes.status === 404 || pkgRes.text.includes("PGRST205") || pkgLower.includes("relation") || pkgLower.includes("does not exist") || pkgLower.includes("schema cache");
-		const loginTxt = loginRes.text || "";
-		const schemaReady = pkgOk && !loginTxt.includes("PGRST202") && !loginTxt.includes("PGRST203") && !loginTxt.toLowerCase().includes("could not find the function") && !loginTxt.toLowerCase().includes("could not choose the best candidate function") && (loginRes.status === 200 || loginTxt.includes("INVALID_CREDENTIALS") || loginRes.status === 400);
-		const reachable = pkgOk || pkgMissingTable;
-		return {
-			reachable,
-			schemaReady,
-			server_time_jakarta: reachable ? getJakartaYmdParts().ymd : "",
-			detail: schemaReady ? "Terhubung langsung ke Supabase & seluruh fungsi database siap." : reachable ? "Proyek Supabase aktif & terhubung, tetapi skema database (supabase/schema.sql) belum lengkap." : `Koneksi gagal (HTTP ${pkgRes.status}). Periksa URL/Anon Key atau pastikan proyek tidak paused.`
-		};
-	} catch (err) {
-		return {
-			reachable: false,
-			schemaReady: false,
-			server_time_jakarta: "",
-			detail: err instanceof Error ? `Gagal menjangkau Supabase: ${err.message}` : "Gagal menjangkau server Supabase. Periksa koneksi internet Anda."
-		};
-	}
-}
-async function connectSupabaseWithToken(email, accessToken) {
-	const cleanEmail = email.trim().toLowerCase();
-	const rawToken = accessToken.trim();
-	if (rawToken.length < 16) throw new Error("Personal Access Token Supabase tidak valid (terlalu pendek).");
-	if (!isCapacitorNative() || getApiBaseUrl()) try {
-		return await fetchJsonApi("/api/supabase/connect-token", {
-			method: "POST",
-			body: JSON.stringify({
-				email: cleanEmail,
-				accessToken: rawToken
-			})
-		});
-	} catch (err) {
-		if (!isCapacitorNative()) throw err;
-	}
-	pruneExpiredNativeConnectSessions();
-	try {
-		const mgmtRes = await nativeHttpRequest({
-			url: "https://api.supabase.com/v1/projects",
-			method: "GET",
-			headers: {
-				Authorization: `Bearer ${rawToken}`,
-				"Content-Type": "application/json"
-			},
-			timeoutMs: 2e4
-		});
-		if (mgmtRes.status === 401 || mgmtRes.status === 403) throw new Error("Token Akun Supabase ditolak atau kedaluwarsa. Pastikan menyalin Personal Access Token (sbp_...) yang aktif.");
-		if (mgmtRes.status < 200 || mgmtRes.status >= 300) {
-			const errObj = mgmtRes.data && typeof mgmtRes.data === "object" ? mgmtRes.data : {};
-			throw new Error(errObj.message || `Gagal membaca daftar proyek dari Supabase (HTTP ${mgmtRes.status}).`);
-		}
-		const projects = (Array.isArray(mgmtRes.data) ? mgmtRes.data : []).map((item) => {
-			const p = item && typeof item === "object" ? item : {};
-			return {
-				ref: String(p.id || p.ref || "").trim(),
-				name: String(p.name || p.id || "Proyek Supabase").trim(),
-				region: String(p.region || "-").trim(),
-				status: String(p.status || "UNKNOWN").trim(),
-				created_at: p.created_at ? String(p.created_at) : void 0
-			};
-		}).filter((p) => SAFE_PROJECT_REF_REGEX.test(p.ref));
-		const connectSessionId = generateLocalSessionId();
-		nativeSupabaseConnectSessions.set(connectSessionId, {
-			token: rawToken,
-			email: cleanEmail,
-			expiresAtMs: Date.now() + 9e5
-		});
-		return {
-			ok: true,
-			connectSessionId,
-			email: cleanEmail,
-			projects
-		};
-	} catch (err) {
-		if (err instanceof Error && !err.message.startsWith("Gagal")) throw err;
-		throw new Error(err instanceof Error ? err.message : "Gagal menghubungi Supabase Management API dari Android. Periksa koneksi internet.");
-	}
-}
-async function selectSupabaseProject(connectSessionId, projectRef, projectName, email = "") {
-	if (!SAFE_PROJECT_REF_REGEX.test(projectRef.trim())) throw new Error("Referensi proyek Supabase tidak valid.");
-	if (nativeSupabaseConnectSessions.get(connectSessionId) || isCapacitorNative() && !getApiBaseUrl()) {
-		pruneExpiredNativeConnectSessions();
-		const sess = nativeSupabaseConnectSessions.get(connectSessionId);
-		if (!sess || sess.expiresAtMs <= Date.now()) throw new Error("Sesi token Supabase sudah berakhir. Silakan tempel ulang token Supabase Anda.");
-		const keysRes = await nativeHttpRequest({
-			url: `https://api.supabase.com/v1/projects/${encodeURIComponent(projectRef)}/api-keys`,
-			method: "GET",
-			headers: {
-				Authorization: `Bearer ${sess.token}`,
-				"Content-Type": "application/json"
-			},
-			timeoutMs: 2e4
-		});
-		if (keysRes.status < 200 || keysRes.status >= 300) throw new Error(`Gagal mengambil Anon Key publik proyek (${projectRef}): HTTP ${keysRes.status}.`);
-		const keysList = Array.isArray(keysRes.data) ? keysRes.data : [];
-		const anonKey = ((keysList.find((k) => k.name === "anon") || keysList.find((k) => k.type === "publishable"))?.api_key || "").trim();
-		if (!anonKey || anonKey.length < 20) throw new Error("Proyek ini belum memiliki anon/publishable key aktif. Pastikan status proyek di Supabase sudah ACTIVE.");
-		const supabaseUrl = `https://${projectRef}.supabase.co`;
-		const cleanEmail = (sess.email || email || "").trim().toLowerCase();
-		const cleanName = (projectName || projectRef).trim();
-		setRuntimeSupabaseConfig({
-			url: supabaseUrl,
-			anonKey,
-			projectRef,
-			projectName: cleanName,
-			email: cleanEmail
-		});
-		const probe = await probeSupabaseProjectDirect(supabaseUrl, anonKey);
-		return {
-			ok: true,
-			connected: probe.reachable,
-			supabaseUrl,
-			supabaseAnonKey: anonKey,
-			projectRef,
-			projectName: cleanName,
-			email: cleanEmail,
-			reachable: probe.reachable,
-			schemaReady: probe.schemaReady,
-			server_time_jakarta: probe.server_time_jakarta,
-			detail: probe.detail
-		};
-	}
-	const res = await fetchJsonApi("/api/supabase/select-project", {
-		method: "POST",
-		body: JSON.stringify({
-			connectSessionId,
-			projectRef,
-			projectName
-		})
-	});
-	if (res.supabaseUrl && res.supabaseAnonKey) setRuntimeSupabaseConfig({
-		url: res.supabaseUrl,
-		anonKey: res.supabaseAnonKey,
-		projectRef: res.projectRef,
-		projectName: res.projectName,
-		email: res.email || email
-	});
-	return res;
-}
-async function initializeSupabaseSchema(connectSessionId, projectRef) {
-	if (!SAFE_PROJECT_REF_REGEX.test(projectRef.trim())) throw new Error("Referensi proyek Supabase tidak valid.");
-	if (nativeSupabaseConnectSessions.get(connectSessionId) || isCapacitorNative() && !getApiBaseUrl()) {
-		pruneExpiredNativeConnectSessions();
-		const sess = nativeSupabaseConnectSessions.get(connectSessionId);
-		if (!sess || sess.expiresAtMs <= Date.now()) throw new Error("Sesi token Supabase sudah berakhir. Tempel ulang token Supabase lalu coba lagi.");
-		const sqlRes = await nativeHttpRequest({
-			url: `https://api.supabase.com/v1/projects/${encodeURIComponent(projectRef)}/database/query`,
-			method: "POST",
-			headers: {
-				Authorization: `Bearer ${sess.token}`,
-				"Content-Type": "application/json"
-			},
-			data: { query: schema_default },
-			timeoutMs: 45e3
-		});
-		if (sqlRes.status < 200 || sqlRes.status >= 300) throw new Error(`Gagal memasang skema SQL ke database (HTTP ${sqlRes.status}): ${sqlRes.text.slice(0, 260)}`);
-		const targetUrl = getActiveSupabaseUrl() || `https://${projectRef}.supabase.co`;
-		const targetKey = getActiveSupabaseAnonKey();
-		if (targetKey) {
-			let probe = await probeSupabaseProjectDirect(targetUrl, targetKey);
-			for (let attempt = 0; attempt < 3 && !probe.schemaReady; attempt++) {
-				await new Promise((r) => setTimeout(r, 1200));
-				probe = await probeSupabaseProjectDirect(targetUrl, targetKey);
-			}
-			return {
-				ok: probe.reachable,
-				schemaReady: probe.schemaReady,
-				detail: probe.schemaReady ? "Skema database (tabel, RLS, realtime, dan fungsi RPC) berhasil dipasang dan terhubung penuh!" : `Skema SQL selesai dikirim. ${probe.detail}`
-			};
-		}
-		return {
-			ok: true,
-			schemaReady: true,
-			detail: "Skema database supabase/schema.sql berhasil dijalankan pada proyek Supabase."
-		};
-	}
-	return fetchJsonApi("/api/supabase/init-schema", {
-		method: "POST",
-		body: JSON.stringify({
-			connectSessionId,
-			projectRef
-		})
-	}, 45e3);
-}
-async function verifySupabaseDatabaseConnection(manualUrl, manualAnonKey, projectName, email) {
-	const urlClean = (manualUrl || "").trim().replace(/\/+$/, "");
-	const keyClean = (manualAnonKey || "").trim();
-	if (urlClean || keyClean) {
-		if (!isValidSupabaseUrl(urlClean) || !isValidSupabaseAnonKey(keyClean)) throw new Error("Format Supabase URL (harus https://...) atau Anon Key publik tidak valid.");
-		if (isCapacitorNative() && !getApiBaseUrl()) {
-			const probe = await probeSupabaseProjectDirect(urlClean, keyClean);
-			if (probe.reachable) setRuntimeSupabaseConfig({
-				url: urlClean,
-				anonKey: keyClean,
-				projectName: projectName || "",
-				email: email || ""
-			});
-			return {
-				ok: probe.reachable,
-				reachable: probe.reachable,
-				schemaReady: probe.schemaReady,
-				supabaseUrl: urlClean,
-				server_time_jakarta: probe.server_time_jakarta,
-				detail: probe.detail
-			};
-		}
-		const res = await fetchJsonApi("/api/supabase/verify-connection", {
-			method: "POST",
-			body: JSON.stringify({
-				supabaseUrl: urlClean,
-				supabaseAnonKey: keyClean,
-				projectName,
-				email
-			})
-		});
-		if (res.reachable) setRuntimeSupabaseConfig({
-			url: res.supabaseUrl || urlClean,
-			anonKey: res.supabaseAnonKey || keyClean,
-			projectRef: res.projectRef,
-			projectName: projectName || res.projectRef || "",
-			email: email || ""
-		});
-		return res;
-	}
-	const client = getSupabaseClient();
-	if (isSupabaseReady() && client) {
-		const ping = await pingServerKeepalive();
-		let schemaReady = false;
-		if (ping.ok) try {
-			const { error: loginErr } = await client.rpc("rpc_admin_login", {
-				p_username: "",
-				p_password: ""
-			});
-			const errMsg = loginErr?.message || "";
-			schemaReady = !loginErr || errMsg.includes("INVALID_CREDENTIALS") || !errMsg.includes("PGRST202") && !errMsg.toLowerCase().includes("could not find the function");
-		} catch {
-			schemaReady = false;
-		}
-		return {
-			ok: ping.ok,
-			reachable: ping.ok,
-			schemaReady: ping.ok && schemaReady,
-			supabaseUrl: getActiveSupabaseUrl(),
-			server_time_jakarta: ping.server_time_jakarta,
-			detail: ping.ok ? schemaReady ? ping.detail : "Koneksi Supabase berhasil, tetapi fungsi database RPC belum lengkap." : ping.detail
-		};
-	}
-	return fetchJsonApi("/api/supabase/verify-connection", {
-		method: "POST",
-		body: JSON.stringify({})
-	});
-}
-async function disconnectSupabaseConnection(connectSessionId) {
-	if (connectSessionId) nativeSupabaseConnectSessions.delete(connectSessionId);
-	else nativeSupabaseConnectSessions.clear();
-	clearRuntimeSupabaseConfig();
-	if (isCapacitorNative() && !getApiBaseUrl()) return;
-	try {
-		await fetchJsonApi("/api/supabase/disconnect", {
-			method: "POST",
-			body: JSON.stringify({ connectSessionId: connectSessionId || "" })
-		});
-	} catch {}
-}
 async function fetchActivePackages(forceRefresh = false) {
 	if (!forceRefresh) {
 		const cached = readLocalCache(PACKAGES_CACHE_KEY);
@@ -3882,38 +2369,14 @@ async function fetchActivePackages(forceRefresh = false) {
 	});
 	return list;
 }
-var CLIENT_DEVICE_ID_STORAGE_KEY = "cs_client_device_id_v1";
-function getOrCreateClientDeviceId() {
-	if (typeof window === "undefined") return "DEV-SERVER-SSR";
-	const candidates = [];
-	try {
-		candidates.push(localStorage.getItem(CLIENT_DEVICE_ID_STORAGE_KEY));
-	} catch {}
-	try {
-		if (typeof document !== "undefined") {
-			const m = document.cookie.split("; ").find((r) => r.startsWith(`${CLIENT_DEVICE_ID_STORAGE_KEY}=`));
-			if (m) candidates.push(decodeURIComponent(m.split("=").slice(1).join("=")));
-		}
-	} catch {}
-	for (const c of candidates) {
-		const clean = (c || "").trim().slice(0, 120);
-		if (clean) {
-			try {
-				localStorage.setItem(CLIENT_DEVICE_ID_STORAGE_KEY, clean);
-			} catch {}
-			return clean;
-		}
-	}
-	const generated = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? `DEV-${crypto.randomUUID()}` : `DEV-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}${Math.random().toString(36).slice(2, 8)}`;
-	try {
-		localStorage.setItem(CLIENT_DEVICE_ID_STORAGE_KEY, generated);
-	} catch {}
-	try {
-		if (typeof document !== "undefined") document.cookie = `${CLIENT_DEVICE_ID_STORAGE_KEY}=${encodeURIComponent(generated)}; path=/; max-age=315360000; SameSite=Lax`;
-	} catch {}
-	return generated;
+function normalizeClientEmail(raw) {
+	const clean = (raw || "").trim().toLowerCase();
+	if (!clean) return "";
+	if (clean.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return null;
+	return clean;
 }
-async function getClientStatus(noWa, overrideSignature) {
+async function getClientStatus(noWa, clientEmail = "", overrideSignature) {
+	const cleanEmail = (clientEmail || "").trim().toLowerCase();
 	const baseParams = {
 		p_no_wa: noWa,
 		p_app_signature: overrideSignature ?? "CS-WEB-APK-2026-SIG"
@@ -3922,7 +2385,7 @@ async function getClientStatus(noWa, overrideSignature) {
 	try {
 		raw = await callRpc("rpc_client_get_status", {
 			...baseParams,
-			p_device_id: getOrCreateClientDeviceId()
+			p_email: cleanEmail
 		});
 	} catch (err) {
 		if (!isMissingRpcError(err)) throw err;
@@ -3955,7 +2418,8 @@ async function getClientStatus(noWa, overrideSignature) {
 	});
 	return res;
 }
-async function consumeClientCoins(noWa, actionType, refCode = "", overrideSignature) {
+async function consumeClientCoins(noWa, actionType, refCode = "", clientEmail = "", overrideSignature) {
+	const cleanEmail = (clientEmail || "").trim().toLowerCase();
 	const baseParams = {
 		p_no_wa: noWa,
 		p_action_type: actionType,
@@ -3965,14 +2429,15 @@ async function consumeClientCoins(noWa, actionType, refCode = "", overrideSignat
 	try {
 		return await callRpc("rpc_client_consume_coins", {
 			...baseParams,
-			p_device_id: getOrCreateClientDeviceId()
+			p_email: cleanEmail
 		});
 	} catch (err) {
 		if (!isMissingRpcError(err)) throw err;
 		return callRpc("rpc_client_consume_coins", baseParams);
 	}
 }
-async function createClientOrder(noWa, packageId, overrideSignature) {
+async function createClientOrder(noWa, packageId, clientEmail = "", overrideSignature) {
+	const cleanEmail = (clientEmail || "").trim().toLowerCase();
 	const baseParams = {
 		p_no_wa: noWa,
 		p_package_id: packageId,
@@ -3982,7 +2447,7 @@ async function createClientOrder(noWa, packageId, overrideSignature) {
 	try {
 		res = await callRpc("rpc_client_create_order", {
 			...baseParams,
-			p_device_id: getOrCreateClientDeviceId()
+			p_email: cleanEmail
 		});
 	} catch (err) {
 		if (!isMissingRpcError(err)) throw err;
@@ -3997,7 +2462,8 @@ async function createClientOrder(noWa, packageId, overrideSignature) {
 	});
 	return res;
 }
-async function getClientLogs(noWa, limit = 20, offset = 0, overrideSignature) {
+async function getClientLogs(noWa, limit = 20, offset = 0, clientEmail = "", overrideSignature) {
+	const cleanEmail = (clientEmail || "").trim().toLowerCase();
 	const baseParams = {
 		p_no_wa: noWa,
 		p_limit: limit,
@@ -4008,7 +2474,7 @@ async function getClientLogs(noWa, limit = 20, offset = 0, overrideSignature) {
 	try {
 		rows = await callRpc("rpc_client_get_logs", {
 			...baseParams,
-			p_device_id: getOrCreateClientDeviceId()
+			p_email: cleanEmail
 		});
 	} catch (err) {
 		if (!isMissingRpcError(err)) throw err;
@@ -4431,17 +2897,17 @@ async function adminToggleClientBlock(token, noWa, isBlocked, reason = "") {
 	});
 	return res;
 }
-async function adminResetClientDevice(token, noWa) {
+async function adminResetClientEmail(token, noWa) {
 	invalidateDashboardCache();
 	try {
-		const res = await callRpc("rpc_admin_reset_client_device", { p_no_wa: noWa }, token);
-		broadcastClientCloudSync("client-device-reset", {
+		const res = await callRpc("rpc_admin_reset_client_email", { p_no_wa: noWa }, token);
+		broadcastClientCloudSync("client-email-reset", {
 			event: "BALANCE_UPDATED",
 			no_wa: res.no_wa || noWa
 		});
 		return res;
 	} catch (err) {
-		if (isMissingRpcError(err)) throw new Error("SCHEMA_NOT_READY: Fungsi Reset Perangkat belum terpasang di Supabase. Jalankan ulang supabase/schema.sql di SQL Editor Supabase.");
+		if (isMissingRpcError(err)) throw new Error("SCHEMA_NOT_READY: Fungsi Reset Email belum terpasang di Supabase. Jalankan ulang supabase/schema.sql di SQL Editor Supabase.");
 		throw err;
 	}
 }
@@ -4464,13 +2930,23 @@ async function adminGetCustomers(token, search = "", filter = "ALL", limit = 20,
 		customers
 	};
 }
-async function adminUpsertCustomer(token, noWa, customerName, customerNotes) {
+async function adminUpsertCustomer(token, noWa, customerName, customerNotes, clientEmail) {
 	invalidateDashboardCache();
-	return callRpc("rpc_admin_upsert_customer", {
+	const baseParams = {
 		p_no_wa: noWa,
 		p_customer_name: customerName,
 		p_customer_notes: customerNotes
-	}, token);
+	};
+	if (clientEmail === void 0) return callRpc("rpc_admin_upsert_customer", baseParams, token);
+	try {
+		return await callRpc("rpc_admin_upsert_customer", {
+			...baseParams,
+			p_client_email: clientEmail.trim().toLowerCase()
+		}, token);
+	} catch (err) {
+		if (!isMissingRpcError(err)) throw err;
+		return callRpc("rpc_admin_upsert_customer", baseParams, token);
+	}
 }
 async function adminDeleteCustomer(token, noWa) {
 	invalidateDashboardCache();
@@ -4640,7 +3116,7 @@ async function compressPromoPosterToDataUrl(file) {
 	}
 }
 // src/components/AdminLoginView.tsx
-var AdminLoginView = ({ onLoginSuccess, onOpenSupabaseConnect }) => {
+var AdminLoginView = ({ onLoginSuccess }) => {
 	const [username, setUsername] = (0, import_react.useState)("");
 	const [password, setPassword] = (0, import_react.useState)("");
 	const [showPassword, setShowPassword] = (0, import_react.useState)(false);
@@ -4882,15 +3358,6 @@ var AdminLoginView = ({ onLoginSuccess, onOpenSupabaseConnect }) => {
 								children: loading ? "Memproses Login..." : "Masuk ke Panel Server"
 							})
 						]
-					}),
-					onOpenSupabaseConnect && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "mt-4 flex justify-center border-t border-slate-100 pt-3",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: onOpenSupabaseConnect,
-							className: "inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Setup" })]
-						})
 					})
 				]
 			})]
@@ -4912,7 +3379,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./CFlrXTZl.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./C8L5s1XW.js").then((m) => new m.LocalNotificationsWeb()), __vite__mapDeps([2,1])) });
 // src/lib/wa.ts
 /**
 * Normalisasi format Nomor HP / WhatsApp ke standar tunggal `08xxxxxxxxxx`
@@ -4984,7 +3451,7 @@ function formatJakartaDateTime(isoString) {
 	}
 }
 // src/lib/notifications.ts
-var ANDROID_ORDER_CHANNEL_ID = "mahika_orders_v1";
+var ANDROID_ORDER_CHANNEL_ID = "mahika_orders_urgent_v2";
 var androidChannelReady = false;
 function isNativeCapacitor() {
 	try {
@@ -4998,16 +3465,56 @@ async function initAndroidNotificationChannel() {
 	try {
 		await LocalNotifications.createChannel({
 			id: ANDROID_ORDER_CHANNEL_ID,
-			name: "Order Coin Masuk",
-			description: "Notifikasi realtime saat ada order pembelian coin baru dari pelanggan",
+			name: "Pop-Up Order Coin Masuk",
+			description: "Notifikasi pop-up prioritas tinggi saat ada order coin baru dari pelanggan",
 			importance: 5,
 			visibility: 1,
 			vibration: true,
 			lights: true,
-			lightColor: "#1d4ed8"
+			lightColor: "#dc2626"
 		});
 		androidChannelReady = true;
 	} catch {}
+}
+function getNativeAndroidPopupCapabilities() {
+	if (typeof window === "undefined" || !isNativeCapacitor()) return null;
+	const win = window;
+	const getter = win.AndroidBridge?.getPopupCapabilities;
+	if (typeof getter !== "function") return null;
+	try {
+		const raw = getter.call(win.AndroidBridge);
+		const parsed = JSON.parse(raw);
+		return {
+			available: Boolean(parsed.available),
+			notificationsEnabled: Boolean(parsed.notificationsEnabled),
+			fullScreenIntentAllowed: Boolean(parsed.fullScreenIntentAllowed),
+			overlayAllowed: Boolean(parsed.overlayAllowed)
+		};
+	} catch {
+		return null;
+	}
+}
+function openAndroidFullScreenIntentSettings() {
+	if (typeof window === "undefined") return false;
+	const win = window;
+	if (typeof win.AndroidBridge?.requestFullScreenIntentPermission === "function") try {
+		win.AndroidBridge.requestFullScreenIntentPermission();
+		return true;
+	} catch {
+		return false;
+	}
+	return false;
+}
+function openAndroidOverlaySettings() {
+	if (typeof window === "undefined") return false;
+	const win = window;
+	if (typeof win.AndroidBridge?.requestOverlayPermission === "function") try {
+		win.AndroidBridge.requestOverlayPermission();
+		return true;
+	} catch {
+		return false;
+	}
+	return false;
 }
 function getNotificationPermissionState() {
 	if (typeof window === "undefined") return "unsupported";
@@ -5060,6 +3567,24 @@ function subscribeAndroidNotificationTap(onTap) {
 		if (handle) handle.remove().catch(() => {});
 	};
 }
+function subscribeOpenOrderPopupRequest(onOpen) {
+	if (typeof window === "undefined") return () => {};
+	const win = window;
+	if (win.__pendingOrderPopupDetail) {
+		const pending = win.__pendingOrderPopupDetail;
+		win.__pendingOrderPopupDetail = null;
+		window.setTimeout(() => onOpen(pending), 0);
+	}
+	const handler = (evt) => {
+		const detail = evt.detail || {};
+		win.__pendingOrderPopupDetail = null;
+		onOpen(detail);
+	};
+	window.addEventListener("coinserver:open-order-popup", handler);
+	return () => {
+		window.removeEventListener("coinserver:open-order-popup", handler);
+	};
+}
 function playOrderAlertSound() {
 	if (typeof window === "undefined") return;
 	try {
@@ -5067,21 +3592,39 @@ function playOrderAlertSound() {
 		if (!AudioCtx) return;
 		const ctx = new AudioCtx();
 		const now = ctx.currentTime;
-		[{
-			freq: 880,
-			start: 0,
-			duration: .14
-		}, {
-			freq: 1174.66,
-			start: .14,
-			duration: .22
-		}].forEach((n) => {
+		[
+			{
+				freq: 880,
+				start: 0,
+				duration: .14
+			},
+			{
+				freq: 1174.66,
+				start: .15,
+				duration: .15
+			},
+			{
+				freq: 1396.91,
+				start: .31,
+				duration: .22
+			},
+			{
+				freq: 1174.66,
+				start: .62,
+				duration: .14
+			},
+			{
+				freq: 1396.91,
+				start: .77,
+				duration: .26
+			}
+		].forEach((n) => {
 			const osc = ctx.createOscillator();
 			const gain = ctx.createGain();
-			osc.type = "sine";
+			osc.type = "triangle";
 			osc.frequency.setValueAtTime(n.freq, now + n.start);
 			gain.gain.setValueAtTime(1e-4, now + n.start);
-			gain.gain.exponentialRampToValueAtTime(.16, now + n.start + .02);
+			gain.gain.exponentialRampToValueAtTime(.24, now + n.start + .02);
 			gain.gain.exponentialRampToValueAtTime(1e-4, now + n.start + n.duration);
 			osc.connect(gain);
 			gain.connect(ctx.destination);
@@ -5090,16 +3633,18 @@ function playOrderAlertSound() {
 		});
 		window.setTimeout(() => {
 			ctx.close().catch(() => {});
-		}, 600);
+		}, 1250);
 	} catch {}
 }
 function vibrateOrderAlert() {
 	if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
 	try {
 		navigator.vibrate([
-			180,
-			90,
-			220
+			300,
+			120,
+			300,
+			120,
+			450
 		]);
 	} catch {}
 }
@@ -5128,10 +3673,17 @@ function dispatchApkAndBrowserOrderNotification(order, totalPending) {
 		window.dispatchEvent(new CustomEvent("coinserver:new-order", { detail: payload }));
 	} catch {}
 	const win = window;
+	let handledByNativeBridge = false;
 	try {
-		if (win.AndroidBridge && typeof win.AndroidBridge.onNewCoinOrder === "function") win.AndroidBridge.onNewCoinOrder(JSON.stringify(payload));
-	} catch {}
+		if (win.AndroidBridge && typeof win.AndroidBridge.onNewCoinOrder === "function") {
+			win.AndroidBridge.onNewCoinOrder(JSON.stringify(payload));
+			handledByNativeBridge = true;
+		}
+	} catch {
+		handledByNativeBridge = false;
+	}
 	if (isNativeCapacitor()) {
+		if (handledByNativeBridge) return;
 		(async () => {
 			try {
 				await initAndroidNotificationChannel();
@@ -5155,21 +3707,51 @@ function dispatchApkAndBrowserOrderNotification(order, totalPending) {
 		})();
 		return;
 	}
-	try {
-		if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+	if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+	const showViaNotificationConstructor = () => {
+		try {
 			const notif = new Notification(title, {
 				body,
+				icon: "/pwa-192x192.png",
+				badge: "/pwa-192x192.png",
 				tag: `coin-order-${order.id}`,
-				renotify: true
+				renotify: true,
+				requireInteraction: true
 			});
 			notif.onclick = () => {
 				try {
 					window.focus();
+					window.dispatchEvent(new CustomEvent("coinserver:open-order-popup", { detail: {
+						orderId: order.id,
+						orderCode: order.order_code
+					} }));
 					notif.close();
 				} catch {}
 			};
-		}
-	} catch {}
+		} catch {}
+	};
+	if (typeof navigator !== "undefined" && "serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then((reg) => {
+		if (reg && typeof reg.showNotification === "function") return reg.showNotification(title, {
+			body,
+			icon: "/pwa-192x192.png",
+			badge: "/pwa-192x192.png",
+			tag: `coin-order-${order.id}`,
+			renotify: true,
+			requireInteraction: true,
+			vibrate: [
+				300,
+				120,
+				300,
+				120,
+				450
+			],
+			data: payload
+		});
+		showViaNotificationConstructor();
+	}).catch(() => {
+		showViaNotificationConstructor();
+	});
+	else showViaNotificationConstructor();
 }
 // src/lib/types.ts
 function computePackagePricing(pkg) {
@@ -5204,7 +3786,7 @@ function computePackagePricing(pkg) {
 	};
 }
 // src/lib/clientConnector.ts?raw
-var clientConnector_default = "/**\n * MODUL PENGHUBUNG COIN SERVER <-> APLIKASI CLIENT (WEB & ANDROID APK)\n * Salin file ini ke proyek aplikasi Client Anda (misal: src/lib/clientConnector.ts).\n * Membutuhkan dependensi: @supabase/supabase-js\n */\nimport { createClient, type SupabaseClient } from '@supabase/supabase-js';\n\nexport interface CoinConnectorConfig {\n  serverCode: string;\n  clientAccessKey: string;\n  supabaseUrl: string;\n  supabaseAnonKey: string;\n  deviceId?: string;\n}\n\nexport interface ApprovedOrderNotification {\n  order_code: string;\n  no_wa: string;\n  package_name?: string;\n  package_type?: 'COIN' | 'UNLIMITED' | 'NEGO';\n  coin_amount?: number;\n  duration_months?: number;\n  total_coins?: number;\n  synced_at: string;\n}\n\nexport interface OrderApprovalCallbacks {\n  onStatusUpdate: (statusData: Record<string, unknown>) => void;\n  onOrderApproved?: (notice: ApprovedOrderNotification) => void;\n  onConfigUpdate?: () => void;\n}\n\nexport interface ConnectorCoinPackage {\n  id: string;\n  name: string;\n  package_type: 'COIN' | 'UNLIMITED' | 'NEGO';\n  coin_amount: number;\n  duration_months: number;\n  price_idr: number;\n  service_fee_percent?: number;\n  tax_percent?: number;\n  discount_percent?: number;\n  promo_active?: boolean;\n  promo_poster_url?: string;\n  promo_interval_minutes?: number;\n  description: string;\n  qr_code_url: string;\n  is_active: boolean;\n  sort_order: number;\n}\n\nexport interface ConnectorPricingBreakdown {\n  basePrice: number;\n  serviceFeePercent: number;\n  taxPercent: number;\n  discountPercent: number;\n  serviceFeeAmount: number;\n  taxAmount: number;\n  discountAmount: number;\n  finalPrice: number;\n  hasAdjustments: boolean;\n}\n\n/**\n * Hitung rincian harga akhir paket (Harga Dasar - Diskon % + Layanan % + Pajak %)\n * identik dengan perhitungan server & halaman Pusat Coin.\n */\nexport function computeConnectorPackagePricing(\n  pkg: Pick<\n    ConnectorCoinPackage,\n    'package_type' | 'price_idr' | 'service_fee_percent' | 'tax_percent' | 'discount_percent'\n  >\n): ConnectorPricingBreakdown {\n  if (pkg.package_type === 'NEGO') {\n    return {\n      basePrice: 0,\n      serviceFeePercent: 0,\n      taxPercent: 0,\n      discountPercent: 0,\n      serviceFeeAmount: 0,\n      taxAmount: 0,\n      discountAmount: 0,\n      finalPrice: 0,\n      hasAdjustments: false,\n    };\n  }\n  const basePrice = Math.max(0, Math.round(Number(pkg.price_idr) || 0));\n  const serviceFeePercent = Math.min(Math.max(Number(pkg.service_fee_percent) || 0, 0), 100);\n  const taxPercent = Math.min(Math.max(Number(pkg.tax_percent) || 0, 0), 100);\n  const discountPercent = Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 100);\n  const discountAmount = Math.round((basePrice * discountPercent) / 100);\n  const serviceFeeAmount = Math.round((basePrice * serviceFeePercent) / 100);\n  const taxAmount = Math.round((basePrice * taxPercent) / 100);\n  return {\n    basePrice,\n    serviceFeePercent,\n    taxPercent,\n    discountPercent,\n    serviceFeeAmount,\n    taxAmount,\n    discountAmount,\n    finalPrice: Math.max(0, basePrice - discountAmount + serviceFeeAmount + taxAmount),\n    hasAdjustments: serviceFeePercent > 0 || taxPercent > 0 || discountPercent > 0,\n  };\n}\n\nconst CLIENT_PROMO_LAST_SHOWN_PREFIX = 'mahika_promo_last_shown_';\n\n/**\n * Filter paket promosi aktif yang waktunya muncul berdasarkan promo_interval_minutes.\n * - promo_interval_minutes <= 0: selalu tampil terus.\n * - promo_interval_minutes > 0: muncul otomatis setiap N menit selama displayWindowMs (default 30 detik).\n */\nexport function filterDuePromoPackages(\n  packages: ConnectorCoinPackage[],\n  visibleUntilMap: Record<string, number>,\n  displayWindowMs = 30_000,\n  nowMs = Date.now()\n): ConnectorCoinPackage[] {\n  return packages.filter((pkg) => {\n    if (!pkg.is_active || !pkg.promo_active || !pkg.promo_poster_url) return false;\n    const intervalMins = Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0);\n    if (intervalMins <= 0) return true;\n\n    const currentUntil = visibleUntilMap[pkg.id] || 0;\n    if (currentUntil > nowMs) return true;\n\n    let lastShown = 0;\n    try {\n      lastShown = Number(localStorage.getItem(`${CLIENT_PROMO_LAST_SHOWN_PREFIX}${pkg.id}`) || '0') || 0;\n    } catch {\n      lastShown = 0;\n    }\n    if (!lastShown || nowMs - lastShown >= intervalMins * 60_000) {\n      visibleUntilMap[pkg.id] = nowMs + displayWindowMs;\n      try {\n        localStorage.setItem(`${CLIENT_PROMO_LAST_SHOWN_PREFIX}${pkg.id}`, String(nowMs));\n      } catch {\n        // Abaikan jika storage terbatas\n      }\n      return true;\n    }\n    return false;\n  });\n}\n\nconst CLIENT_DEVICE_ID_KEY = 'mahika_client_device_id_v1';\n\nexport class CoinServerConnector {\n  private readonly client: SupabaseClient;\n  private readonly config: CoinConnectorConfig;\n\n  constructor(config: CoinConnectorConfig) {\n    this.config = config;\n    this.client = createClient(config.supabaseUrl, config.supabaseAnonKey, {\n      auth: { persistSession: false, autoRefreshToken: false },\n    });\n  }\n\n  /**\n   * Ambil atau buat Device ID unik yang tersimpan permanen di perangkat client.\n   * Dipakai server untuk mengunci 1 nomor HP/WA hanya pada 1 perangkat aktif.\n   */\n  static getOrCreateDeviceId(customDeviceId?: string): string {\n    const cleanCustom = (customDeviceId || '').trim().slice(0, 120);\n    if (cleanCustom) {\n      CoinServerConnector.persistDeviceId(cleanCustom);\n      return cleanCustom;\n    }\n\n    const candidates: Array<string | null> = [];\n    try {\n      candidates.push(localStorage.getItem(CLIENT_DEVICE_ID_KEY));\n    } catch {\n      // Abaikan\n    }\n    try {\n      candidates.push(sessionStorage.getItem(CLIENT_DEVICE_ID_KEY));\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        const m = document.cookie.split('; ').find((r) => r.startsWith(`${CLIENT_DEVICE_ID_KEY}=`));\n        if (m) candidates.push(decodeURIComponent(m.split('=').slice(1).join('=')));\n      }\n    } catch {\n      // Abaikan\n    }\n\n    for (const c of candidates) {\n      const cleaned = (c || '').trim().slice(0, 120);\n      if (cleaned) {\n        CoinServerConnector.persistDeviceId(cleaned);\n        return cleaned;\n      }\n    }\n\n    const generated =\n      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'\n        ? `DEV-${crypto.randomUUID()}`\n        : `DEV-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}${Math.random().toString(36).slice(2, 8)}`;\n\n    CoinServerConnector.persistDeviceId(generated);\n    return generated;\n  }\n\n  private static persistDeviceId(deviceId: string): void {\n    try {\n      localStorage.setItem(CLIENT_DEVICE_ID_KEY, deviceId);\n    } catch {\n      // Abaikan\n    }\n    try {\n      sessionStorage.setItem(CLIENT_DEVICE_ID_KEY, deviceId);\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        document.cookie = `${CLIENT_DEVICE_ID_KEY}=${encodeURIComponent(deviceId)}; path=/; max-age=315360000; SameSite=Lax`;\n      }\n    } catch {\n      // Abaikan\n    }\n  }\n\n  /**\n   * Deteksi apakah error berasal dari penguncian perangkat (nomor sudah dipakai perangkat lain).\n   */\n  static isDeviceLockedError(err: unknown): boolean {\n    const msg = err instanceof Error ? err.message : String(err || '');\n    return msg.toUpperCase().includes('DEVICE_LOCKED');\n  }\n\n  getDeviceId(): string {\n    return CoinServerConnector.getOrCreateDeviceId(this.config.deviceId);\n  }\n\n  /**\n   * Normalisasi nomor HP/WA ke standar 08xxxxxxxxxx\n   */\n  static normalizePhone08(raw: string): string | null {\n    let clean = (raw || '').replace(/[^0-9]/g, '');\n    if (clean.startsWith('62')) clean = '0' + clean.slice(2);\n    else if (clean.startsWith('8')) clean = '0' + clean;\n    if (!clean.startsWith('08') || clean.length < 10 || clean.length > 14) return null;\n    return clean;\n  }\n\n  /**\n   * Simpan nomor HP/WA client secara permanen agar tidak hilang saat disegarkan / buka ulang app\n   */\n  static saveClientPhone(rawPhone: string): string | null {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) return null;\n    const key = 'mahika_client_wa_v1';\n    try {\n      localStorage.setItem(key, phone);\n    } catch {\n      // Abaikan\n    }\n    try {\n      sessionStorage.setItem(key, phone);\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        document.cookie = `${key}=${encodeURIComponent(phone)}; path=/; max-age=31536000; SameSite=Lax`;\n      }\n    } catch {\n      // Abaikan\n    }\n    return phone;\n  }\n\n  /**\n   * Ambil nomor HP/WA client yang tersimpan (tahan refresh)\n   */\n  static getSavedClientPhone(): string | null {\n    const key = 'mahika_client_wa_v1';\n    const candidates: Array<string | null> = [];\n    try {\n      candidates.push(localStorage.getItem(key));\n    } catch {\n      // Abaikan\n    }\n    try {\n      candidates.push(sessionStorage.getItem(key));\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        const m = document.cookie.split('; ').find((r) => r.startsWith(`${key}=`));\n        if (m) candidates.push(decodeURIComponent(m.split('=').slice(1).join('=')));\n      }\n    } catch {\n      // Abaikan\n    }\n    for (const c of candidates) {\n      const normalized = c ? CoinServerConnector.normalizePhone08(c) : null;\n      if (normalized) return normalized;\n    }\n    return null;\n  }\n\n  /**\n   * Hapus nomor WA tersimpan (panggil hanya saat user logout akun client)\n   */\n  static clearSavedClientPhone(): void {\n    const key = 'mahika_client_wa_v1';\n    try {\n      localStorage.removeItem(key);\n    } catch {\n      // Abaikan\n    }\n    try {\n      sessionStorage.removeItem(key);\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        document.cookie = `${key}=; path=/; max-age=0; SameSite=Lax`;\n      }\n    } catch {\n      // Abaikan\n    }\n  }\n\n  /**\n   * Cek status server (maintenance / blokir / integritas) & ambil saldo terpisah client.\n   * Panggil saat aplikasi dibuka, tombol Segarkan ditekan, atau sebelum transaksi.\n   */\n  async getStatus(rawPhone: string) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid (wajib format 08...).');\n\n    const { data, error } = await this.client.rpc('rpc_client_get_status', {\n      p_no_wa: phone,\n      p_app_signature: this.config.clientAccessKey,\n      p_device_id: this.getDeviceId(),\n    });\n    if (error) throw new Error(error.message);\n    return data;\n  }\n\n  /**\n   * Potong 1 Coin untuk 1 Transaksi (atau 0 jika Unlimited aktif).\n   */\n  async consumeTransaction(rawPhone: string, refCode = '') {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid.');\n\n    const { data, error } = await this.client.rpc('rpc_client_consume_coins', {\n      p_no_wa: phone,\n      p_action_type: 'TRANSAKSI',\n      p_ref_code: refCode,\n      p_app_signature: this.config.clientAccessKey,\n      p_device_id: this.getDeviceId(),\n    });\n    if (error) throw new Error(error.message);\n    return data;\n  }\n\n  /**\n   * Potong 50 Coin untuk 1 Ekspor Data (atau 0 jika Unlimited aktif).\n   */\n  async consumeExport(rawPhone: string, refCode = '') {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid.');\n\n    const { data, error } = await this.client.rpc('rpc_client_consume_coins', {\n      p_no_wa: phone,\n      p_action_type: 'EKSPOR',\n      p_ref_code: refCode,\n      p_app_signature: this.config.clientAccessKey,\n      p_device_id: this.getDeviceId(),\n    });\n    if (error) throw new Error(error.message);\n    return data;\n  }\n\n  /**\n   * Buat Order Pembelian Coin (menghasilkan ORD-YYYYMMDD-XXXX + QR Code khusus paket).\n   */\n  async createOrder(rawPhone: string, packageId: string) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid.');\n\n    const { data, error } = await this.client.rpc('rpc_client_create_order', {\n      p_no_wa: phone,\n      p_package_id: packageId,\n      p_app_signature: this.config.clientAccessKey,\n      p_device_id: this.getDeviceId(),\n    });\n    if (error) throw new Error(error.message);\n\n    try {\n      const ord = (data as { order?: { id?: string; order_code?: string; package_name?: string; amount_idr?: number } })?.order;\n      const ch = this.client.channel('mahika-admin-orders');\n      ch.subscribe((status) => {\n        if (status === 'SUBSCRIBED') {\n          void ch\n            .send({\n              type: 'broadcast',\n              event: 'new-order',\n              payload: {\n                order_id: ord?.id,\n                order_code: ord?.order_code,\n                package_name: ord?.package_name,\n                amount_idr: ord?.amount_idr,\n                created_at: new Date().toISOString(),\n              },\n            })\n            .finally(() => {\n              void this.client.removeChannel(ch);\n            });\n        }\n      });\n    } catch {\n      // Abaikan jika realtime sedang tidak tersambung; trigger DB tetap aktif\n    }\n\n    return data;\n  }\n\n  /**\n   * Sinkronkan daftar paket aktif dan info pembayaran terbaru dari cloud Supabase\n   * lalu simpan ke penyimpanan cloud/lokal aplikasi client.\n   */\n  async syncPackagesAndPayment(rawPhone: string) {\n    const [statusRes, pkgRes] = await Promise.all([\n      this.getStatus(rawPhone),\n      this.client\n        .from('coin_packages')\n        .select('id, name, package_type, coin_amount, duration_months, price_idr, service_fee_percent, tax_percent, discount_percent, promo_active, promo_poster_url, promo_interval_minutes, description, qr_code_url, is_active, sort_order')\n        .eq('is_active', true)\n        .order('sort_order', { ascending: true }),\n    ]);\n    if (pkgRes.error) throw new Error(pkgRes.error.message);\n\n    const snapshot = {\n      packages: pkgRes.data || [],\n      payment_info: statusRes?.payment_info || null,\n      maintenance_mode: Boolean(statusRes?.maintenance_mode),\n      synced_at: new Date().toISOString(),\n    };\n    try {\n      localStorage.setItem('mahika_client_cloud_snapshot', JSON.stringify(snapshot));\n    } catch {\n      // Abaikan jika storage terbatas\n    }\n    return snapshot;\n  }\n\n  /**\n   * Berlangganan pembaruan paket & pembayaran secara real-time dari cloud Supabase.\n   */\n  subscribeConfigUpdates(onUpdate: () => void) {\n    const channel = this.client\n      .channel('mahika-client-config-sync')\n      .on('postgres_changes', { event: '*', schema: 'public', table: 'coin_packages' }, () => {\n        onUpdate();\n      })\n      .subscribe();\n\n    return () => {\n      this.client.removeChannel(channel);\n    };\n  }\n\n  /**\n   * Berlangganan persetujuan order & pembaruan saldo coin secara otomatis (real-time).\n   * Saat Admin menekan \"Setujui\", saldo di Client langsung terupdate dan memicu notifikasi \"Pembelian Berhasil\".\n   * Hemat egress: hanya melakukan cek cadangan setiap 10 detik JIKA ada order berstatus PENDING.\n   */\n  subscribeOrderApproval(rawPhone: string, callbacks: OrderApprovalCallbacks) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid (wajib format 08...).');\n\n    const seenKey = `mahika_seen_approved_${phone}`;\n    let seenCodes: Set<string>;\n    try {\n      seenCodes = new Set(JSON.parse(localStorage.getItem(seenKey) || '[]'));\n    } catch {\n      seenCodes = new Set();\n    }\n    const pendingCodes = new Set<string>();\n    let timer: ReturnType<typeof setInterval> | null = null;\n    let disposed = false;\n\n    const saveSeen = () => {\n      try {\n        localStorage.setItem(seenKey, JSON.stringify(Array.from(seenCodes).slice(-30)));\n      } catch {\n        // Abaikan\n      }\n    };\n\n    const syncNow = async () => {\n      if (disposed) return;\n      try {\n        const res = await this.getStatus(phone);\n        if (disposed) return;\n        callbacks.onStatusUpdate(res);\n\n        const orders = Array.isArray(res?.recent_orders) ? res.recent_orders : [];\n        let hasPending = false;\n\n        for (const ord of orders) {\n          if (ord.status === 'PENDING') {\n            hasPending = true;\n            pendingCodes.add(ord.order_code);\n          } else if (ord.status === 'APPROVED' && !seenCodes.has(ord.order_code)) {\n            const approvedAt = new Date(ord.processed_at || ord.created_at).getTime();\n            const isFresh = pendingCodes.has(ord.order_code) || Date.now() - approvedAt <= 180000;\n            seenCodes.add(ord.order_code);\n            pendingCodes.delete(ord.order_code);\n            if (isFresh) {\n              callbacks.onOrderApproved?.({\n                order_code: ord.order_code,\n                no_wa: phone,\n                package_name: ord.package_name,\n                package_type: ord.package_type,\n                coin_amount: ord.coin_amount,\n                duration_months: ord.duration_months,\n                total_coins: res?.client?.total_coins,\n                synced_at: ord.processed_at || new Date().toISOString(),\n              });\n            }\n          }\n        }\n        saveSeen();\n\n        if (hasPending && !timer) {\n          timer = setInterval(() => {\n            if (typeof document === 'undefined' || document.visibilityState === 'visible') {\n              void syncNow();\n            }\n          }, 10000);\n        } else if (!hasPending && timer) {\n          clearInterval(timer);\n          timer = null;\n        }\n      } catch {\n        // Abaikan error sementara saat reconnect\n      }\n    };\n\n    const channel = this.client\n      .channel('mahika-client-sync', { config: { broadcast: { self: false } } })\n      .on('broadcast', { event: 'sync' }, ({ payload }) => {\n        if (!payload) return;\n        if (payload.event === 'CONFIG_UPDATED') {\n          callbacks.onConfigUpdate?.();\n          void syncNow();\n          return;\n        }\n        if (payload.no_wa && payload.no_wa !== phone) return;\n\n        if (payload.event === 'ORDER_APPROVED' && payload.order_code && !seenCodes.has(payload.order_code)) {\n          seenCodes.add(payload.order_code);\n          pendingCodes.delete(payload.order_code);\n          saveSeen();\n          callbacks.onOrderApproved?.({\n            order_code: payload.order_code,\n            no_wa: phone,\n            package_name: payload.package_name,\n            package_type: payload.package_type,\n            coin_amount: payload.coin_amount,\n            duration_months: payload.duration_months,\n            total_coins: payload.total_coins,\n            synced_at: payload.synced_at || new Date().toISOString(),\n          });\n        }\n        void syncNow();\n      })\n      .subscribe();\n\n    const onWindowFocus = () => {\n      void syncNow();\n    };\n    if (typeof window !== 'undefined') {\n      window.addEventListener('focus', onWindowFocus);\n    }\n\n    void syncNow();\n\n    return () => {\n      disposed = true;\n      if (timer) clearInterval(timer);\n      if (typeof window !== 'undefined') {\n        window.removeEventListener('focus', onWindowFocus);\n      }\n      this.client.removeChannel(channel);\n    };\n  }\n}\n";
+var clientConnector_default = "/**\n * MODUL PENGHUBUNG COIN SERVER <-> APLIKASI CLIENT (WEB & ANDROID APK)\n * Salin file ini ke proyek aplikasi Client Anda (misal: src/lib/clientConnector.ts).\n * Membutuhkan dependensi: @supabase/supabase-js\n */\nimport { createClient, type SupabaseClient } from '@supabase/supabase-js';\n\nexport interface CoinConnectorConfig {\n  serverCode: string;\n  clientAccessKey: string;\n  supabaseUrl: string;\n  supabaseAnonKey: string;\n  email?: string;\n}\n\nexport interface ApprovedOrderNotification {\n  order_code: string;\n  no_wa: string;\n  package_name?: string;\n  package_type?: 'COIN' | 'UNLIMITED' | 'NEGO';\n  coin_amount?: number;\n  duration_months?: number;\n  total_coins?: number;\n  synced_at: string;\n}\n\nexport interface OrderApprovalCallbacks {\n  onStatusUpdate: (statusData: Record<string, unknown>) => void;\n  onOrderApproved?: (notice: ApprovedOrderNotification) => void;\n  onConfigUpdate?: () => void;\n}\n\nexport interface ConnectorCoinPackage {\n  id: string;\n  name: string;\n  package_type: 'COIN' | 'UNLIMITED' | 'NEGO';\n  coin_amount: number;\n  duration_months: number;\n  price_idr: number;\n  service_fee_percent?: number;\n  tax_percent?: number;\n  discount_percent?: number;\n  promo_active?: boolean;\n  promo_poster_url?: string;\n  promo_interval_minutes?: number;\n  description: string;\n  qr_code_url: string;\n  is_active: boolean;\n  sort_order: number;\n}\n\nexport interface ConnectorPricingBreakdown {\n  basePrice: number;\n  serviceFeePercent: number;\n  taxPercent: number;\n  discountPercent: number;\n  serviceFeeAmount: number;\n  taxAmount: number;\n  discountAmount: number;\n  finalPrice: number;\n  hasAdjustments: boolean;\n}\n\n/**\n * Hitung rincian harga akhir paket (Harga Dasar - Diskon % + Layanan % + Pajak %)\n * identik dengan perhitungan server & halaman Pusat Coin.\n */\nexport function computeConnectorPackagePricing(\n  pkg: Pick<\n    ConnectorCoinPackage,\n    'package_type' | 'price_idr' | 'service_fee_percent' | 'tax_percent' | 'discount_percent'\n  >\n): ConnectorPricingBreakdown {\n  if (pkg.package_type === 'NEGO') {\n    return {\n      basePrice: 0,\n      serviceFeePercent: 0,\n      taxPercent: 0,\n      discountPercent: 0,\n      serviceFeeAmount: 0,\n      taxAmount: 0,\n      discountAmount: 0,\n      finalPrice: 0,\n      hasAdjustments: false,\n    };\n  }\n  const basePrice = Math.max(0, Math.round(Number(pkg.price_idr) || 0));\n  const serviceFeePercent = Math.min(Math.max(Number(pkg.service_fee_percent) || 0, 0), 100);\n  const taxPercent = Math.min(Math.max(Number(pkg.tax_percent) || 0, 0), 100);\n  const discountPercent = Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 100);\n  const discountAmount = Math.round((basePrice * discountPercent) / 100);\n  const serviceFeeAmount = Math.round((basePrice * serviceFeePercent) / 100);\n  const taxAmount = Math.round((basePrice * taxPercent) / 100);\n  return {\n    basePrice,\n    serviceFeePercent,\n    taxPercent,\n    discountPercent,\n    serviceFeeAmount,\n    taxAmount,\n    discountAmount,\n    finalPrice: Math.max(0, basePrice - discountAmount + serviceFeeAmount + taxAmount),\n    hasAdjustments: serviceFeePercent > 0 || taxPercent > 0 || discountPercent > 0,\n  };\n}\n\nconst CLIENT_PROMO_LAST_SHOWN_PREFIX = 'mahika_promo_last_shown_';\n\n/**\n * Filter paket promosi aktif yang waktunya muncul berdasarkan promo_interval_minutes.\n * - promo_interval_minutes <= 0: selalu tampil terus.\n * - promo_interval_minutes > 0: muncul otomatis setiap N menit selama displayWindowMs (default 30 detik).\n */\nexport function filterDuePromoPackages(\n  packages: ConnectorCoinPackage[],\n  visibleUntilMap: Record<string, number>,\n  displayWindowMs = 30_000,\n  nowMs = Date.now()\n): ConnectorCoinPackage[] {\n  return packages.filter((pkg) => {\n    if (!pkg.is_active || !pkg.promo_active || !pkg.promo_poster_url) return false;\n    const intervalMins = Math.max(Math.trunc(Number(pkg.promo_interval_minutes) || 0), 0);\n    if (intervalMins <= 0) return true;\n\n    const currentUntil = visibleUntilMap[pkg.id] || 0;\n    if (currentUntil > nowMs) return true;\n\n    let lastShown = 0;\n    try {\n      lastShown = Number(localStorage.getItem(`${CLIENT_PROMO_LAST_SHOWN_PREFIX}${pkg.id}`) || '0') || 0;\n    } catch {\n      lastShown = 0;\n    }\n    if (!lastShown || nowMs - lastShown >= intervalMins * 60_000) {\n      visibleUntilMap[pkg.id] = nowMs + displayWindowMs;\n      try {\n        localStorage.setItem(`${CLIENT_PROMO_LAST_SHOWN_PREFIX}${pkg.id}`, String(nowMs));\n      } catch {\n        // Abaikan jika storage terbatas\n      }\n      return true;\n    }\n    return false;\n  });\n}\n\nconst CLIENT_EMAIL_KEY = 'mahika_client_email_v1';\n\nexport class CoinServerConnector {\n  private readonly client: SupabaseClient;\n  private readonly config: CoinConnectorConfig;\n\n  constructor(config: CoinConnectorConfig) {\n    this.config = config;\n    this.client = createClient(config.supabaseUrl, config.supabaseAnonKey, {\n      auth: { persistSession: false, autoRefreshToken: false },\n    });\n  }\n\n  /**\n   * Normalisasi & validasi alamat email untuk aturan 1 Email = 1 No HP (Bebas Device).\n   */\n  static normalizeEmail(raw: string): string | null {\n    const clean = (raw || '').trim().toLowerCase();\n    if (!clean || clean.length > 160 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(clean)) {\n      return null;\n    }\n    return clean;\n  }\n\n  /**\n   * Simpan email client yang sedang login agar tetap sinkron dengan nomor HP/WA di perangkat mana pun.\n   */\n  static saveClientEmail(rawEmail: string): string | null {\n    const email = CoinServerConnector.normalizeEmail(rawEmail);\n    if (!email) return null;\n    try {\n      localStorage.setItem(CLIENT_EMAIL_KEY, email);\n    } catch {\n      // Abaikan\n    }\n    try {\n      sessionStorage.setItem(CLIENT_EMAIL_KEY, email);\n    } catch {\n      // Abaikan\n    }\n    return email;\n  }\n\n  static getSavedClientEmail(): string | null {\n    const candidates: Array<string | null> = [];\n    try {\n      candidates.push(localStorage.getItem(CLIENT_EMAIL_KEY));\n    } catch {\n      // Abaikan\n    }\n    try {\n      candidates.push(sessionStorage.getItem(CLIENT_EMAIL_KEY));\n    } catch {\n      // Abaikan\n    }\n    for (const c of candidates) {\n      const normalized = c ? CoinServerConnector.normalizeEmail(c) : null;\n      if (normalized) return normalized;\n    }\n    return null;\n  }\n\n  static clearSavedClientEmail(): void {\n    try {\n      localStorage.removeItem(CLIENT_EMAIL_KEY);\n    } catch {\n      // Abaikan\n    }\n    try {\n      sessionStorage.removeItem(CLIENT_EMAIL_KEY);\n    } catch {\n      // Abaikan\n    }\n  }\n\n  /**\n   * Deteksi apakah error berasal dari aturan 1 Email = 1 Nomor HP/WA.\n   */\n  static isEmailBindingError(err: unknown): boolean {\n    const upper = (err instanceof Error ? err.message : String(err || '')).toUpperCase();\n    return (\n      upper.includes('EMAIL_ALREADY_BOUND') ||\n      upper.includes('WA_BOUND_TO_OTHER_EMAIL') ||\n      upper.includes('INVALID_CLIENT_EMAIL')\n    );\n  }\n\n  private resolveEmail(rawEmail?: string): string {\n    const candidate = (rawEmail ?? this.config.email ?? '').trim();\n    if (!candidate) return '';\n    const normalized = CoinServerConnector.normalizeEmail(candidate);\n    if (!normalized) {\n      throw new Error('Format alamat email tidak valid.');\n    }\n    return normalized;\n  }\n\n  /**\n   * Normalisasi nomor HP/WA ke standar 08xxxxxxxxxx\n   */\n  static normalizePhone08(raw: string): string | null {\n    let clean = (raw || '').replace(/[^0-9]/g, '');\n    if (clean.startsWith('62')) clean = '0' + clean.slice(2);\n    else if (clean.startsWith('8')) clean = '0' + clean;\n    if (!clean.startsWith('08') || clean.length < 10 || clean.length > 14) return null;\n    return clean;\n  }\n\n  /**\n   * Simpan nomor HP/WA client secara permanen agar tidak hilang saat disegarkan / buka ulang app\n   */\n  static saveClientPhone(rawPhone: string): string | null {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) return null;\n    const key = 'mahika_client_wa_v1';\n    try {\n      localStorage.setItem(key, phone);\n    } catch {\n      // Abaikan\n    }\n    try {\n      sessionStorage.setItem(key, phone);\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        document.cookie = `${key}=${encodeURIComponent(phone)}; path=/; max-age=31536000; SameSite=Lax`;\n      }\n    } catch {\n      // Abaikan\n    }\n    return phone;\n  }\n\n  /**\n   * Ambil nomor HP/WA client yang tersimpan (tahan refresh)\n   */\n  static getSavedClientPhone(): string | null {\n    const key = 'mahika_client_wa_v1';\n    const candidates: Array<string | null> = [];\n    try {\n      candidates.push(localStorage.getItem(key));\n    } catch {\n      // Abaikan\n    }\n    try {\n      candidates.push(sessionStorage.getItem(key));\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        const m = document.cookie.split('; ').find((r) => r.startsWith(`${key}=`));\n        if (m) candidates.push(decodeURIComponent(m.split('=').slice(1).join('=')));\n      }\n    } catch {\n      // Abaikan\n    }\n    for (const c of candidates) {\n      const normalized = c ? CoinServerConnector.normalizePhone08(c) : null;\n      if (normalized) return normalized;\n    }\n    return null;\n  }\n\n  /**\n   * Hapus nomor WA tersimpan (panggil hanya saat user logout akun client)\n   */\n  static clearSavedClientPhone(): void {\n    const key = 'mahika_client_wa_v1';\n    try {\n      localStorage.removeItem(key);\n    } catch {\n      // Abaikan\n    }\n    try {\n      sessionStorage.removeItem(key);\n    } catch {\n      // Abaikan\n    }\n    try {\n      if (typeof document !== 'undefined') {\n        document.cookie = `${key}=; path=/; max-age=0; SameSite=Lax`;\n      }\n    } catch {\n      // Abaikan\n    }\n  }\n\n  /**\n   * Cek status server (maintenance / blokir / integritas / aturan 1 Email = 1 No HP) & ambil saldo client.\n   * Bebas dipakai di perangkat mana saja selama pasangan Email & No HP/WA sesuai.\n   */\n  async getStatus(rawPhone: string, rawEmail?: string) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid (wajib format 08...).');\n    const email = this.resolveEmail(rawEmail);\n\n    const { data, error } = await this.client.rpc('rpc_client_get_status', {\n      p_no_wa: phone,\n      p_app_signature: this.config.clientAccessKey,\n      p_email: email,\n    });\n    if (error) throw new Error(error.message);\n    return data;\n  }\n\n  /**\n   * Potong 1 Coin untuk 1 Transaksi (atau 0 jika Unlimited aktif).\n   */\n  async consumeTransaction(rawPhone: string, refCode = '', rawEmail?: string) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid.');\n    const email = this.resolveEmail(rawEmail);\n\n    const { data, error } = await this.client.rpc('rpc_client_consume_coins', {\n      p_no_wa: phone,\n      p_action_type: 'TRANSAKSI',\n      p_ref_code: refCode,\n      p_app_signature: this.config.clientAccessKey,\n      p_email: email,\n    });\n    if (error) throw new Error(error.message);\n    return data;\n  }\n\n  /**\n   * Potong 50 Coin untuk 1 Ekspor Data (atau 0 jika Unlimited aktif).\n   */\n  async consumeExport(rawPhone: string, refCode = '', rawEmail?: string) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid.');\n    const email = this.resolveEmail(rawEmail);\n\n    const { data, error } = await this.client.rpc('rpc_client_consume_coins', {\n      p_no_wa: phone,\n      p_action_type: 'EKSPOR',\n      p_ref_code: refCode,\n      p_app_signature: this.config.clientAccessKey,\n      p_email: email,\n    });\n    if (error) throw new Error(error.message);\n    return data;\n  }\n\n  /**\n   * Buat Order Pembelian Coin (menghasilkan ORD-YYYYMMDD-XXXX + QR Code khusus paket).\n   */\n  async createOrder(rawPhone: string, packageId: string, rawEmail?: string) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid.');\n    const email = this.resolveEmail(rawEmail);\n\n    const { data, error } = await this.client.rpc('rpc_client_create_order', {\n      p_no_wa: phone,\n      p_package_id: packageId,\n      p_app_signature: this.config.clientAccessKey,\n      p_email: email,\n    });\n    if (error) throw new Error(error.message);\n\n    try {\n      const ord = (data as { order?: { id?: string; order_code?: string; package_name?: string; amount_idr?: number } })?.order;\n      const ch = this.client.channel('mahika-admin-orders');\n      ch.subscribe((status) => {\n        if (status === 'SUBSCRIBED') {\n          void ch\n            .send({\n              type: 'broadcast',\n              event: 'new-order',\n              payload: {\n                order_id: ord?.id,\n                order_code: ord?.order_code,\n                package_name: ord?.package_name,\n                amount_idr: ord?.amount_idr,\n                created_at: new Date().toISOString(),\n              },\n            })\n            .finally(() => {\n              void this.client.removeChannel(ch);\n            });\n        }\n      });\n    } catch {\n      // Abaikan jika realtime sedang tidak tersambung; trigger DB tetap aktif\n    }\n\n    return data;\n  }\n\n  /**\n   * Sinkronkan daftar paket aktif dan info pembayaran terbaru dari cloud Supabase\n   * lalu simpan ke penyimpanan cloud/lokal aplikasi client.\n   */\n  async syncPackagesAndPayment(rawPhone: string, rawEmail?: string) {\n    const [statusRes, pkgRes] = await Promise.all([\n      this.getStatus(rawPhone, rawEmail),\n      this.client\n        .from('coin_packages')\n        .select('id, name, package_type, coin_amount, duration_months, price_idr, service_fee_percent, tax_percent, discount_percent, promo_active, promo_poster_url, promo_interval_minutes, description, qr_code_url, is_active, sort_order')\n        .eq('is_active', true)\n        .order('sort_order', { ascending: true }),\n    ]);\n    if (pkgRes.error) throw new Error(pkgRes.error.message);\n\n    const snapshot = {\n      packages: pkgRes.data || [],\n      payment_info: statusRes?.payment_info || null,\n      maintenance_mode: Boolean(statusRes?.maintenance_mode),\n      synced_at: new Date().toISOString(),\n    };\n    try {\n      localStorage.setItem('mahika_client_cloud_snapshot', JSON.stringify(snapshot));\n    } catch {\n      // Abaikan jika storage terbatas\n    }\n    return snapshot;\n  }\n\n  /**\n   * Berlangganan pembaruan paket & pembayaran secara real-time dari cloud Supabase.\n   */\n  subscribeConfigUpdates(onUpdate: () => void) {\n    const channel = this.client\n      .channel('mahika-client-config-sync')\n      .on('postgres_changes', { event: '*', schema: 'public', table: 'coin_packages' }, () => {\n        onUpdate();\n      })\n      .subscribe();\n\n    return () => {\n      this.client.removeChannel(channel);\n    };\n  }\n\n  /**\n   * Berlangganan persetujuan order & pembaruan saldo coin secara otomatis (real-time).\n   * Saat Admin menekan \"Setujui\", saldo di Client langsung terupdate dan memicu notifikasi \"Pembelian Berhasil\".\n   * Hemat egress: hanya melakukan cek cadangan setiap 10 detik JIKA ada order berstatus PENDING.\n   */\n  subscribeOrderApproval(rawPhone: string, callbacks: OrderApprovalCallbacks, rawEmail?: string) {\n    const phone = CoinServerConnector.normalizePhone08(rawPhone);\n    if (!phone) throw new Error('Nomor HP/WA tidak valid (wajib format 08...).');\n    const resolvedEmail = this.resolveEmail(rawEmail);\n\n    const seenKey = `mahika_seen_approved_${phone}`;\n    let seenCodes: Set<string>;\n    try {\n      seenCodes = new Set(JSON.parse(localStorage.getItem(seenKey) || '[]'));\n    } catch {\n      seenCodes = new Set();\n    }\n    const pendingCodes = new Set<string>();\n    let timer: ReturnType<typeof setInterval> | null = null;\n    let disposed = false;\n\n    const saveSeen = () => {\n      try {\n        localStorage.setItem(seenKey, JSON.stringify(Array.from(seenCodes).slice(-30)));\n      } catch {\n        // Abaikan\n      }\n    };\n\n    const syncNow = async () => {\n      if (disposed) return;\n      try {\n        const res = await this.getStatus(phone, resolvedEmail);\n        if (disposed) return;\n        callbacks.onStatusUpdate(res);\n\n        const orders = Array.isArray(res?.recent_orders) ? res.recent_orders : [];\n        let hasPending = false;\n\n        for (const ord of orders) {\n          if (ord.status === 'PENDING') {\n            hasPending = true;\n            pendingCodes.add(ord.order_code);\n          } else if (ord.status === 'APPROVED' && !seenCodes.has(ord.order_code)) {\n            const approvedAt = new Date(ord.processed_at || ord.created_at).getTime();\n            const isFresh = pendingCodes.has(ord.order_code) || Date.now() - approvedAt <= 180000;\n            seenCodes.add(ord.order_code);\n            pendingCodes.delete(ord.order_code);\n            if (isFresh) {\n              callbacks.onOrderApproved?.({\n                order_code: ord.order_code,\n                no_wa: phone,\n                package_name: ord.package_name,\n                package_type: ord.package_type,\n                coin_amount: ord.coin_amount,\n                duration_months: ord.duration_months,\n                total_coins: res?.client?.total_coins,\n                synced_at: ord.processed_at || new Date().toISOString(),\n              });\n            }\n          }\n        }\n        saveSeen();\n\n        if (hasPending && !timer) {\n          timer = setInterval(() => {\n            if (typeof document === 'undefined' || document.visibilityState === 'visible') {\n              void syncNow();\n            }\n          }, 10000);\n        } else if (!hasPending && timer) {\n          clearInterval(timer);\n          timer = null;\n        }\n      } catch {\n        // Abaikan error sementara saat reconnect\n      }\n    };\n\n    const channel = this.client\n      .channel('mahika-client-sync', { config: { broadcast: { self: false } } })\n      .on('broadcast', { event: 'sync' }, ({ payload }) => {\n        if (!payload) return;\n        if (payload.event === 'CONFIG_UPDATED') {\n          callbacks.onConfigUpdate?.();\n          void syncNow();\n          return;\n        }\n        if (payload.no_wa && payload.no_wa !== phone) return;\n\n        if (payload.event === 'ORDER_APPROVED' && payload.order_code && !seenCodes.has(payload.order_code)) {\n          seenCodes.add(payload.order_code);\n          pendingCodes.delete(payload.order_code);\n          saveSeen();\n          callbacks.onOrderApproved?.({\n            order_code: payload.order_code,\n            no_wa: phone,\n            package_name: payload.package_name,\n            package_type: payload.package_type,\n            coin_amount: payload.coin_amount,\n            duration_months: payload.duration_months,\n            total_coins: payload.total_coins,\n            synced_at: payload.synced_at || new Date().toISOString(),\n          });\n        }\n        void syncNow();\n      })\n      .subscribe();\n\n    const onWindowFocus = () => {\n      void syncNow();\n    };\n    if (typeof window !== 'undefined') {\n      window.addEventListener('focus', onWindowFocus);\n    }\n\n    void syncNow();\n\n    return () => {\n      disposed = true;\n      if (timer) clearInterval(timer);\n      if (typeof window !== 'undefined') {\n        window.removeEventListener('focus', onWindowFocus);\n      }\n      this.client.removeChannel(channel);\n    };\n  }\n}\n";
 // src/components/AdminConnectionsView.tsx
 var AdminConnectionsView = ({ token, settings, clients, onRefresh, onAuthError }) => {
 	const [copiedKey, setCopiedKey] = (0, import_react.useState)(null);
@@ -5286,19 +3868,19 @@ var AdminConnectionsView = ({ token, settings, clients, onRefresh, onAuthError }
 			setBusyAction(null);
 		}
 	};
-	const handleResetClientDevice = async (c) => {
+	const handleResetClientEmail = async (c) => {
 		if (busyAction) return;
 		setBusyAction(`reset:${c.no_wa}`);
 		setFeedback(null);
 		try {
-			await adminResetClientDevice(token, c.no_wa);
+			await adminResetClientEmail(token, c.no_wa);
 			setFeedback({
 				type: "success",
-				text: `Kunci perangkat untuk ${formatWhatsAppDisplay(c.no_wa)} berhasil direset.`
+				text: `Ikatan email untuk ${formatWhatsAppDisplay(c.no_wa)} berhasil direset. Pelanggan dapat menautkan email baru.`
 			});
 			await onRefresh();
 		} catch (err) {
-			const msg = err instanceof Error ? err.message : "Gagal mereset perangkat client.";
+			const msg = err instanceof Error ? err.message : "Gagal mereset email client.";
 			if (msg.includes("UNAUTHORIZED_ADMIN_SESSION")) onAuthError(err);
 			else setFeedback({
 				type: "error",
@@ -5321,12 +3903,12 @@ const coinClient = new CoinServerConnector({
   supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
 });
 
-// 1. Cek status server & saldo saat aplikasi Client dibuka / Segarkan
-const status = await coinClient.getStatus('081122334455');
+// 1. Cek status server & saldo (1 Email = 1 No HP, Bebas Device)
+const status = await coinClient.getStatus('081122334455', 'kasir@toko.id');
 
 // 2. Potong 1 Coin saat transaksi atau 50 Coin saat ekspor
-await coinClient.consumeTransaction('081122334455', 'TRX-001');
-await coinClient.consumeExport('081122334455', 'EXP-001');`;
+await coinClient.consumeTransaction('081122334455', 'TRX-001', 'kasir@toko.id');
+await coinClient.consumeExport('081122334455', 'EXP-001', 'kasir@toko.id');`;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-6",
 		children: [
@@ -5533,7 +4115,7 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 									className: "py-2.5 px-3 font-semibold",
-									children: "Perangkat"
+									children: "Email (Bebas Device)"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 									className: "py-2.5 px-3 font-semibold",
@@ -5575,16 +4157,12 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 											className: "py-3 px-3",
-											children: c.active_device_id ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											children: c.client_email ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 												className: "inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-slate-700",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "h-3 w-3 text-blue-700" }),
-													"...",
-													c.active_device_id.slice(-8)
-												]
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "h-3 w-3 text-blue-700" }), c.client_email]
 											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "text-[11px] text-slate-400",
-												children: "Belum terikat"
+												children: "Belum tertaut email"
 											})
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
@@ -5605,12 +4183,12 @@ await coinClient.consumeExport('081122334455', 'EXP-001');`;
 											className: "py-3 pl-3 text-right",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "inline-flex items-center justify-end gap-1.5",
-												children: [c.active_device_id && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												children: [c.client_email && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
 													disabled: busyAction === `reset:${c.no_wa}`,
-													onClick: () => handleResetClientDevice(c),
+													onClick: () => handleResetClientEmail(c),
 													className: "inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-blue-200 bg-white px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50 whitespace-nowrap disabled:opacity-50",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "h-3 w-3" }), "Reset Device"]
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "h-3 w-3" }), "Reset Email"]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
 													disabled: busyAction === c.no_wa,
@@ -5674,6 +4252,7 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 	const [feedback, setFeedback] = (0, import_react.useState)(null);
 	const [showAddModal, setShowAddModal] = (0, import_react.useState)(false);
 	const [newWa, setNewWa] = (0, import_react.useState)("");
+	const [newEmail, setNewEmail] = (0, import_react.useState)("");
 	const [newName, setNewName] = (0, import_react.useState)("");
 	const [newNotes, setNewNotes] = (0, import_react.useState)("");
 	const [savingNew, setSavingNew] = (0, import_react.useState)(false);
@@ -5682,6 +4261,7 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 	const [detailLoading, setDetailLoading] = (0, import_react.useState)(false);
 	const [drawerTab, setDrawerTab] = (0, import_react.useState)("profile");
 	const [editName, setEditName] = (0, import_react.useState)("");
+	const [editEmail, setEditEmail] = (0, import_react.useState)("");
 	const [editNotes, setEditNotes] = (0, import_react.useState)("");
 	const [blockReason, setBlockReason] = (0, import_react.useState)("");
 	const [adjustBucket, setAdjustBucket] = (0, import_react.useState)("REGULER");
@@ -5737,6 +4317,7 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 			const res = await adminGetCustomerDetail(token, noWa);
 			setDetail(res);
 			setEditName(res?.customer?.customer_name || "");
+			setEditEmail(res?.customer?.client_email || "");
 			setEditNotes(res?.customer?.customer_notes || "");
 			setBlockReason(res?.customer?.block_reason || "");
 		} catch (err) {
@@ -5755,12 +4336,21 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 			});
 			return;
 		}
+		const normEmail = normalizeClientEmail(newEmail);
+		if (normEmail === null) {
+			setFeedback({
+				type: "error",
+				text: "Format alamat email tidak valid."
+			});
+			return;
+		}
 		setSavingNew(true);
 		setFeedback(null);
 		try {
-			await adminUpsertCustomer(token, norm, newName, newNotes);
+			await adminUpsertCustomer(token, norm, newName, newNotes, normEmail);
 			setShowAddModal(false);
 			setNewWa("");
+			setNewEmail("");
 			setNewName("");
 			setNewNotes("");
 			setFeedback({
@@ -5769,7 +4359,12 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 			});
 			await loadCustomers(true);
 		} catch (err) {
-			onAuthError(err);
+			const msg = err instanceof Error ? err.message : "Gagal menyimpan pelanggan.";
+			if (msg.includes("UNAUTHORIZED_ADMIN_SESSION")) onAuthError(err);
+			else setFeedback({
+				type: "error",
+				text: msg
+			});
 		} finally {
 			setSavingNew(false);
 		}
@@ -5777,9 +4372,18 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 	const handleSaveProfile = async (e) => {
 		e.preventDefault();
 		if (!selectedWa || busyAction) return;
+		const normEmail = normalizeClientEmail(editEmail);
+		if (normEmail === null) {
+			setFeedback({
+				type: "error",
+				text: "Format alamat email tidak valid."
+			});
+			return;
+		}
 		setBusyAction(true);
+		setFeedback(null);
 		try {
-			await adminUpsertCustomer(token, selectedWa, editName, editNotes);
+			await adminUpsertCustomer(token, selectedWa, editName, editNotes, normEmail);
 			setFeedback({
 				type: "success",
 				text: "Profil pelanggan berhasil diperbarui."
@@ -5787,7 +4391,12 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 			await openCustomerDetail(selectedWa);
 			await loadCustomers(true);
 		} catch (err) {
-			onAuthError(err);
+			const msg = err instanceof Error ? err.message : "Gagal memperbarui profil pelanggan.";
+			if (msg.includes("UNAUTHORIZED_ADMIN_SESSION")) onAuthError(err);
+			else setFeedback({
+				type: "error",
+				text: msg
+			});
 		} finally {
 			setBusyAction(false);
 		}
@@ -5809,20 +4418,20 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 			setBusyAction(false);
 		}
 	};
-	const handleResetDevice = async (noWa) => {
+	const handleResetEmail = async (noWa) => {
 		if (busyAction) return;
 		setBusyAction(true);
 		setFeedback(null);
 		try {
-			await adminResetClientDevice(token, noWa);
+			await adminResetClientEmail(token, noWa);
 			setFeedback({
 				type: "success",
-				text: `Kunci perangkat untuk ${formatWhatsAppDisplay(noWa)} berhasil direset. Pelanggan dapat masuk dari perangkat baru.`
+				text: `Ikatan email untuk ${formatWhatsAppDisplay(noWa)} berhasil direset. Pelanggan dapat menautkan email baru dari perangkat mana pun.`
 			});
 			if (selectedWa === noWa) await openCustomerDetail(noWa);
 			await loadCustomers(true);
 		} catch (err) {
-			const msg = err instanceof Error ? err.message : "Gagal mereset perangkat pelanggan.";
+			const msg = err instanceof Error ? err.message : "Gagal mereset email pelanggan.";
 			if (msg.includes("UNAUTHORIZED_ADMIN_SESSION")) onAuthError(err);
 			else setFeedback({
 				type: "error",
@@ -6018,7 +4627,7 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 			"Unlimited_Until",
 			"Stop_Next_Day",
 			"Diblokir",
-			"Perangkat_Terkunci",
+			"Email_Terhubung",
 			"Catatan"
 		];
 		const rows = customers.map((c) => [
@@ -6032,7 +4641,7 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 			c.unlimited_until || "-",
 			c.stop_next_day ? "YA" : "TIDAK",
 			c.is_blocked ? "YA" : "TIDAK",
-			`"${(c.active_device_id || "-").replace(/"/g, "\"\"")}"`,
+			`"${(c.client_email || "-").replace(/"/g, "\"\"")}"`,
 			`"${(c.customer_notes || "").replace(/"/g, "\"\"")}"`
 		]);
 		const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
@@ -6200,7 +4809,7 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 										type: "text",
 										value: search,
 										onChange: (e) => setSearch(e.target.value),
-										placeholder: "Cari no. HP (08...), nama, atau catatan...",
+										placeholder: "Cari no. HP (08...), email, nama, atau catatan...",
 										className: "min-h-[42px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs text-slate-900 focus:border-blue-700 focus:outline-none"
 									})]
 								}),
@@ -6322,20 +4931,16 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-center justify-between gap-2 text-[11px] text-slate-500",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "inline-flex items-center gap-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "h-3 w-3 text-slate-400" }), c.active_device_id ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "font-mono font-semibold text-slate-700",
-												children: [
-													"Perangkat terkunci (",
-													c.active_device_id.slice(-6),
-													")"
-												]
-											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Belum terikat perangkat" })]
-										}), c.active_device_id && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											className: "inline-flex min-w-0 items-center gap-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "h-3 w-3 shrink-0 text-slate-400" }), c.client_email ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "truncate font-mono font-semibold text-slate-700",
+												children: c.client_email
+											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Belum tertaut email · Bebas Device" })]
+										}), c.client_email && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											disabled: busyAction,
-											onClick: () => handleResetDevice(c.no_wa),
-											className: "inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline disabled:opacity-50",
+											onClick: () => handleResetEmail(c.no_wa),
+											className: "inline-flex shrink-0 items-center gap-1 font-semibold text-blue-700 hover:underline disabled:opacity-50",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "h-3 w-3" }), "Reset"]
 										})]
 									}),
@@ -6439,10 +5044,10 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 														className: "mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "h-3 w-3 text-slate-400" }), c.active_device_id ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "h-3 w-3 shrink-0 text-slate-400" }), c.client_email ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 															className: "font-mono text-slate-600",
-															children: ["ID: ...", c.active_device_id.slice(-8)]
-														}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Belum terikat" })]
+															children: c.client_email
+														}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Belum tertaut email · Bebas Device" })]
 													})
 												]
 											}),
@@ -6611,6 +5216,16 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "mb-1 block text-xs font-semibold text-slate-700",
+									children: "Email Client (Opsional · 1 Email = 1 No HP)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "email",
+									value: newEmail,
+									onChange: (e) => setNewEmail(e.target.value),
+									placeholder: "kasir@toko.id",
+									className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "mb-1 block text-xs font-semibold text-slate-700",
 									children: "Nama Pelanggan / Usaha"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "text",
@@ -6744,6 +5359,16 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 													className: "mb-1 block text-xs font-semibold text-slate-700",
+													children: "Email Terhubung (1 Email = 1 No HP · Bebas Device)"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "email",
+													value: editEmail,
+													onChange: (e) => setEditEmail(e.target.value),
+													placeholder: "Kosongkan untuk melepas ikatan email",
+													className: "min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm font-mono"
+												})] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+													className: "mb-1 block text-xs font-semibold text-slate-700",
 													children: "Nama Pelanggan / Toko"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 													type: "text",
@@ -6774,29 +5399,29 @@ var AdminCustomersView = ({ token, onAuthError }) => {
 												className: "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 													className: "flex items-start gap-2.5 min-w-0",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "mt-0.5 h-4 w-4 shrink-0 text-blue-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "mt-0.5 h-4 w-4 shrink-0 text-blue-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 														className: "min-w-0",
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 															className: "text-xs font-bold text-slate-900",
-															children: "Kunci Perangkat (1 Nomor = 1 Perangkat)"
-														}), detail.customer.active_device_id ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+															children: "Kebijakan Akun (1 Email = 1 No HP · Bebas Device)"
+														}), detail.customer.client_email ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 															className: "mt-0.5 break-all font-mono text-[11px] text-slate-700",
 															children: [
-																"Terkunci ke: ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: detail.customer.active_device_id }),
-																detail.customer.device_bound_at ? ` · sejak ${formatJakartaDateTime(detail.customer.device_bound_at)}` : ""
+																"Terhubung ke: ",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: detail.customer.client_email }),
+																detail.customer.email_bound_at ? ` · sejak ${formatJakartaDateTime(detail.customer.email_bound_at)}` : ""
 															]
 														}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 															className: "mt-0.5 text-[11px] text-slate-500",
-															children: "Belum terikat. Otomatis mengunci perangkat pertama saat pelanggan masuk."
+															children: "Belum tertaut email. Otomatis mengikat email pertama saat client login/sinkron, bebas dipakai di perangkat mana pun."
 														})]
 													})]
-												}), detail.customer.active_device_id && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												}), detail.customer.client_email && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
 													disabled: busyAction,
-													onClick: () => handleResetDevice(detail.customer.no_wa),
+													onClick: () => handleResetEmail(detail.customer.no_wa),
 													className: "inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "h-3.5 w-3.5" }), "Reset Perangkat"]
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "h-3.5 w-3.5" }), "Reset Email"]
 												})]
 											})
 										}),
@@ -8543,6 +7168,7 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 	const [savingPkg, setSavingPkg] = (0, import_react.useState)(false);
 	const [popupOrder, setPopupOrder] = (0, import_react.useState)(null);
 	const [notifPerm, setNotifPerm] = (0, import_react.useState)(getNotificationPermissionState);
+	const [nativePopupCaps, setNativePopupCaps] = (0, import_react.useState)(getNativeAndroidPopupCapabilities);
 	const [keepaliveStatus, setKeepaliveStatus] = (0, import_react.useState)(getLastKeepalivePingInfo);
 	const [pingingKeepalive, setPingingKeepalive] = (0, import_react.useState)(false);
 	const [soundEnabled, setSoundEnabled] = (0, import_react.useState)(() => {
@@ -8555,6 +7181,8 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 	const pollTimerRef = (0, import_react.useRef)(null);
 	const knownPendingIdsRef = (0, import_react.useRef)(null);
 	const soundEnabledRef = (0, import_react.useRef)(soundEnabled);
+	const ordersRef = (0, import_react.useRef)(orders);
+	ordersRef.current = orders;
 	(0, import_react.useEffect)(() => {
 		soundEnabledRef.current = soundEnabled;
 		try {
@@ -8711,33 +7339,59 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 	}, [activeTab, statusFilter]);
 	(0, import_react.useEffect)(() => {
 		let active = true;
-		(async () => {
+		const syncNotificationState = async () => {
 			await initAndroidNotificationChannel();
 			const currentPerm = await getNotificationPermissionStateAsync();
 			if (!active) return;
 			setNotifPerm(currentPerm);
+			setNativePopupCaps(getNativeAndroidPopupCapabilities());
 			if (isCapacitorNative() && currentPerm === "default") {
 				const requested = await requestOrderNotificationPermission();
-				if (active) setNotifPerm(requested);
+				if (active) {
+					setNotifPerm(requested);
+					setNativePopupCaps(getNativeAndroidPopupCapabilities());
+				}
 			}
 			const dailyPing = await ensureDailyKeepalivePing(false);
 			if (active && dailyPing) setKeepaliveStatus(dailyPing);
-		})();
-		const unsubTap = subscribeAndroidNotificationTap(() => {
+		};
+		syncNotificationState();
+		const openOrderPopupFromSignal = (targetOrderId) => {
 			setActiveTab("orders");
 			onTabChange?.("orders");
 			setStatusFilter("PENDING");
+			if (targetOrderId) {
+				const matched = ordersRef.current.find((o) => o.id === targetOrderId);
+				if (matched) {
+					setPopupOrder(matched);
+					return;
+				}
+			}
+			adminGetOrders(session.token, "PENDING", 5, 0).then((pendRes) => {
+				const pendList = Array.isArray(pendRes?.orders) ? pendRes.orders : [];
+				if (pendList.length === 0) return;
+				const match = targetOrderId && pendList.find((o) => o.id === targetOrderId) || pendList[0];
+				if (match) setPopupOrder(match);
+			}).catch(() => {});
+		};
+		const unsubTap = subscribeAndroidNotificationTap((orderId) => {
+			openOrderPopupFromSignal(orderId);
+		});
+		const unsubOpenPopup = subscribeOpenOrderPopupRequest((detail) => {
+			openOrderPopupFromSignal(detail?.orderId);
 		});
 		return () => {
 			active = false;
 			unsubTap();
+			unsubOpenPopup();
 		};
-	}, [onTabChange]);
+	}, [onTabChange, session.token]);
 	(0, import_react.useEffect)(() => {
 		let pollingInFlight = false;
 		const pollPendingOnly = async (fromRealtimeOrResume = false) => {
 			if (pollingInFlight) return;
-			if (!fromRealtimeOrResume && document.visibilityState !== "visible") return;
+			const nativeMode = isCapacitorNative();
+			if (!fromRealtimeOrResume && !nativeMode && document.visibilityState !== "visible") return;
 			if (typeof navigator !== "undefined" && !navigator.onLine) return;
 			pollingInFlight = true;
 			try {
@@ -8769,11 +7423,11 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 				pollingInFlight = false;
 			}
 		};
-		const startPolling = () => {
+		const startPolling = (intervalMs = 15e3) => {
 			if (pollTimerRef.current !== null) window.clearInterval(pollTimerRef.current);
 			pollTimerRef.current = window.setInterval(() => {
 				pollPendingOnly(false);
-			}, 15e3);
+			}, intervalMs);
 		};
 		const stopPolling = () => {
 			if (pollTimerRef.current !== null) {
@@ -8783,14 +7437,17 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 		};
 		const onVisibilityChange = () => {
 			if (document.visibilityState === "visible") {
-				startPolling();
+				setNativePopupCaps(getNativeAndroidPopupCapabilities());
+				startPolling(15e3);
 				pollPendingOnly(true);
 				ensureDailyKeepalivePing(false).then((res) => {
 					if (res) setKeepaliveStatus(res);
 				});
-			} else stopPolling();
+			} else if (isCapacitorNative()) startPolling(2e4);
+			else stopPolling();
 		};
 		const onWindowFocus = () => {
+			setNativePopupCaps(getNativeAndroidPopupCapabilities());
 			pollPendingOnly(true);
 		};
 		const unsubRealtime = subscribeAdminNewOrders(() => {
@@ -8800,17 +7457,18 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 		let capDisposed = false;
 		if (isCapacitorNative()) App$1.addListener("appStateChange", ({ isActive }) => {
 			if (isActive) {
-				startPolling();
+				setNativePopupCaps(getNativeAndroidPopupCapabilities());
+				startPolling(15e3);
 				pollPendingOnly(true);
 				ensureDailyKeepalivePing(false).then((res) => {
 					if (res) setKeepaliveStatus(res);
 				});
-			}
+			} else startPolling(2e4);
 		}).then((listener) => {
 			if (capDisposed) listener.remove().catch(() => {});
 			else capAppHandle = listener;
 		}).catch(() => {});
-		startPolling();
+		startPolling(15e3);
 		pollPendingOnly(true);
 		document.addEventListener("visibilitychange", onVisibilityChange);
 		window.addEventListener("focus", onWindowFocus);
@@ -8833,11 +7491,12 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 	const handleEnableApkNotifications = async () => {
 		const nextPerm = await requestOrderNotificationPermission();
 		setNotifPerm(nextPerm);
+		setNativePopupCaps(getNativeAndroidPopupCapabilities());
 		if (soundEnabled) playOrderAlertSound();
 		vibrateOrderAlert();
 		if (nextPerm === "granted") setFeedback({
 			type: "success",
-			text: "Notifikasi APK/Browser aktif. Setiap order coin masuk akan memunculkan notifikasi dan pop-up otomatis."
+			text: "Notifikasi pop-up APK/Browser aktif. Setiap order coin masuk akan memaksa muncul di layar HP."
 		});
 		else if (nextPerm === "denied") setFeedback({
 			type: "error",
@@ -8862,7 +7521,45 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 			} catch {}
 		}
 	};
+	const handleTestOrderPopup = async () => {
+		if (notifPerm === "default") {
+			const nextPerm = await requestOrderNotificationPermission();
+			setNotifPerm(nextPerm);
+		}
+		setNativePopupCaps(getNativeAndroidPopupCapabilities());
+		const targetOrder = orders.find((o) => o.status === "PENDING") || {
+			id: "__TEST_POPUP__",
+			order_code: "ORD-TEST-POPUP",
+			no_wa: "081234567890",
+			package_id: "pkg-test",
+			package_name: "Simulasi Paket 500 Coin",
+			package_type: "COIN",
+			coin_amount: 500,
+			duration_months: 0,
+			amount_idr: 5e4,
+			status: "PENDING",
+			notes: "Simulasi tes pop-up notifikasi order",
+			expires_at: new Date(Date.now() + 864e5).toISOString(),
+			created_at: (/* @__PURE__ */ new Date()).toISOString()
+		};
+		if (soundEnabled) playOrderAlertSound();
+		vibrateOrderAlert();
+		dispatchApkAndBrowserOrderNotification(targetOrder, Math.max(pendingCount, 1));
+		setPopupOrder(targetOrder);
+		setFeedback({
+			type: "success",
+			text: "Tes notifikasi pop-up order dikirim (pop-up layar, suara, getar, dan notifikasi sistem HP)."
+		});
+	};
 	const handleApproveOrder = async (orderId) => {
+		if (orderId === "__TEST_POPUP__") {
+			setPopupOrder(null);
+			setFeedback({
+				type: "success",
+				text: "Simulasi tes pop-up notifikasi order selesai."
+			});
+			return;
+		}
 		if (processingOrderId) return;
 		setProcessingOrderId(orderId);
 		setFeedback(null);
@@ -9914,7 +8611,13 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 											type: "button",
 											onClick: handleEnableApkNotifications,
 											className: `inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${notifPerm === "granted" ? "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-4 w-4" }), notifPerm === "granted" ? "Notif APK / Browser Aktif" : "Aktifkan Notif APK / Browser"]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "h-4 w-4" }), notifPerm === "granted" ? "Notif APK / Browser Aktif" : "Aktifkan Notif APK / Browser"]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: handleTestOrderPopup,
+											className: "inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "h-4 w-4" }), "Tes Pop-Up Order"]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
@@ -9943,6 +8646,37 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 											},
 											className: "inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 whitespace-nowrap",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-4 w-4 ${pingingKeepalive ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pingingKeepalive ? "Mengirim Ping..." : "Tes Ping Server Sekarang" })]
+										})
+									]
+								}),
+								nativePopupCaps && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "font-bold text-slate-800",
+											children: "Izin Paksa Pop-Up Order di HP (Android APK)"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => openAndroidFullScreenIntentSettings(),
+												className: `inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${nativePopupCaps.fullScreenIntentAllowed ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"}`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3.5 w-3.5" }), nativePopupCaps.fullScreenIntentAllowed ? "Pop-Up Layar Penuh: Aktif" : "Izinkan Pop-Up Layar Penuh"]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => openAndroidOverlaySettings(),
+												className: `inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${nativePopupCaps.overlayAllowed ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100"}`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "h-3.5 w-3.5" }), nativePopupCaps.overlayAllowed ? "Tampil di Atas Aplikasi Lain: Aktif" : "Izinkan Tampil di Atas Aplikasi Lain"]
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-[11px] leading-relaxed text-slate-500",
+											children: [
+												"Aktifkan ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Tampil di Atas Aplikasi Lain" }),
+												" agar HP otomatis memunculkan pop-up order ke depan layar meskipun Anda sedang membuka WhatsApp atau aplikasi lain."
+											]
 										})
 									]
 								}),
@@ -10713,15 +9447,15 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15",
+								className: "flex h-9 w-9 shrink-0 animate-pulse items-center justify-center rounded-xl bg-white/20",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "h-5 w-5" })
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 								id: "popup-order-title",
 								className: "text-sm font-bold",
-								children: "Order Coin Baru Masuk"
+								children: popupOrder.id === "__TEST_POPUP__" ? "Simulasi Pop-Up Order Masuk" : "Order Coin Baru Masuk"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "text-xs text-red-100",
-								children: pendingCount > 1 ? `${pendingCount} order pending menunggu persetujuan` : "Segera verifikasi pembayaran client"
+								children: popupOrder.id === "__TEST_POPUP__" ? "Pratinjau pop-up order aktif di perangkat Anda" : pendingCount > 1 ? `${pendingCount} order pending menunggu persetujuan` : "Segera verifikasi pembayaran client"
 							})] })]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
@@ -10793,7 +9527,7 @@ var AdminServerConsole = ({ session, initialTab = "dashboard", onTabChange, onPe
 								disabled: processingOrderId === popupOrder.id,
 								onClick: () => handleApproveOrder(popupOrder.id),
 								className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-60",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-4 w-4" }), processingOrderId === popupOrder.id ? "Memproses..." : "Setujui Sekarang"]
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-4 w-4" }), popupOrder.id === "__TEST_POPUP__" ? "Tutup Simulasi" : processingOrderId === popupOrder.id ? "Memproses..." : "Setujui Sekarang"]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => {
@@ -11110,855 +9844,10 @@ var PWAInstallButton = () => {
 	})] });
 	return null;
 };
-// node_modules/@capacitor/clipboard/dist/esm/web.js
-var ClipboardWeb = class extends WebPlugin {
-	async write(options) {
-		if (typeof navigator === "undefined" || !navigator.clipboard) throw this.unavailable("Clipboard API not available in this browser");
-		if (options.string !== void 0) await this.writeText(options.string);
-		else if (options.url) await this.writeText(options.url);
-		else if (options.image) {
-			if (typeof ClipboardItem !== "undefined") try {
-				const blob = await (await fetch(options.image)).blob();
-				const clipboardItemInput = new ClipboardItem({ [blob.type]: blob });
-				await navigator.clipboard.write([clipboardItemInput]);
-			} catch (err) {
-				throw new Error("Failed to write image");
-			}
-			else throw this.unavailable("Writing images to the clipboard is not supported in this browser");
-		} else throw new Error("Nothing to write");
-	}
-	async read() {
-		if (typeof navigator === "undefined" || !navigator.clipboard) throw this.unavailable("Clipboard API not available in this browser");
-		if (typeof ClipboardItem !== "undefined") try {
-			const clipboardItems = await navigator.clipboard.read();
-			const type = clipboardItems[0].types[0];
-			const clipboardBlob = await clipboardItems[0].getType(type);
-			return {
-				value: await this._getBlobData(clipboardBlob, type),
-				type
-			};
-		} catch (err) {
-			return this.readText();
-		}
-		else return this.readText();
-	}
-	async readText() {
-		if (typeof navigator === "undefined" || !navigator.clipboard || !navigator.clipboard.readText) throw this.unavailable("Reading from clipboard not supported in this browser");
-		return {
-			value: await navigator.clipboard.readText(),
-			type: "text/plain"
-		};
-	}
-	async writeText(text) {
-		if (typeof navigator === "undefined" || !navigator.clipboard || !navigator.clipboard.writeText) throw this.unavailable("Writting to clipboard not supported in this browser");
-		await navigator.clipboard.writeText(text);
-	}
-	_getBlobData(clipboardBlob, type) {
-		return new Promise((resolve, reject) => {
-			const reader = new FileReader();
-			if (type.includes("image")) reader.readAsDataURL(clipboardBlob);
-			else reader.readAsText(clipboardBlob);
-			reader.onloadend = () => {
-				resolve(reader.result);
-			};
-			reader.onerror = (e) => {
-				reject(e);
-			};
-		});
-	}
-};
-// node_modules/@capacitor/clipboard/dist/esm/index.js
-var Clipboard = registerPlugin("Clipboard", { web: () => new ClipboardWeb() });
-// src/components/SupabaseConnectView.tsx
-var SupabaseConnectView = ({ onContinueToLogin, disconnectNotice = null, continueLabel = "Lanjut ke Login Admin" }) => {
-	const initialMeta = getActiveSupabaseMeta();
-	const [savedEmails, setSavedEmails] = (0, import_react.useState)(() => getSavedSupabaseEmails());
-	const [email, setEmail] = (0, import_react.useState)(() => {
-		if (initialMeta.email) return initialMeta.email;
-		return getSavedSupabaseEmails()[0] || "";
-	});
-	const [accessToken, setAccessToken] = (0, import_react.useState)("");
-	const [showToken, setShowToken] = (0, import_react.useState)(false);
-	const [connectSessionId, setConnectSessionId] = (0, import_react.useState)("");
-	const [projects, setProjects] = (0, import_react.useState)([]);
-	const [selectedRef, setSelectedRef] = (0, import_react.useState)(initialMeta.projectRef || "");
-	const [statusInfo, setStatusInfo] = (0, import_react.useState)(null);
-	const [checkingStatus, setCheckingStatus] = (0, import_react.useState)(true);
-	const [loadingProjects, setLoadingProjects] = (0, import_react.useState)(false);
-	const [selectingRef, setSelectingRef] = (0, import_react.useState)(null);
-	const [installingSchema, setInstallingSchema] = (0, import_react.useState)(false);
-	const [verifyingManual, setVerifyingManual] = (0, import_react.useState)(false);
-	const [showManualSection, setShowManualSection] = (0, import_react.useState)(false);
-	const [manualUrl, setManualUrl] = (0, import_react.useState)(() => initialMeta.url || "");
-	const [manualAnonKey, setManualAnonKey] = (0, import_react.useState)(() => initialMeta.anonKey || "");
-	const [serverUrlInput, setServerUrlInput] = (0, import_react.useState)(() => getApiBaseUrl());
-	const [feedback, setFeedback] = (0, import_react.useState)(null);
-	const [copiedEmail, setCopiedEmail] = (0, import_react.useState)(false);
-	const tokenInputRef = (0, import_react.useRef)(null);
-	const refreshConnectionStatus = (0, import_react.useCallback)(async (probe = true) => {
-		setCheckingStatus(true);
-		try {
-			const status = await getSupabaseSetupStatus(probe);
-			setStatusInfo(status);
-			const meta = getActiveSupabaseMeta();
-			if (meta.url) setManualUrl(meta.url);
-			if (meta.anonKey) setManualAnonKey(meta.anonKey);
-			if (meta.projectRef) setSelectedRef(meta.projectRef);
-			if (meta.email) setEmail((prev) => prev || meta.email);
-		} catch (err) {
-			setFeedback({
-				type: "error",
-				text: err instanceof Error ? err.message : "Gagal memeriksa status koneksi database."
-			});
-		} finally {
-			setCheckingStatus(false);
-		}
-	}, []);
-	(0, import_react.useEffect)(() => {
-		refreshConnectionStatus(true);
-		return subscribeSupabaseConfigChange(() => {
-			const meta = getActiveSupabaseMeta();
-			if (meta.url) setManualUrl(meta.url);
-			if (meta.anonKey) setManualAnonKey(meta.anonKey);
-			if (meta.projectRef) setSelectedRef(meta.projectRef);
-			setSavedEmails(getSavedSupabaseEmails());
-		});
-	}, [refreshConnectionStatus]);
-	const handleSelectEmailChip = (picked) => {
-		setEmail(picked);
-		const updated = saveRecentSupabaseEmail(picked);
-		setSavedEmails(updated);
-		setFeedback({
-			type: "info",
-			text: `Email akun dipilih: ${picked}. Klik "Buka Halaman Token Supabase" lalu salin token Anda.`
-		});
-	};
-	const handleRemoveEmailChip = (target, e) => {
-		e.stopPropagation();
-		const updated = removeSavedSupabaseEmail(target);
-		setSavedEmails(updated);
-		if (email === target) setEmail(updated[0] || "");
-	};
-	const readClipboardTextCompat = (0, import_react.useCallback)(async () => {
-		if (isCapacitorNative()) try {
-			const res = await Clipboard.read();
-			if (typeof res?.value === "string") return res.value.trim();
-		} catch {}
-		if (typeof navigator !== "undefined" && navigator.clipboard?.readText) return (await navigator.clipboard.readText()).trim();
-		throw new Error("CLIPBOARD_UNSUPPORTED");
-	}, []);
-	const handleCopyEmail = () => {
-		const clean = email.trim().toLowerCase();
-		if (!clean) return;
-		saveRecentSupabaseEmail(clean);
-		setSavedEmails(getSavedSupabaseEmails());
-		if (isCapacitorNative()) Clipboard.write({ string: clean }).catch(() => {
-			navigator.clipboard?.writeText(clean).catch(() => {});
-		});
-		else navigator.clipboard?.writeText(clean).catch(() => {});
-		setCopiedEmail(true);
-		setTimeout(() => setCopiedEmail(false), 2e3);
-	};
-	const handleSelectProject = (0, import_react.useCallback)(async (sessionId, project, cleanEmail) => {
-		setSelectingRef(project.ref);
-		setFeedback(null);
-		try {
-			const res = await selectSupabaseProject(sessionId, project.ref, project.name, cleanEmail);
-			setSelectedRef(res.projectRef);
-			setManualUrl(res.supabaseUrl);
-			setManualAnonKey(res.supabaseAnonKey);
-			setStatusInfo({
-				connected: res.connected,
-				source: "runtime",
-				supabaseUrl: res.supabaseUrl,
-				projectRef: res.projectRef,
-				projectName: res.projectName,
-				email: res.email,
-				reachable: res.reachable,
-				schemaReady: res.schemaReady,
-				server_time_jakarta: res.server_time_jakarta,
-				detail: res.detail
-			});
-			setFeedback({
-				type: res.schemaReady ? "success" : "info",
-				text: res.schemaReady ? `Berhasil terhubung ke ${res.projectName} (${res.supabaseUrl}). Database siap digunakan!` : res.detail
-			});
-		} catch (err) {
-			setFeedback({
-				type: "error",
-				text: err instanceof Error ? err.message : "Gagal memilih proyek Supabase."
-			});
-		} finally {
-			setSelectingRef(null);
-		}
-	}, []);
-	const handleFetchProjects = (0, import_react.useCallback)(async (tokenOverride) => {
-		const tokenToUse = (tokenOverride ?? accessToken).trim();
-		const emailClean = email.trim().toLowerCase();
-		if (emailClean && emailClean.includes("@")) setSavedEmails(saveRecentSupabaseEmail(emailClean));
-		if (tokenToUse.length < 16) {
-			setFeedback({
-				type: "error",
-				text: "Masukkan atau tempel Personal Access Token Supabase (biasanya diawali sbp_...) terlebih dahulu."
-			});
-			tokenInputRef.current?.focus();
-			return;
-		}
-		setLoadingProjects(true);
-		setFeedback(null);
-		try {
-			const res = await connectSupabaseWithToken(emailClean, tokenToUse);
-			setConnectSessionId(res.connectSessionId);
-			setProjects(res.projects);
-			if (res.projects.length === 0) setFeedback({
-				type: "info",
-				text: "Token valid, tetapi belum ada proyek di akun Supabase ini. Buat 1 proyek di dashboard Supabase lalu muat ulang."
-			});
-			else if (res.projects.length === 1) await handleSelectProject(res.connectSessionId, res.projects[0], emailClean);
-			else setFeedback({
-				type: "success",
-				text: `Ditemukan ${res.projects.length} proyek Supabase. Pilih salah satu proyek di bawah untuk menghubungkan database.`
-			});
-		} catch (err) {
-			setFeedback({
-				type: "error",
-				text: err instanceof Error ? err.message : "Gagal memverifikasi token Supabase."
-			});
-		} finally {
-			setLoadingProjects(false);
-		}
-	}, [
-		accessToken,
-		email,
-		handleSelectProject
-	]);
-	const handleOneClickPasteToken = async () => {
-		setFeedback(null);
-		try {
-			const clipText = await readClipboardTextCompat();
-			if (!clipText) {
-				tokenInputRef.current?.focus();
-				setFeedback({
-					type: "info",
-					text: "Clipboard kosong. Salin token sbp_... dari halaman Account Tokens Supabase terlebih dahulu."
-				});
-				return;
-			}
-			setAccessToken(clipText);
-			if (clipText.startsWith("sbp_") || clipText.length >= 24) await handleFetchProjects(clipText);
-			else setFeedback({
-				type: "info",
-				text: "Teks berhasil ditempel. Pastikan token Supabase lengkap lalu klik Hubungkan."
-			});
-		} catch {
-			tokenInputRef.current?.focus();
-			setFeedback({
-				type: "info",
-				text: "Izin tempel otomatis belum tersedia di browser. Silakan tekan tahan pada kolom Token lalu pilih Tempel."
-			});
-		}
-	};
-	const handleInstallSchema = async () => {
-		const targetRef = selectedRef || statusInfo?.projectRef || "";
-		if (!connectSessionId || !targetRef) {
-			setFeedback({
-				type: "error",
-				text: "Tempel ulang Token Akun Supabase Anda di Langkah 2 untuk memasang skema database otomatis."
-			});
-			return;
-		}
-		setInstallingSchema(true);
-		setFeedback(null);
-		try {
-			const res = await initializeSupabaseSchema(connectSessionId, targetRef);
-			await refreshConnectionStatus(true);
-			setFeedback({
-				type: res.schemaReady ? "success" : "info",
-				text: res.detail
-			});
-		} catch (err) {
-			setFeedback({
-				type: "error",
-				text: err instanceof Error ? err.message : "Gagal memasang skema database."
-			});
-		} finally {
-			setInstallingSchema(false);
-		}
-	};
-	const handlePasteToField = async (setter, label) => {
-		try {
-			const txt = await readClipboardTextCompat();
-			if (!txt) {
-				setFeedback({
-					type: "info",
-					text: `Clipboard kosong saat menempel ${label}.`
-				});
-				return;
-			}
-			setter(txt);
-			setFeedback({
-				type: "success",
-				text: `${label} berhasil ditempel.`
-			});
-		} catch {
-			setFeedback({
-				type: "info",
-				text: `Silakan tempel ${label} secara manual ke kolom input.`
-			});
-		}
-	};
-	const handleManualConnectSubmit = async (e) => {
-		e.preventDefault();
-		setVerifyingManual(true);
-		setFeedback(null);
-		try {
-			const cleanServer = serverUrlInput.trim();
-			if (cleanServer) {
-				const savedSrv = setCustomServerUrl(cleanServer);
-				if (!savedSrv) throw new Error("Alamat server HTTPS tidak valid.");
-				setServerUrlInput(savedSrv);
-			}
-			if (manualUrl.trim() || manualAnonKey.trim()) {
-				const res = await verifySupabaseDatabaseConnection(manualUrl.trim(), manualAnonKey.trim(), "", email.trim().toLowerCase());
-				setStatusInfo({
-					connected: res.reachable,
-					source: "runtime",
-					supabaseUrl: res.supabaseUrl,
-					projectRef: res.supabaseUrl.replace(/^https:\/\//, "").split(".")[0] || "",
-					projectName: "",
-					email: email.trim().toLowerCase(),
-					reachable: res.reachable,
-					schemaReady: res.schemaReady,
-					server_time_jakarta: res.server_time_jakarta,
-					detail: res.detail
-				});
-				setFeedback({
-					type: res.reachable && res.schemaReady ? "success" : res.reachable ? "info" : "error",
-					text: res.detail
-				});
-			} else {
-				await refreshConnectionStatus(true);
-				setFeedback({
-					type: "success",
-					text: "Alamat server diperbarui dan koneksi diperiksa."
-				});
-			}
-		} catch (err) {
-			setFeedback({
-				type: "error",
-				text: err instanceof Error ? err.message : "Gagal menghubungkan ke database Supabase."
-			});
-		} finally {
-			setVerifyingManual(false);
-		}
-	};
-	const handleDisconnect = async () => {
-		setFeedback(null);
-		await disconnectSupabaseConnection(connectSessionId);
-		setConnectSessionId("");
-		setProjects([]);
-		setSelectedRef("");
-		setManualUrl("");
-		setManualAnonKey("");
-		await refreshConnectionStatus(true);
-		setFeedback({
-			type: "info",
-			text: "Koneksi runtime dilepas. Anda dapat menghubungkan proyek Supabase lain."
-		});
-	};
-	const isConnectedAndReady = Boolean(statusInfo?.connected && statusInfo?.schemaReady);
-	const isConnectedNeedsSchema = Boolean(statusInfo?.connected && !statusInfo?.schemaReady);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "mx-auto flex max-w-2xl flex-col items-center py-3 sm:py-6",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "mb-5 flex flex-col items-center text-center",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "relative overflow-hidden rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200/90",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "h-20 w-20 overflow-hidden rounded-xl bg-slate-50 sm:h-24 sm:w-24",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-								src: "/assets/aistudio/Gemini_Generated_Image_au5s1bau5s1bau5s_1f15be80.jfif",
-								alt: "Logo Mahika Tech (Server Koin)",
-								className: "h-full w-full scale-[1.48] object-cover object-center"
-							})
-						})
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-						className: "mt-3 font-display text-2xl font-extrabold tracking-tight text-slate-900",
-						children: "Hubungkan dengan Supabase"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"aria-hidden": "true",
-						className: "mt-1.5 h-0.5 w-16 rounded-full bg-gradient-to-r from-blue-700 to-red-600"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "mt-2 max-w-lg text-xs leading-relaxed text-slate-600",
-						children: "Pilih atau isi email akun Supabase Anda, buka halaman token, tempel token dengan sekali klik, lalu pastikan koneksi database siap sebelum masuk ke Panel Admin."
-					})
-				]
-			}),
-			disconnectNotice && !isConnectedAndReady && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				role: "alert",
-				className: "mb-4 flex w-full items-start gap-3 rounded-2xl border border-red-200 bg-red-50/95 p-4 text-xs text-red-950 shadow-xs",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-red-600 text-white",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "h-4 w-4" })
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "min-w-0 space-y-1",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "font-bold text-red-900",
-							children: "Koneksi Database Terputus"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "leading-relaxed text-red-800",
-							children: disconnectNotice
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-[11px] font-medium text-red-700",
-							children: "Halaman ini otomatis ditampilkan agar Anda dapat memeriksa jaringan atau menghubungkan ulang proyek Supabase."
-						})
-					]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "mb-4 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-start gap-3 min-w-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: `flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${checkingStatus ? "bg-slate-100 text-slate-600" : isConnectedAndReady ? "bg-emerald-600 text-white" : isConnectedNeedsSchema ? "bg-amber-500 text-white" : "bg-slate-900 text-white"}`,
-							children: checkingStatus ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-5 w-5 animate-spin" }) : isConnectedAndReady ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-5 w-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Database, { className: "h-5 w-5" })
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "min-w-0 space-y-0.5",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs font-bold text-slate-900",
-									children: checkingStatus ? "Memeriksa Koneksi Database Supabase..." : isConnectedAndReady ? "Database Supabase Terhubung & Siap" : isConnectedNeedsSchema ? "Terhubung — Skema Database Perlu Dipasang" : "Belum Terhubung ke Supabase"
-								}),
-								statusInfo?.supabaseUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "truncate font-mono text-[11px] font-semibold text-blue-700",
-									children: statusInfo.supabaseUrl
-								}) : null,
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] leading-relaxed text-slate-500",
-									children: statusInfo?.detail || "Hubungkan proyek Supabase Anda menggunakan langkah di bawah ini."
-								})
-							]
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center gap-2 shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => void refreshConnectionStatus(true),
-							disabled: checkingStatus,
-							className: "inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 whitespace-nowrap",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${checkingStatus ? "animate-spin" : ""}` }), "Tes Koneksi"]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: onContinueToLogin,
-							className: `inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${isConnectedAndReady ? "bg-blue-700 text-white hover:bg-blue-800 shadow-xs" : "border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isConnectedAndReady ? continueLabel : continueLabel === "Lanjut ke Aplikasi" ? "Kembali ke Aplikasi" : "Lewati ke Login" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "h-3.5 w-3.5" })]
-						})]
-					})]
-				}), isConnectedNeedsSchema && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-col gap-2 border-t border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 sm:flex-row sm:items-center sm:justify-between",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-start gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0 text-amber-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "leading-relaxed",
-							children: [
-								"Tabel dan fungsi RPC (",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-									className: "font-mono",
-									children: "supabase/schema.sql"
-								}),
-								") belum terpasang lengkap di proyek ini."
-							]
-						})]
-					}), connectSessionId && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: handleInstallSchema,
-						disabled: installingSchema,
-						className: "inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-amber-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-800 disabled:opacity-60 whitespace-nowrap shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: `h-3.5 w-3.5 ${installingSchema ? "animate-pulse" : ""}` }), installingSchema ? "Memasang Skema..." : "Pasang Skema Otomatis"]
-					})]
-				})]
-			}),
-			feedback && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				role: "alert",
-				className: `mb-4 flex w-full items-start gap-2.5 rounded-xl border p-3.5 text-xs font-medium ${feedback.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : feedback.type === "error" ? "border-red-200 bg-red-50 text-red-900" : "border-blue-200 bg-blue-50 text-blue-900"}`,
-				children: [feedback.type === "success" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "mt-0.5 h-4 w-4 shrink-0 text-emerald-700" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "leading-relaxed",
-					children: feedback.text
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					"aria-hidden": "true",
-					className: "h-1 w-full bg-gradient-to-r from-blue-700 via-blue-600 to-red-600"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "divide-y divide-slate-100 p-5 sm:p-6 space-y-5",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "space-y-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-2.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-700 font-mono text-xs font-bold text-white",
-											children: "1"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-											className: "text-sm font-bold text-slate-900",
-											children: "Pilih atau Masukkan Email Akun Supabase"
-										})]
-									}), email.trim() && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: handleCopyEmail,
-										className: "inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100",
-										children: [copiedEmail ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3 text-emerald-700" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3 w-3" }), copiedEmail ? "Tersalin" : "Salin Email"]
-									})]
-								}),
-								savedEmails.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[11px] font-semibold text-slate-500",
-										children: "Pilih cepat email tersimpan:"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex flex-wrap gap-1.5",
-										children: savedEmails.map((item) => {
-											const active = email.trim().toLowerCase() === item;
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: `inline-flex items-center rounded-lg border text-xs transition-colors ${active ? "border-blue-700 bg-blue-50 text-blue-800" : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300"}`,
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													onClick: () => handleSelectEmailChip(item),
-													className: "px-2.5 py-1.5 font-mono text-[11px] font-semibold",
-													children: item
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													onClick: (e) => handleRemoveEmailChip(item, e),
-													"aria-label": `Hapus ${item} dari daftar cepat`,
-													className: "pr-2 text-slate-400 hover:text-red-600",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
-												})]
-											}, item);
-										})
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-col gap-2.5 sm:flex-row",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "relative flex-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											id: "supabase-email",
-											type: "email",
-											value: email,
-											onChange: (e) => setEmail(e.target.value),
-											placeholder: "Isi manual email akun Supabase (contoh: nama@gmail.com)",
-											className: "min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-										href: "https://supabase.com/dashboard/account/tokens",
-										target: "_blank",
-										rel: "noopener noreferrer",
-										onClick: () => {
-											const clean = email.trim().toLowerCase();
-											if (clean && clean.includes("@")) setSavedEmails(saveRecentSupabaseEmail(clean));
-										},
-										className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "h-3.5 w-3.5" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Buka Halaman Token" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "h-3.5 w-3.5" })
-										]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: email.trim() ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-										"Akun dipilih:",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "font-mono text-slate-800",
-											children: email.trim()
-										}),
-										" · Klik “Generate new token” lalu salin kode ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-											className: "font-mono",
-											children: "sbp_..."
-										})
-									] }) : "Klik \"Buka Halaman Token\" untuk langsung menuju pembuatan Access Token (sbp_...) di Supabase." }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-										href: "https://supabase.com/dashboard/sign-in",
-										target: "_blank",
-										rel: "noopener noreferrer",
-										className: "inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline whitespace-nowrap",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ganti / Login Akun Email" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "h-3 w-3" })]
-									})]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "pt-5 space-y-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-700 font-mono text-xs font-bold text-white",
-									children: "2"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-sm font-bold text-slate-900",
-									children: "Tempel Token Supabase (Sekali Klik)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] text-slate-500",
-									children: "Token langsung terhubung secara aman ke Supabase untuk memuat daftar proyek dan mengambil Anon Key publik otomatis (berfungsi di Web & APK Android)."
-								})] })]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								onSubmit: (e) => {
-									e.preventDefault();
-									handleFetchProjects();
-								},
-								className: "space-y-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-col gap-2 sm:flex-row",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "relative flex-1",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												ref: tokenInputRef,
-												type: showToken ? "text" : "password",
-												value: accessToken,
-												onChange: (e) => setAccessToken(e.target.value),
-												placeholder: "Tempel Supabase Access Token (sbp_...)",
-												autoComplete: "off",
-												className: "min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-10 pr-11 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-sm placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => setShowToken((prev) => !prev),
-												"aria-label": showToken ? "Sembunyikan token" : "Tampilkan token",
-												className: "absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100",
-												children: showToken ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "h-4 w-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-4 w-4" })
-											})
-										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => void handleOneClickPasteToken(),
-										disabled: loadingProjects,
-										className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-800 transition-colors hover:bg-blue-100 disabled:opacity-60 whitespace-nowrap shrink-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPaste, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tempel Sekali Klik" })]
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "submit",
-									disabled: loadingProjects,
-									className: "flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60",
-									children: loadingProjects ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Menghubungkan ke Akun Supabase..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Database, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Hubungkan & Muat Proyek Supabase" })] })
-								})]
-							})]
-						}),
-						projects.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "pt-5 space-y-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-emerald-600 font-mono text-xs font-bold text-white",
-									children: "3"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
-									className: "text-sm font-bold text-slate-900",
-									children: [
-										"Pilih Proyek Database Supabase (",
-										projects.length,
-										")"
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] text-slate-500",
-									children: "Klik proyek yang ingin dipakai oleh Mahika Tech (Server Koin)."
-								})] })]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "grid grid-cols-1 gap-2.5 sm:grid-cols-2",
-								children: projects.map((proj) => {
-									const isSelected = selectedRef === proj.ref && statusInfo?.connected;
-									const isBusy = selectingRef === proj.ref;
-									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										disabled: Boolean(selectingRef),
-										onClick: () => void handleSelectProject(connectSessionId, proj, email.trim().toLowerCase()),
-										className: `flex flex-col justify-between gap-2 rounded-xl border p-3.5 text-left transition-all ${isSelected ? "border-emerald-600 bg-emerald-50/50 ring-2 ring-emerald-600/15" : "border-slate-200 bg-white hover:border-blue-600 hover:bg-blue-50/30"}`,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-start justify-between gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "min-w-0",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "truncate text-sm font-bold text-slate-900",
-													children: proj.name
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-													className: "truncate font-mono text-[11px] text-slate-500",
-													children: [proj.ref, ".supabase.co"]
-												})]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: `shrink-0 text-[10px] font-bold uppercase ${proj.status.includes("ACTIVE") ? "text-emerald-700" : "text-amber-700"}`,
-												children: proj.status
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center justify-between border-t border-slate-100 pt-2 text-[11px]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "font-mono text-slate-500",
-												children: ["Region: ", proj.region]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "font-semibold text-blue-700",
-												children: isBusy ? "Menghubungkan..." : isSelected ? "Terhubung" : "Pilih Proyek →"
-											})]
-										})]
-									}, proj.ref);
-								})
-							})]
-						}),
-						isConnectedAndReady && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-							className: "pt-5",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:flex-row sm:items-center sm:justify-between",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-start gap-2.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "mt-0.5 h-5 w-5 shrink-0 text-emerald-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-xs",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "font-bold text-emerald-950",
-											children: "Koneksi Database Supabase Siap Dipakai"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-emerald-800",
-											children: "Semua tabel, RLS, realtime, dan fungsi login admin terverifikasi aktif."
-										})]
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2 shrink-0",
-									children: [
-										connectSessionId && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: handleInstallSchema,
-											disabled: installingSchema,
-											className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60 whitespace-nowrap",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: `h-3.5 w-3.5 ${installingSchema ? "animate-pulse" : ""}` }), installingSchema ? "Memperbarui Skema..." : "Perbarui Skema"]
-										}),
-										statusInfo?.source === "runtime" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => void handleDisconnect(),
-											className: "min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50",
-											children: "Putus"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: onContinueToLogin,
-											className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: continueLabel }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "h-4 w-4" })]
-										})
-									]
-								})]
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "pt-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => setShowManualSection((prev) => !prev),
-								className: "flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "flex items-center gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wrench, { className: "h-3.5 w-3.5 text-slate-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Atau Sambungkan Manual (Project URL + Anon Key / Server APK)" })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "h-3.5 w-3.5 text-slate-400" })]
-							}), showManualSection && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								onSubmit: handleManualConnectSubmit,
-								className: "mt-3 space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "mb-1 block font-semibold text-slate-700",
-										children: "Supabase Project URL"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "url",
-											value: manualUrl,
-											onChange: (e) => setManualUrl(e.target.value),
-											placeholder: "https://xxxxxxxxxxxx.supabase.co",
-											className: "min-h-[40px] flex-1 rounded-xl border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 focus:border-blue-700 focus:outline-none"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => void handlePasteToField(setManualUrl, "Project URL"),
-											className: "inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPaste, { className: "h-3.5 w-3.5" }), "Tempel"]
-										})]
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "mb-1 block font-semibold text-slate-700",
-										children: "Supabase Anon Key (Publik)"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "text",
-											value: manualAnonKey,
-											onChange: (e) => setManualAnonKey(e.target.value),
-											placeholder: "eyJhbGciOiJIUzI1NiIs...",
-											className: "min-h-[40px] flex-1 rounded-xl border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 focus:border-blue-700 focus:outline-none"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => void handlePasteToField(setManualAnonKey, "Anon Key"),
-											className: "inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPaste, { className: "h-3.5 w-3.5" }), "Tempel"]
-										})]
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										className: "mb-1 flex items-center gap-1.5 font-semibold text-slate-700",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Server, { className: "h-3.5 w-3.5 text-slate-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Alamat Server Backend HTTPS (Opsional untuk Android APK)" })]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "relative flex-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												type: "url",
-												value: serverUrlInput,
-												onChange: (e) => setServerUrlInput(e.target.value),
-												placeholder: "https://server-anda.run.app",
-												className: "min-h-[40px] w-full rounded-xl border border-slate-300 bg-white pl-8 pr-3 font-mono text-xs text-slate-900 focus:border-blue-700 focus:outline-none"
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => void handlePasteToField(setServerUrlInput, "Alamat Server"),
-											className: "inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPaste, { className: "h-3.5 w-3.5" }), "Tempel"]
-										})]
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center justify-between gap-2 pt-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "submit",
-											disabled: verifyingManual,
-											className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${verifyingManual ? "animate-spin" : ""}` }), verifyingManual ? "Menghubungkan..." : "Simpan & Tes Koneksi Database"]
-										}), statusInfo?.source === "runtime" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => void handleDisconnect(),
-											className: "text-xs font-semibold text-red-700 hover:underline",
-											children: "Reset Koneksi Manual"
-										})]
-									})
-								]
-							})]
-						})
-					]
-				})]
-			})
-		]
-	});
-};
 // src/App.tsx
-var ClientDashboardView = (0, import_react.lazy)(() => __vitePreload(() => import("./721NXxGb.js").then((m) => ({ default: m.ClientDashboardView })), __vite__mapDeps([0,1,2,3,4])));
-var PusatCoinView = (0, import_react.lazy)(() => __vitePreload(() => import("./pql6cwON.js").then((m) => ({ default: m.PusatCoinView })), __vite__mapDeps([5,1,4,2,3])));
-var DocumentationView = (0, import_react.lazy)(() => __vitePreload(() => import("./BJZr6kOU.js").then((m) => ({ default: m.DocumentationView })), __vite__mapDeps([6,1,2])));
+var ClientDashboardView = (0, import_react.lazy)(() => __vitePreload(() => import("./B6cHaVqD.js").then((m) => ({ default: m.ClientDashboardView })), __vite__mapDeps([3,4,5,6,1,7,8,9])));
+var PusatCoinView = (0, import_react.lazy)(() => __vitePreload(() => import("./BKcIr9xN.js").then((m) => ({ default: m.PusatCoinView })), __vite__mapDeps([10,4,5,6,1,7,9,8])));
+var DocumentationView = (0, import_react.lazy)(() => __vitePreload(() => import("./B3VmpTL1.js").then((m) => ({ default: m.DocumentationView })), __vite__mapDeps([11,4,5,6,1,7])));
 var ADMIN_SESSION_STORAGE_KEY = "cs_admin_session_v1";
 var ACTIVE_ROUTE_STORAGE_KEY = "cs_active_route_v1";
 var ACTIVE_ADMIN_TAB_STORAGE_KEY = "cs_active_admin_tab_v1";
@@ -12010,31 +9899,22 @@ function App() {
 	const [route, setRoute] = (0, import_react.useState)(readSavedRoute);
 	const [adminTab, setAdminTab] = (0, import_react.useState)(readSavedAdminTab);
 	const [adminSession, setAdminSession] = (0, import_react.useState)(readSavedAdminSession);
-	const [unauthView, setUnauthView] = (0, import_react.useState)("connect");
-	const [forceSupabaseConnect, setForceSupabaseConnect] = (0, import_react.useState)(false);
 	const [dbDisconnectNotice, setDbDisconnectNotice] = (0, import_react.useState)(null);
 	const [pendingOrderCount, setPendingOrderCount] = (0, import_react.useState)(0);
 	const [activeWa, setActiveWa] = (0, import_react.useState)("");
+	const [activeEmail, setActiveEmail] = (0, import_react.useState)("");
 	const [highlightedPkgId, setHighlightedPkgId] = (0, import_react.useState)(null);
 	const [promoClickSeq, setPromoClickSeq] = (0, import_react.useState)(0);
 	const [desktopSidebarOpen, setDesktopSidebarOpen] = (0, import_react.useState)(true);
 	const [mobileDrawerOpen, setMobileDrawerOpen] = (0, import_react.useState)(false);
 	const [isOnline, setIsOnline] = (0, import_react.useState)(typeof navigator !== "undefined" ? navigator.onLine : true);
-	const showingConnectScreen = forceSupabaseConnect || !adminSession && unauthView === "connect";
-	const showingConnectScreenRef = (0, import_react.useRef)(showingConnectScreen);
 	const checkingConnRef = (0, import_react.useRef)(false);
-	(0, import_react.useEffect)(() => {
-		showingConnectScreenRef.current = showingConnectScreen;
-	}, [showingConnectScreen]);
-	const checkDatabaseConnection = (0, import_react.useCallback)(async (allowNoticeUpdateWhileOnConnect = false) => {
+	const checkDatabaseConnection = (0, import_react.useCallback)(async () => {
 		if (typeof navigator !== "undefined" && !navigator.onLine) {
 			setIsOnline(false);
-			setDbDisconnectNotice("Koneksi internet perangkat terputus. Sambungkan jaringan lalu uji ulang koneksi Supabase.");
-			setForceSupabaseConnect(true);
-			setMobileDrawerOpen(false);
+			setDbDisconnectNotice("Koneksi internet perangkat terputus. Sambungkan jaringan lalu coba kembali.");
 			return;
 		}
-		if (showingConnectScreenRef.current && !allowNoticeUpdateWhileOnConnect) return;
 		if (checkingConnRef.current) return;
 		checkingConnRef.current = true;
 		try {
@@ -12043,11 +9923,8 @@ function App() {
 				await new Promise((r) => window.setTimeout(r, 1200));
 				ping = await pingServerKeepalive();
 			}
-			if (!ping.ok) {
-				setDbDisconnectNotice(ping.detail || "Koneksi ke database Supabase terputus. Silakan hubungkan kembali.");
-				setForceSupabaseConnect(true);
-				setMobileDrawerOpen(false);
-			} else {
+			if (!ping.ok) setDbDisconnectNotice(ping.detail || "Koneksi ke database Supabase terputus.");
+			else {
 				setDbDisconnectNotice(null);
 				ensureDailyKeepalivePing(false);
 			}
@@ -12059,35 +9936,36 @@ function App() {
 		let disposed = false;
 		completePendingCacheSweep();
 		clearLegacyClientWaStorage();
+		let swControllerChanged = false;
+		const handleSwControllerChange = () => {
+			if (swControllerChanged) return;
+			swControllerChanged = true;
+			window.location.reload();
+		};
 		try {
-			if (isCapacitorNative() && "serviceWorker" in navigator) {
-				navigator.serviceWorker.getRegistrations().then((regs) => {
-					regs.forEach((reg) => reg.unregister().catch(() => {}));
-				}).catch(() => {});
-				if ("caches" in window) caches.keys().then((names) => {
-					names.forEach((name) => caches.delete(name).catch(() => {}));
-				}).catch(() => {});
+			if ("serviceWorker" in navigator) {
+				if (isCapacitorNative()) {
+					navigator.serviceWorker.getRegistrations().then((regs) => {
+						regs.forEach((reg) => reg.unregister().catch(() => {}));
+					}).catch(() => {});
+					if ("caches" in window) caches.keys().then((names) => {
+						names.forEach((name) => caches.delete(name).catch(() => {}));
+					}).catch(() => {});
+				} else {
+					navigator.serviceWorker.addEventListener("controllerchange", handleSwControllerChange);
+					navigator.serviceWorker.register("/sw.js", {
+						scope: "/",
+						updateViaCache: "none"
+					}).then((reg) => reg.update().catch(() => {})).catch(() => {});
+				}
 			}
 		} catch {}
-		hydrateSupabaseConfigFromServer(false).then(async () => {
-			if (disposed) return;
-			const status = await getSupabaseSetupStatus(true);
-			if (disposed) return;
-			if (!status.connected || !status.reachable || !status.schemaReady) {
-				if (Boolean(status.supabaseUrl || readSavedAdminSession())) setDbDisconnectNotice(status.detail || "Koneksi ke database Supabase belum siap atau terputus.");
-				else setDbDisconnectNotice(null);
-				setForceSupabaseConnect(true);
-				setMobileDrawerOpen(false);
-			} else {
-				setDbDisconnectNotice(null);
-				ensureDailyKeepalivePing(false);
-			}
+		hydrateSupabaseConfigFromServer(false).then(() => {
+			if (!disposed) checkDatabaseConnection();
 		});
 		const unsubDbDisconnect = subscribeDatabaseDisconnected((reason) => {
 			if (disposed) return;
 			setDbDisconnectNotice(reason);
-			setForceSupabaseConnect(true);
-			setMobileDrawerOpen(false);
 		});
 		const unsubSupabaseCfg = subscribeSupabaseConfigChange(() => {
 			if (disposed) return;
@@ -12096,13 +9974,11 @@ function App() {
 		});
 		const goOnline = () => {
 			setIsOnline(true);
-			checkDatabaseConnection(true);
+			checkDatabaseConnection();
 		};
 		const goOffline = () => {
 			setIsOnline(false);
-			setDbDisconnectNotice("Koneksi internet terputus. Halaman Hubungkan dengan Supabase otomatis dibuka.");
-			setForceSupabaseConnect(true);
-			setMobileDrawerOpen(false);
+			setDbDisconnectNotice("Koneksi internet terputus.");
 		};
 		const handleWindowFocus = () => {
 			checkDatabaseConnection();
@@ -12147,11 +10023,17 @@ function App() {
 			window.removeEventListener("beforeunload", handleCloseCacheClear);
 			window.removeEventListener("unload", handleCloseCacheClear);
 			window.clearInterval(intervalId);
+			try {
+				if ("serviceWorker" in navigator) navigator.serviceWorker.removeEventListener("controllerchange", handleSwControllerChange);
+			} catch {}
 			if (capAppHandle) capAppHandle.remove().catch(() => {});
 		};
 	}, [checkDatabaseConnection]);
 	const handleChangeActiveWa = (normalizedWa) => {
 		setActiveWa(normalizedWa);
+	};
+	const handleChangeActiveEmail = (normalizedEmail) => {
+		setActiveEmail(normalizedEmail);
 	};
 	const handleToggleSidebar = () => {
 		if (typeof window !== "undefined" && window.innerWidth < 1024) setMobileDrawerOpen((prev) => !prev);
@@ -12177,15 +10059,12 @@ function App() {
 		});
 		setAdminSession(null);
 		setPendingOrderCount(0);
-		setForceSupabaseConnect(false);
 		setDbDisconnectNotice(null);
 		setRoute("admin");
 		setAdminTab("dashboard");
-		setUnauthView("login");
 		setMobileDrawerOpen(false);
 	};
 	const currentBreadcrumb = (() => {
-		if (showingConnectScreen) return "Hubungkan dengan Supabase";
 		if (!adminSession) return "Login Admin Server";
 		if (route === "admin") return `Admin / ${ADMIN_TAB_LABELS[adminTab]}`;
 		if (route === "client") return "Area Client / Dashboard Client";
@@ -12346,7 +10225,7 @@ function App() {
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center gap-3 min-w-0",
 						children: [
-							adminSession && !forceSupabaseConnect && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							adminSession && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: handleToggleSidebar,
 								"aria-label": "Sembunyikan atau tampilkan sidebar",
@@ -12358,9 +10237,7 @@ function App() {
 								href: "#dashboard",
 								onClick: (e) => {
 									e.preventDefault();
-									if (showingConnectScreen) return;
-									if (!adminSession) setUnauthView("connect");
-									else navigateTo("admin", "dashboard");
+									if (adminSession) navigateTo("admin", "dashboard");
 								},
 								className: "flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-blue-700 whitespace-nowrap shrink-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -12384,7 +10261,7 @@ function App() {
 									})]
 								})]
 							}),
-							(adminSession || showingConnectScreen) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							adminSession && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "hidden items-center gap-3 md:flex",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									"aria-hidden": "true",
@@ -12397,21 +10274,7 @@ function App() {
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center gap-2 shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {}), forceSupabaseConnect ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => {
-								setForceSupabaseConnect(false);
-								setDbDisconnectNotice(null);
-								if (!adminSession) setUnauthView("login");
-							},
-							className: "inline-flex min-h-[38px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-700 whitespace-nowrap shrink-0",
-							children: adminSession ? "Kembali ke Aplikasi →" : "Login Admin →"
-						}) : !adminSession ? unauthView === "connect" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => setUnauthView("login"),
-							className: "inline-flex min-h-[38px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-700 whitespace-nowrap shrink-0",
-							children: "Login Admin →"
-						}) : null : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {}), adminSession && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => route === "pusat-coin" ? navigateTo("admin", "dashboard") : navigateTo("pusat-coin"),
 							className: "inline-flex min-h-[38px] items-center justify-center rounded-xl bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-800 whitespace-nowrap shrink-0",
@@ -12425,7 +10288,7 @@ function App() {
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-4 w-4" })
 						})] })]
 					})]
-				}), adminSession && !forceSupabaseConnect && (route === "client" || route === "pusat-coin") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClientPromoBanner, { onSelectPromoPackage: (pkg) => {
+				}), adminSession && (route === "client" || route === "pusat-coin") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClientPromoBanner, { onSelectPromoPackage: (pkg) => {
 					setHighlightedPkgId(pkg.id);
 					setPromoClickSeq((n) => n + 1);
 					navigateTo("pusat-coin");
@@ -12436,13 +10299,18 @@ function App() {
 				className: "border-b border-red-200 bg-red-600 px-4 py-2.5 text-center text-xs font-semibold text-white",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 					className: "inline-flex items-center gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "h-4 w-4" }), "Koneksi internet terputus. Aplikasi tetap aman; sambungkan jaringan lalu tekan Tes Koneksi."]
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "h-4 w-4" }), "Koneksi internet terputus. Aplikasi tetap aman; sambungkan jaringan lalu muat ulang."]
 				})
+			}),
+			isOnline && adminSession && dbDisconnectNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				role: "alert",
+				className: "border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-950",
+				children: dbDisconnectNotice
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex flex-1",
 				children: [
-					adminSession && !forceSupabaseConnect && desktopSidebarOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("aside", {
+					adminSession && desktopSidebarOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("aside", {
 						"aria-label": "Sidebar Navigasi",
 						className: "hidden lg:block w-64 shrink-0 border-r border-slate-200 bg-white",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -12450,7 +10318,7 @@ function App() {
 							children: sidebarContent
 						})
 					}),
-					adminSession && !forceSupabaseConnect && mobileDrawerOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					adminSession && mobileDrawerOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "fixed inset-0 z-50 flex lg:hidden",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "fixed inset-0 bg-slate-900/40 backdrop-blur-xs",
@@ -12514,29 +10382,17 @@ function App() {
 											1
 										]
 									},
-									children: showingConnectScreen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SupabaseConnectView, {
-										disconnectNotice: dbDisconnectNotice,
-										continueLabel: adminSession ? "Lanjut ke Aplikasi" : "Lanjut ke Login Admin",
-										onContinueToLogin: () => {
-											setForceSupabaseConnect(false);
-											setDbDisconnectNotice(null);
-											if (!adminSession) setUnauthView("login");
-										}
-									}) : !adminSession ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminLoginView, {
-										onOpenSupabaseConnect: () => setUnauthView("connect"),
-										onLoginSuccess: (s) => {
-											if (!s || typeof s.token !== "string" || s.token.length < 16) return;
-											try {
-												localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify(s));
-												recordAdminSessionTarget();
-											} catch {}
-											setForceSupabaseConnect(false);
-											setDbDisconnectNotice(null);
-											setAdminSession(s);
-											setRoute("admin");
-											setAdminTab("dashboard");
-										}
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Suspense, {
+									children: !adminSession ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminLoginView, { onLoginSuccess: (s) => {
+										if (!s || typeof s.token !== "string" || s.token.length < 16) return;
+										try {
+											localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify(s));
+											recordAdminSessionTarget();
+										} catch {}
+										setDbDisconnectNotice(null);
+										setAdminSession(s);
+										setRoute("admin");
+										setAdminTab("dashboard");
+									} }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Suspense, {
 										fallback: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "flex min-h-[240px] items-center justify-center rounded-2xl border border-slate-200 bg-white p-8 text-xs font-medium text-slate-500",
 											children: "Memuat modul aplikasi..."
@@ -12556,12 +10412,16 @@ function App() {
 											}),
 											route === "client" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClientDashboardView, {
 												activeWa,
+												activeEmail,
 												onChangeActiveWa: handleChangeActiveWa,
+												onChangeActiveEmail: handleChangeActiveEmail,
 												onGoToPusatCoin: () => navigateTo("pusat-coin")
 											}),
 											route === "pusat-coin" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PusatCoinView, {
 												activeWa,
+												activeEmail,
 												onChangeActiveWa: handleChangeActiveWa,
+												onChangeActiveEmail: handleChangeActiveEmail,
 												onBackToDashboard: () => navigateTo("client"),
 												highlightedPkgId,
 												promoClickSeq
@@ -12569,7 +10429,7 @@ function App() {
 											route === "docs" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DocumentationView, {})
 										]
 									})
-								}, showingConnectScreen ? "supabase-connect" : !adminSession ? `unauth-${unauthView}` : route === "admin" ? `admin-${adminTab}` : route)
+								}, !adminSession ? "admin-login" : route === "admin" ? `admin-${adminTab}` : route)
 							})
 						})
 					})
@@ -12580,4 +10440,4 @@ function App() {
 }
 // src/main.tsx
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));
-export { Infinity$1 as A, createLucideIcon as B, Smartphone as C, MessageCircle as D, QrCode as E, Coins as F, CircleCheck as I, Check as L, Download as M, Database as N, Lock as O, Copy as P, BookOpen as R, Sparkles as S, RefreshCw as T, schema_default as _, formatWhatsAppDisplay as a, X as b, consumeClientCoins as c, getClientLogs as d, getClientStatus as f, subscribeSupabaseConfigChange as g, isSupabaseReady as h, formatJakartaDateTime as i, ExternalLink as j, Layers as k, createClientOrder as l, subscribeClientCloudSync as m, buildWhatsAppLink as n, normalizeWhatsApp as o, readClientCloudSnapshot as p, formatIDR as r, openExternalWhatsApp as s, computePackagePricing as t, fetchActivePackages as u, AnimatePresence as v, ShoppingBag as w, TriangleAlert as x, WebPlugin as y, ArrowRight as z };
+export { CircleCheck as A, QrCode as C, ExternalLink as D, Infinity$1 as E, BookOpen as M, ArrowRight as N, Copy as O, RefreshCw as S, Lock as T, X as _, formatWhatsAppDisplay as a, Smartphone as b, consumeClientCoins as c, getClientLogs as d, getClientStatus as f, AnimatePresence as g, subscribeClientCloudSync as h, formatJakartaDateTime as i, Check as j, Coins as k, createClientOrder as l, readClientCloudSnapshot as m, buildWhatsAppLink as n, normalizeWhatsApp as o, normalizeClientEmail as p, formatIDR as r, openExternalWhatsApp as s, computePackagePricing as t, fetchActivePackages as u, TriangleAlert as v, MessageCircle as w, ShoppingBag as x, Sparkles as y };

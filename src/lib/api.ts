@@ -1663,62 +1663,21 @@ export async function fetchActivePackages(forceRefresh = false): Promise<CoinPac
   return list;
 }
 
-const CLIENT_DEVICE_ID_STORAGE_KEY = 'cs_client_device_id_v1';
-
-export function getOrCreateClientDeviceId(): string {
-  if (typeof window === 'undefined') return 'DEV-SERVER-SSR';
-  const candidates: Array<string | null> = [];
-  try {
-    candidates.push(localStorage.getItem(CLIENT_DEVICE_ID_STORAGE_KEY));
-  } catch {
-    // Abaikan
+export function normalizeClientEmail(raw: string): string | null {
+  const clean = (raw || '').trim().toLowerCase();
+  if (!clean) return '';
+  if (clean.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+    return null;
   }
-  try {
-    if (typeof document !== 'undefined') {
-      const m = document.cookie
-        .split('; ')
-        .find((r) => r.startsWith(`${CLIENT_DEVICE_ID_STORAGE_KEY}=`));
-      if (m) candidates.push(decodeURIComponent(m.split('=').slice(1).join('=')));
-    }
-  } catch {
-    // Abaikan
-  }
-  for (const c of candidates) {
-    const clean = (c || '').trim().slice(0, 120);
-    if (clean) {
-      try {
-        localStorage.setItem(CLIENT_DEVICE_ID_STORAGE_KEY, clean);
-      } catch {
-        // Abaikan
-      }
-      return clean;
-    }
-  }
-
-  const generated =
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? `DEV-${crypto.randomUUID()}`
-      : `DEV-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}${Math.random().toString(36).slice(2, 8)}`;
-
-  try {
-    localStorage.setItem(CLIENT_DEVICE_ID_STORAGE_KEY, generated);
-  } catch {
-    // Abaikan
-  }
-  try {
-    if (typeof document !== 'undefined') {
-      document.cookie = `${CLIENT_DEVICE_ID_STORAGE_KEY}=${encodeURIComponent(generated)}; path=/; max-age=315360000; SameSite=Lax`;
-    }
-  } catch {
-    // Abaikan
-  }
-  return generated;
+  return clean;
 }
 
 export async function getClientStatus(
   noWa: string,
+  clientEmail = '',
   overrideSignature?: string
 ): Promise<ClientStatusResponse> {
+  const cleanEmail = (clientEmail || '').trim().toLowerCase();
   const baseParams = {
     p_no_wa: noWa,
     p_app_signature: overrideSignature ?? APP_SIGNATURE,
@@ -1727,7 +1686,7 @@ export async function getClientStatus(
   try {
     raw = await callRpc<Partial<ClientStatusResponse> | null>('rpc_client_get_status', {
       ...baseParams,
-      p_device_id: getOrCreateClientDeviceId(),
+      p_email: cleanEmail,
     });
   } catch (err) {
     if (!isMissingRpcError(err)) throw err;
@@ -1774,8 +1733,10 @@ export async function consumeClientCoins(
   noWa: string,
   actionType: ActionType,
   refCode = '',
+  clientEmail = '',
   overrideSignature?: string
 ): Promise<Record<string, unknown>> {
+  const cleanEmail = (clientEmail || '').trim().toLowerCase();
   const baseParams = {
     p_no_wa: noWa,
     p_action_type: actionType,
@@ -1785,7 +1746,7 @@ export async function consumeClientCoins(
   try {
     return await callRpc('rpc_client_consume_coins', {
       ...baseParams,
-      p_device_id: getOrCreateClientDeviceId(),
+      p_email: cleanEmail,
     });
   } catch (err) {
     if (!isMissingRpcError(err)) throw err;
@@ -1796,8 +1757,10 @@ export async function consumeClientCoins(
 export async function createClientOrder(
   noWa: string,
   packageId: string,
+  clientEmail = '',
   overrideSignature?: string
 ): Promise<{ order: CoinOrder; payment_info: ClientStatusResponse['payment_info'] }> {
+  const cleanEmail = (clientEmail || '').trim().toLowerCase();
   const baseParams = {
     p_no_wa: noWa,
     p_package_id: packageId,
@@ -1809,7 +1772,7 @@ export async function createClientOrder(
       'rpc_client_create_order',
       {
         ...baseParams,
-        p_device_id: getOrCreateClientDeviceId(),
+        p_email: cleanEmail,
       }
     );
   } catch (err) {
@@ -1835,8 +1798,10 @@ export async function getClientLogs(
   noWa: string,
   limit = 20,
   offset = 0,
+  clientEmail = '',
   overrideSignature?: string
 ): Promise<CoinLog[]> {
+  const cleanEmail = (clientEmail || '').trim().toLowerCase();
   const baseParams = {
     p_no_wa: noWa,
     p_limit: limit,
@@ -1847,7 +1812,7 @@ export async function getClientLogs(
   try {
     rows = await callRpc<CoinLog[] | null>('rpc_client_get_logs', {
       ...baseParams,
-      p_device_id: getOrCreateClientDeviceId(),
+      p_email: cleanEmail,
     });
   } catch (err) {
     if (!isMissingRpcError(err)) throw err;
@@ -2471,18 +2436,18 @@ export async function adminToggleClientBlock(
   return res;
 }
 
-export async function adminResetClientDevice(
+export async function adminResetClientEmail(
   token: string,
   noWa: string
 ): Promise<{ success: boolean; no_wa: string }> {
   invalidateDashboardCache();
   try {
     const res = await callRpc<{ success: boolean; no_wa: string }>(
-      'rpc_admin_reset_client_device',
+      'rpc_admin_reset_client_email',
       { p_no_wa: noWa },
       token
     );
-    broadcastClientCloudSync('client-device-reset', {
+    broadcastClientCloudSync('client-email-reset', {
       event: 'BALANCE_UPDATED',
       no_wa: res.no_wa || noWa,
     });
@@ -2490,7 +2455,7 @@ export async function adminResetClientDevice(
   } catch (err) {
     if (isMissingRpcError(err)) {
       throw new Error(
-        'SCHEMA_NOT_READY: Fungsi Reset Perangkat belum terpasang di Supabase. Jalankan ulang supabase/schema.sql di SQL Editor Supabase.'
+        'SCHEMA_NOT_READY: Fungsi Reset Email belum terpasang di Supabase. Jalankan ulang supabase/schema.sql di SQL Editor Supabase.'
       );
     }
     throw err;
@@ -2531,18 +2496,31 @@ export async function adminUpsertCustomer(
   token: string,
   noWa: string,
   customerName: string,
-  customerNotes: string
+  customerNotes: string,
+  clientEmail?: string
 ): Promise<{ success: boolean; no_wa: string }> {
   invalidateDashboardCache();
-  return callRpc(
-    'rpc_admin_upsert_customer',
-    {
-      p_no_wa: noWa,
-      p_customer_name: customerName,
-      p_customer_notes: customerNotes,
-    },
-    token
-  );
+  const baseParams = {
+    p_no_wa: noWa,
+    p_customer_name: customerName,
+    p_customer_notes: customerNotes,
+  };
+  if (clientEmail === undefined) {
+    return callRpc('rpc_admin_upsert_customer', baseParams, token);
+  }
+  try {
+    return await callRpc(
+      'rpc_admin_upsert_customer',
+      {
+        ...baseParams,
+        p_client_email: clientEmail.trim().toLowerCase(),
+      },
+      token
+    );
+  } catch (err) {
+    if (!isMissingRpcError(err)) throw err;
+    return callRpc('rpc_admin_upsert_customer', baseParams, token);
+  }
 }
 
 export async function adminDeleteCustomer(

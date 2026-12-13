@@ -41,13 +41,18 @@ import {
 } from '../lib/api';
 import {
   dispatchApkAndBrowserOrderNotification,
+  getNativeAndroidPopupCapabilities,
   getNotificationPermissionState,
   getNotificationPermissionStateAsync,
   initAndroidNotificationChannel,
+  openAndroidFullScreenIntentSettings,
+  openAndroidOverlaySettings,
   playOrderAlertSound,
   requestOrderNotificationPermission,
   subscribeAndroidNotificationTap,
+  subscribeOpenOrderPopupRequest,
   vibrateOrderAlert,
+  type NativeAndroidPopupCapabilities,
   type NotificationPermissionState,
 } from '../lib/notifications';
 import { isCapacitorNative, isSupabaseReady } from '../lib/supabaseClient';
@@ -133,6 +138,9 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
   const [notifPerm, setNotifPerm] = useState<NotificationPermissionState>(
     getNotificationPermissionState
   );
+  const [nativePopupCaps, setNativePopupCaps] = useState<NativeAndroidPopupCapabilities | null>(
+    getNativeAndroidPopupCapabilities
+  );
   const [keepaliveStatus, setKeepaliveStatus] = useState<ServerKeepaliveStatus | null>(
     getLastKeepalivePingInfo
   );
@@ -148,6 +156,8 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
   const pollTimerRef = useRef<number | null>(null);
   const knownPendingIdsRef = useRef<Set<string> | null>(null);
   const soundEnabledRef = useRef(soundEnabled);
+  const ordersRef = useRef<CoinOrder[]>(orders);
+  ordersRef.current = orders;
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
@@ -348,37 +358,67 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
 
   useEffect(() => {
     let active = true;
-    void (async () => {
+    const syncNotificationState = async () => {
       await initAndroidNotificationChannel();
       const currentPerm = await getNotificationPermissionStateAsync();
       if (!active) return;
       setNotifPerm(currentPerm);
+      setNativePopupCaps(getNativeAndroidPopupCapabilities());
       if (isCapacitorNative() && currentPerm === 'default') {
         const requested = await requestOrderNotificationPermission();
-        if (active) setNotifPerm(requested);
+        if (active) {
+          setNotifPerm(requested);
+          setNativePopupCaps(getNativeAndroidPopupCapabilities());
+        }
       }
       const dailyPing = await ensureDailyKeepalivePing(false);
       if (active && dailyPing) setKeepaliveStatus(dailyPing);
-    })();
+    };
 
-    const unsubTap = subscribeAndroidNotificationTap(() => {
+    void syncNotificationState();
+
+    const openOrderPopupFromSignal = (targetOrderId?: string) => {
       setActiveTab('orders');
       onTabChange?.('orders');
       setStatusFilter('PENDING');
+      if (targetOrderId) {
+        const matched = ordersRef.current.find((o) => o.id === targetOrderId);
+        if (matched) {
+          setPopupOrder(matched);
+          return;
+        }
+      }
+      void adminGetOrders(session.token, 'PENDING', 5, 0)
+        .then((pendRes) => {
+          const pendList = Array.isArray(pendRes?.orders) ? pendRes.orders : [];
+          if (pendList.length === 0) return;
+          const match = (targetOrderId && pendList.find((o) => o.id === targetOrderId)) || pendList[0];
+          if (match) setPopupOrder(match);
+        })
+        .catch(() => {});
+    };
+
+    const unsubTap = subscribeAndroidNotificationTap((orderId) => {
+      openOrderPopupFromSignal(orderId);
+    });
+    const unsubOpenPopup = subscribeOpenOrderPopupRequest((detail) => {
+      openOrderPopupFromSignal(detail?.orderId);
     });
 
     return () => {
       active = false;
       unsubTap();
+      unsubOpenPopup();
     };
-  }, [onTabChange]);
+  }, [onTabChange, session.token]);
 
   useEffect(() => {
     let pollingInFlight = false;
 
     const pollPendingOnly = async (fromRealtimeOrResume = false) => {
       if (pollingInFlight) return;
-      if (!fromRealtimeOrResume && document.visibilityState !== 'visible') return;
+      const nativeMode = isCapacitorNative();
+      if (!fromRealtimeOrResume && !nativeMode && document.visibilityState !== 'visible') return;
       if (typeof navigator !== 'undefined' && !navigator.onLine) return;
 
       pollingInFlight = true;
@@ -421,11 +461,11 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
       }
     };
 
-    const startPolling = () => {
+    const startPolling = (intervalMs = 15000) => {
       if (pollTimerRef.current !== null) window.clearInterval(pollTimerRef.current);
       pollTimerRef.current = window.setInterval(() => {
         void pollPendingOnly(false);
-      }, 15000);
+      }, intervalMs);
     };
 
     const stopPolling = () => {
@@ -437,17 +477,22 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
 
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        startPolling();
+        setNativePopupCaps(getNativeAndroidPopupCapabilities());
+        startPolling(15000);
         void pollPendingOnly(true);
         void ensureDailyKeepalivePing(false).then((res) => {
           if (res) setKeepaliveStatus(res);
         });
+      } else if (isCapacitorNative()) {
+        // Di APK Android, pertahankan pemeriksaan latar belakang agar notifikasi order tetap memaksa muncul
+        startPolling(20000);
       } else {
         stopPolling();
       }
     };
 
     const onWindowFocus = () => {
+      setNativePopupCaps(getNativeAndroidPopupCapabilities());
       void pollPendingOnly(true);
     };
 
@@ -462,11 +507,14 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
     if (isCapacitorNative()) {
       void CapacitorApp.addListener('appStateChange', ({ isActive }) => {
         if (isActive) {
-          startPolling();
+          setNativePopupCaps(getNativeAndroidPopupCapabilities());
+          startPolling(15000);
           void pollPendingOnly(true);
           void ensureDailyKeepalivePing(false).then((res) => {
             if (res) setKeepaliveStatus(res);
           });
+        } else {
+          startPolling(20000);
         }
       })
         .then((listener) => {
@@ -479,7 +527,7 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
         .catch(() => {});
     }
 
-    startPolling();
+    startPolling(15000);
     void pollPendingOnly(true);
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('focus', onWindowFocus);
@@ -499,13 +547,14 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
   const handleEnableApkNotifications = async () => {
     const nextPerm = await requestOrderNotificationPermission();
     setNotifPerm(nextPerm);
+    setNativePopupCaps(getNativeAndroidPopupCapabilities());
     if (soundEnabled) playOrderAlertSound();
     vibrateOrderAlert();
 
     if (nextPerm === 'granted') {
       setFeedback({
         type: 'success',
-        text: 'Notifikasi APK/Browser aktif. Setiap order coin masuk akan memunculkan notifikasi dan pop-up otomatis.',
+        text: 'Notifikasi pop-up APK/Browser aktif. Setiap order coin masuk akan memaksa muncul di layar HP.',
       });
     } else if (nextPerm === 'denied') {
       setFeedback({
@@ -542,7 +591,46 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
     }
   };
 
+  const handleTestOrderPopup = async () => {
+    if (notifPerm === 'default') {
+      const nextPerm = await requestOrderNotificationPermission();
+      setNotifPerm(nextPerm);
+    }
+    setNativePopupCaps(getNativeAndroidPopupCapabilities());
+
+    const realPending = orders.find((o) => o.status === 'PENDING');
+    const targetOrder: CoinOrder = realPending || {
+      id: '__TEST_POPUP__',
+      order_code: 'ORD-TEST-POPUP',
+      no_wa: '081234567890',
+      package_id: 'pkg-test',
+      package_name: 'Simulasi Paket 500 Coin',
+      package_type: 'COIN',
+      coin_amount: 500,
+      duration_months: 0,
+      amount_idr: 50000,
+      status: 'PENDING',
+      notes: 'Simulasi tes pop-up notifikasi order',
+      expires_at: new Date(Date.now() + 86400000).toISOString(),
+      created_at: new Date().toISOString(),
+    };
+
+    if (soundEnabled) playOrderAlertSound();
+    vibrateOrderAlert();
+    dispatchApkAndBrowserOrderNotification(targetOrder, Math.max(pendingCount, 1));
+    setPopupOrder(targetOrder);
+    setFeedback({
+      type: 'success',
+      text: 'Tes notifikasi pop-up order dikirim (pop-up layar, suara, getar, dan notifikasi sistem HP).',
+    });
+  };
+
   const handleApproveOrder = async (orderId: string) => {
+    if (orderId === '__TEST_POPUP__') {
+      setPopupOrder(null);
+      setFeedback({ type: 'success', text: 'Simulasi tes pop-up notifikasi order selesai.' });
+      return;
+    }
     if (processingOrderId) return;
     setProcessingOrderId(orderId);
     setFeedback(null);
@@ -1693,8 +1781,17 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
                       : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  <Bell className="h-4 w-4" />
+                  <BellRing className="h-4 w-4" />
                   {notifPerm === 'granted' ? 'Notif APK / Browser Aktif' : 'Aktifkan Notif APK / Browser'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleTestOrderPopup}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 whitespace-nowrap"
+                >
+                  <BellRing className="h-4 w-4" />
+                  Tes Pop-Up Order
                 </button>
 
                 <button
@@ -1739,6 +1836,47 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
                   <span>{pingingKeepalive ? 'Mengirim Ping...' : 'Tes Ping Server Sekarang'}</span>
                 </button>
               </div>
+
+              {nativePopupCaps && (
+                <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+                  <p className="font-bold text-slate-800">
+                    Izin Paksa Pop-Up Order di HP (Android APK)
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openAndroidFullScreenIntentSettings()}
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        nativePopupCaps.fullScreenIntentAllowed
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                          : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                      }`}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      {nativePopupCaps.fullScreenIntentAllowed
+                        ? 'Pop-Up Layar Penuh: Aktif'
+                        : 'Izinkan Pop-Up Layar Penuh'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openAndroidOverlaySettings()}
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        nativePopupCaps.overlayAllowed
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                          : 'border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100'
+                      }`}
+                    >
+                      <ShieldAlert className="h-3.5 w-3.5" />
+                      {nativePopupCaps.overlayAllowed
+                        ? 'Tampil di Atas Aplikasi Lain: Aktif'
+                        : 'Izinkan Tampil di Atas Aplikasi Lain'}
+                    </button>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-slate-500">
+                    Aktifkan <strong>Tampil di Atas Aplikasi Lain</strong> agar HP otomatis memunculkan pop-up order ke depan layar meskipun Anda sedang membuka WhatsApp atau aplikasi lain.
+                  </p>
+                </div>
+              )}
 
               <p className="text-xs text-slate-500">
                 Mode koneksi: <span className="font-semibold text-slate-700">{isSupabaseReady() ? 'Cloud Supabase Realtime' : 'Server Backend Express'}</span>
@@ -2531,15 +2669,19 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
             >
               <div className="flex items-center justify-between gap-3 bg-red-600 px-5 py-4 text-white">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                  <div className="flex h-9 w-9 shrink-0 animate-pulse items-center justify-center rounded-xl bg-white/20">
                     <BellRing className="h-5 w-5" />
                   </div>
                   <div>
                     <h2 id="popup-order-title" className="text-sm font-bold">
-                      Order Coin Baru Masuk
+                      {popupOrder.id === '__TEST_POPUP__'
+                        ? 'Simulasi Pop-Up Order Masuk'
+                        : 'Order Coin Baru Masuk'}
                     </h2>
                     <p className="text-xs text-red-100">
-                      {pendingCount > 1
+                      {popupOrder.id === '__TEST_POPUP__'
+                        ? 'Pratinjau pop-up order aktif di perangkat Anda'
+                        : pendingCount > 1
                         ? `${pendingCount} order pending menunggu persetujuan`
                         : 'Segera verifikasi pembayaran client'}
                     </p>
@@ -2595,7 +2737,11 @@ export const AdminServerConsole: React.FC<AdminServerConsoleProps> = ({
                     className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-60"
                   >
                     <CheckCircle2 className="h-4 w-4" />
-                    {processingOrderId === popupOrder.id ? 'Memproses...' : 'Setujui Sekarang'}
+                    {popupOrder.id === '__TEST_POPUP__'
+                      ? 'Tutup Simulasi'
+                      : processingOrderId === popupOrder.id
+                      ? 'Memproses...'
+                      : 'Setujui Sekarang'}
                   </button>
                   <button
                     type="button"

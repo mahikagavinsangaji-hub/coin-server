@@ -1,5 +1,5 @@
 import { a as __toESM } from "./IU03mCrw.js";
-import { I as CircleCheck, b as X, v as AnimatePresence } from "./CQPlF_Mr.js";
+import { A as CircleCheck, _ as X, g as AnimatePresence } from "./BiIxKq4y.js";
 import { r as require_react, t as require_jsx_runtime } from "./C-nO3EKH.js";
 import { t as motion } from "./HzhJjcRS.js";
 // src/lib/orderNotice.ts
